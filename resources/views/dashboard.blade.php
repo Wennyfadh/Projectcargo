@@ -26,18 +26,18 @@
             user-select: none;
         }
         @keyframes vesselRadarPulse {
-            0% { transform: scale(0.6); opacity: 0.9; }
-            70% { transform: scale(2.2); opacity: 0.15; }
-            100% { transform: scale(2.6); opacity: 0; }
+            0% { transform: scale(0.8); opacity: 0.7; }
+            70% { transform: scale(1.3); opacity: 0.15; }
+            100% { transform: scale(1.45); opacity: 0; }
         }
         .vessel-pulse {
             position: absolute;
-            width: 44px;
-            height: 44px;
-            left: -4px;
-            top: -4px;
+            width: 32px;
+            height: 32px;
+            left: 0px;
+            top: 0px;
             border-radius: 50%;
-            background: rgba(6, 182, 212, 0.45);
+            background: rgba(6, 182, 212, 0.35);
             animation: vesselRadarPulse 2.4s ease-out infinite;
             pointer-events: none;
             z-index: -1;
@@ -45,18 +45,18 @@
 
         /* Plane Radar Pulse */
         @keyframes planeRadarPulse {
-            0% { transform: scale(0.6); opacity: 0.9; }
-            70% { transform: scale(2.2); opacity: 0.15; }
-            100% { transform: scale(2.6); opacity: 0; }
+            0% { transform: scale(0.8); opacity: 0.7; }
+            70% { transform: scale(1.3); opacity: 0.15; }
+            100% { transform: scale(1.45); opacity: 0; }
         }
         .plane-pulse {
             position: absolute;
-            width: 44px;
-            height: 44px;
-            left: -4px;
-            top: -4px;
+            width: 32px;
+            height: 32px;
+            left: 0px;
+            top: 0px;
             border-radius: 50%;
-            background: rgba(2, 132, 199, 0.45);
+            background: rgba(2, 132, 199, 0.35);
             animation: planeRadarPulse 2.4s ease-out infinite;
             pointer-events: none;
             z-index: -1;
@@ -64,18 +64,18 @@
 
         /* Truck Radar Pulse */
         @keyframes truckRadarPulse {
-            0% { transform: scale(0.6); opacity: 0.9; }
-            70% { transform: scale(2.2); opacity: 0.15; }
-            100% { transform: scale(2.6); opacity: 0; }
+            0% { transform: scale(0.8); opacity: 0.7; }
+            70% { transform: scale(1.3); opacity: 0.15; }
+            100% { transform: scale(1.45); opacity: 0; }
         }
         .truck-pulse {
             position: absolute;
-            width: 44px;
-            height: 44px;
-            left: -4px;
-            top: -4px;
+            width: 32px;
+            height: 32px;
+            left: 0px;
+            top: 0px;
             border-radius: 50%;
-            background: rgba(5, 150, 105, 0.45);
+            background: rgba(5, 150, 105, 0.35);
             animation: truckRadarPulse 2.4s ease-out infinite;
             pointer-events: none;
             z-index: -1;
@@ -476,13 +476,14 @@
         const safeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
 
         // Multi-Modal 3D SVG Templates
-        function getDashMarkerHtml(mode) {
+        function getDashMarkerHtml(mode, isSelected = false) {
+            const scale = isSelected ? 'scale-110' : '';
             if (mode === 'AIR') {
                 return `
-                    <div class="relative cursor-pointer select-none">
+                    <div class="relative cursor-pointer select-none transition-transform ${scale}">
                         <div class="plane-pulse"></div>
                         <svg class="h-8 w-8 filter drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="32" cy="54" rx="20" ry="5" fill="#38bdf8" fill-opacity="0.35"/>
+                            <ellipse cx="32" cy="54" rx="14" ry="4" fill="#38bdf8" fill-opacity="0.3"/>
                             <rect x="17" y="34" width="5" height="9" rx="2.5" fill="#475569"/>
                             <rect x="42" y="34" width="5" height="9" rx="2.5" fill="#475569"/>
                             <path d="M32 23 L6 41 L6 45 L30 37 L32 37 L34 37 L58 45 L58 41 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
@@ -496,10 +497,10 @@
                 `;
             } else if (mode === 'ROAD') {
                 return `
-                    <div class="relative cursor-pointer select-none">
+                    <div class="relative cursor-pointer select-none transition-transform ${scale}">
                         <div class="truck-pulse"></div>
                         <svg class="h-8 w-8 filter drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="32" cy="54" rx="22" ry="5" fill="#1e293b" fill-opacity="0.35"/>
+                            <ellipse cx="32" cy="54" rx="16" ry="4" fill="#1e293b" fill-opacity="0.3"/>
                             <rect x="11" y="46" width="6" height="6" rx="3" fill="#0f172a"/>
                             <circle cx="14" cy="49" r="1.5" fill="#94a3b8"/>
                             <rect x="23" y="46" width="6" height="6" rx="3" fill="#0f172a"/>
@@ -524,10 +525,10 @@
 
             // Default: SEA (Kapal)
             return `
-                <div class="relative cursor-pointer select-none">
+                <div class="relative cursor-pointer select-none transition-transform ${scale}">
                     <div class="vessel-pulse"></div>
                     <svg class="h-8 w-8 filter drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <ellipse cx="32" cy="54" rx="24" ry="6" fill="#38bdf8" fill-opacity="0.35"/>
+                        <ellipse cx="32" cy="54" rx="16" ry="4" fill="#38bdf8" fill-opacity="0.3"/>
                         <path d="M8 38 L16 50 C24 53 40 53 48 50 L56 38 C56 38 46 41 32 41 C18 41 8 38 8 38 Z" fill="#ef4444"/>
                         <path d="M10 40 C22 43 42 43 54 40 L53 42 C41 45 23 45 11 42 Z" fill="#06b6d4"/>
                         <rect x="20" y="27" width="24" height="9" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
@@ -539,6 +540,239 @@
             `;
         }
 
+        // Realistic Logistics Routing Engine (Maritime corridors, High air arcs & Overland road corridors)
+        function getRealisticCorridorWaypoints(point) {
+            const sLat = (point.origin_latitude !== null && point.origin_latitude !== undefined) ? parseFloat(point.origin_latitude) : -6.1018;
+            const sLng = (point.origin_longitude !== null && point.origin_longitude !== undefined) ? parseFloat(point.origin_longitude) : 106.8837;
+            const eLat = parseFloat(point.destination_latitude);
+            const eLng = parseFloat(point.destination_longitude);
+
+            if (isNaN(eLat) || isNaN(eLng) || !Number.isFinite(eLat) || !Number.isFinite(eLng)) {
+                return [[sLat, sLng], [sLat, sLng]];
+            }
+
+            const mode = point.transport_mode || 'SEA';
+            const shipNo = String(point.shipment_number || '');
+
+            // ==========================================
+            // 1. ROAD (TRUK) - Realistic Land Corridors
+            // ==========================================
+            if (mode === 'ROAD') {
+                if (shipNo.includes('TRK-01') || (eLng > 110 && eLat < -6)) {
+                    // Trans-Java Toll Highway: Jayanti/Tangerang -> Jakarta -> Cikampek -> Cirebon -> Semarang -> Surabaya
+                    return [
+                        [sLat, sLng],
+                        [-6.2000, 106.8167],
+                        [-6.4100, 107.4500],
+                        [-6.7200, 108.5600],
+                        [-6.9900, 110.4200],
+                        [eLat, eLng]
+                    ];
+                } else if (shipNo.includes('TRK-02') || (eLng < 102 && eLat > 0)) {
+                    // Trans-Sumatra Highway: Jayanti -> Merak -> Ferry Selat Sunda -> Bakauheni -> Lampung -> Palembang -> Jambi -> Pekanbaru -> Medan
+                    return [
+                        [sLat, sLng],
+                        [-5.9320, 105.9960],
+                        [-5.8710, 105.7530],
+                        [-5.4300, 105.2600],
+                        [-2.9900, 104.7600],
+                        [-1.6100, 103.6100],
+                        [0.5100, 101.4500],
+                        [eLat, eLng]
+                    ];
+                } else {
+                    return [[sLat, sLng], [eLat, eLng]];
+                }
+            }
+
+            // ==========================================
+            // 2. AIR (PESAWAT) - High Great-Circle Flight Path
+            // ==========================================
+            if (mode === 'AIR') {
+                return [[sLat, sLng], [eLat, eLng]];
+            }
+
+            // ==========================================
+            // 3. SEA (KAPAL) - Realistic Maritime Corridors
+            // ==========================================
+            const isEurope = (eLat > 45 && eLng < 15 && eLng > -15);
+            const isMiddleEast = (eLat > 12 && eLat < 32 && eLng > 35 && eLng < 60);
+            const isEastAsia = (eLat > 20 && eLng > 115 && eLng < 145);
+            const isPhilippines = (eLat > 10 && eLat < 20 && eLng > 118 && eLng < 126);
+            const isNorthAmericaWest = (eLat > 25 && eLat < 50 && eLng < -110 && eLng > -130);
+            const isNorthAmericaEast = (eLat > 25 && eLat < 50 && eLng < -65 && eLng > -85);
+            const isSouthAmerica = (eLat < 0 && eLng < -30 && eLng > -70);
+            const isWestAfrica = (eLat > 0 && eLat < 15 && eLng > -10 && eLng < 15);
+            const isAustralia = (eLat < -25 && eLng > 110 && eLng < 155);
+
+            const jictOrigin = [-6.1018, 106.8837];
+
+            if (isEurope) {
+                const wps = [
+                    jictOrigin,
+                    [5.5000, 96.0000],
+                    [5.0000, 80.5000],
+                    [-26.0000, 48.0000],
+                    [-35.5000, 19.0000],
+                    [0.0000, -10.0000],
+                    [48.5000, -5.5000]
+                ];
+                if (eLat > 53) {
+                    wps.push([54.0000, 7.5000]);
+                }
+                wps.push([eLat, eLng]);
+                return wps;
+            }
+
+            if (isMiddleEast) {
+                if (eLng < 45) {
+                    return [
+                        jictOrigin,
+                        [5.5000, 96.0000],
+                        [8.0000, 75.0000],
+                        [12.5000, 47.0000],
+                        [12.7000, 43.3000],
+                        [19.0000, 40.0000],
+                        [eLat, eLng]
+                    ];
+                } else {
+                    return [
+                        jictOrigin,
+                        [5.5000, 96.0000],
+                        [8.0000, 75.0000],
+                        [18.0000, 63.0000],
+                        [25.5000, 57.0000],
+                        [eLat, eLng]
+                    ];
+                }
+            }
+
+            if (isEastAsia) {
+                if (eLng > 130) {
+                    return [
+                        jictOrigin,
+                        [3.0000, 106.0000],
+                        [15.0000, 114.0000],
+                        [24.0000, 124.0000],
+                        [34.0000, 139.5000],
+                        [eLat, eLng]
+                    ];
+                } else {
+                    return [
+                        jictOrigin,
+                        [3.0000, 106.0000],
+                        [15.0000, 114.0000],
+                        [23.5000, 119.5000],
+                        [29.0000, 122.5000],
+                        [eLat, eLng]
+                    ];
+                }
+            }
+
+            if (isPhilippines) {
+                return [
+                    jictOrigin,
+                    [3.0000, 106.0000],
+                    [10.0000, 118.0000],
+                    [eLat, eLng]
+                ];
+            }
+
+            if (isNorthAmericaWest) {
+                return [
+                    jictOrigin,
+                    [0.5000, 119.5000],
+                    [4.5000, 124.0000],
+                    [12.0000, 135.0000],
+                    [28.0000, 170.0000],
+                    [32.0000, -155.0000],
+                    [33.5000, -125.0000],
+                    [eLat, eLng]
+                ];
+            }
+
+            if (isNorthAmericaEast) {
+                return [
+                    jictOrigin,
+                    [5.5000, 96.0000],
+                    [5.0000, 80.0000],
+                    [-35.5000, 19.0000],
+                    [10.0000, -35.0000],
+                    [32.0000, -65.0000],
+                    [eLat, eLng]
+                ];
+            }
+
+            if (isSouthAmerica) {
+                return [
+                    jictOrigin,
+                    [-9.0000, 104.0000],
+                    [-24.0000, 70.0000],
+                    [-35.5000, 19.0000],
+                    [-30.0000, -15.0000],
+                    [eLat, eLng]
+                ];
+            }
+
+            if (isWestAfrica) {
+                return [
+                    jictOrigin,
+                    [-9.0000, 104.0000],
+                    [-26.0000, 60.0000],
+                    [-35.5000, 19.0000],
+                    [-15.0000, 5.0000],
+                    [4.0000, 2.5000],
+                    [eLat, eLng]
+                ];
+            }
+
+            if (isAustralia) {
+                return [
+                    jictOrigin,
+                    [-9.0000, 115.5000],
+                    [-22.0000, 110.0000],
+                    [-36.0000, 125.0000],
+                    [-39.0000, 142.0000],
+                    [eLat, eLng]
+                ];
+            }
+
+            return [jictOrigin, [eLat, eLng]];
+        }
+
+        // Split coordinates when crossing the 180° / -180° antimeridian to prevent horizontal line artifacts in 2D Web Mercator
+        function splitAntimeridian(waypoints) {
+            if (!waypoints || waypoints.length < 2) return [waypoints];
+            const segments = [];
+            let currentSeg = [waypoints[0]];
+
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                const p1 = waypoints[i];
+                const p2 = waypoints[i + 1];
+                const lngDiff = p2[1] - p1[1];
+
+                if (lngDiff < -180) {
+                    // Crossed eastward over 180° antimeridian (e.g., +170° to -155°)
+                    const t = (180 - p1[1]) / ((p2[1] + 360) - p1[1]);
+                    const latCross = p1[0] + t * (p2[0] - p1[0]);
+                    currentSeg.push([latCross, 180]);
+                    segments.push(currentSeg);
+                    currentSeg = [[latCross, -180], p2];
+                } else if (lngDiff > 180) {
+                    // Crossed westward over -180° antimeridian (e.g., -170° to +155°)
+                    const t = (-180 - p1[1]) / ((p2[1] - 360) - p1[1]);
+                    const latCross = p1[0] + t * (p2[0] - p1[0]);
+                    currentSeg.push([latCross, -180]);
+                    segments.push(currentSeg);
+                    currentSeg = [[latCross, 180], p2];
+                } else {
+                    currentSeg.push(p2);
+                }
+            }
+            segments.push(currentSeg);
+            return segments;
+        }
+
         // Store map items categorized by transport mode for interactive filtering
         const modeLayers = {
             SEA: [],
@@ -546,6 +780,41 @@
             ROAD: []
         };
         const allShipmentItems = [];
+        let active2DShipmentId = null;
+
+        window.highlight2DRoute = function(pointId) {
+            if (active2DShipmentId === pointId) {
+                // Deselect / toggle off
+                active2DShipmentId = null;
+                allShipmentItems.forEach(item => {
+                    const baseWeight = item.mode === 'ROAD' ? 4.0 : (item.mode === 'AIR' ? 2.8 : 3.5);
+                    const baseOpacity = item.mode === 'ROAD' ? 0.9 : (item.mode === 'AIR' ? 0.85 : 0.85);
+                    item.polyLines.forEach(pl => {
+                        pl.setStyle({ weight: baseWeight, opacity: baseOpacity });
+                    });
+                });
+                return;
+            }
+
+            active2DShipmentId = pointId;
+            allShipmentItems.forEach(item => {
+                const isActive = item.point.id === pointId;
+                item.polyLines.forEach(pl => {
+                    if (isActive) {
+                        pl.setStyle({ weight: 5.5, opacity: 1.0 });
+                        pl.bringToFront();
+                    } else {
+                        pl.setStyle({ weight: 1.8, opacity: 0.18 });
+                    }
+                });
+            });
+        };
+
+        map.on('click', () => {
+            if (active2DShipmentId !== null) {
+                highlight2DRoute(active2DShipmentId);
+            }
+        });
 
         routePoints.forEach((point, index) => {
             const mode = point.transport_mode || 'SEA';
@@ -558,32 +827,46 @@
             const hasCurr = current.every(Number.isFinite);
 
             const pointLayers = [];
+            const polyLines = [];
             const routeAccentColor = mode === 'AIR' ? '#0284c7' : (mode === 'ROAD' ? '#059669' : '#00a884');
             const calloutPrefix = transportCallouts[mode] || point.callout_prefix || 'En route to';
 
-            if (hasOrigin && hasCurr) {
-                // Traversed segment: subtle grey
-                const pastLine = L.polyline([origin, current], {
-                    color: '#94a3b8',
-                    weight: 3.5,
+            // Realistic multi-waypoint path for 2D flat map (with antimeridian split)
+            const corridorWaypoints = getRealisticCorridorWaypoints(point);
+            if (corridorWaypoints && corridorWaypoints.length >= 2) {
+                const segments = splitAntimeridian(corridorWaypoints);
+                const polylineOptions = {
+                    color: routeAccentColor,
+                    weight: mode === 'ROAD' ? 4.0 : (mode === 'AIR' ? 2.8 : 3.5),
+                    dashArray: mode === 'AIR' ? '6, 6' : null,
                     opacity: 0.85,
                     lineCap: 'round',
                     lineJoin: 'round'
-                }).addTo(map);
-                pointLayers.push(pastLine);
-                bounds.push(origin);
-            }
+                };
 
-            if (hasCurr && hasDest && point.status !== 'DELIVERED') {
-                // Remaining segment: colored by mode
-                const remainLine = L.polyline([current, destination], {
+                const routeLine = L.polyline(segments, polylineOptions).addTo(map);
+                routeLine.on('click', (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    highlight2DRoute(point.id);
+                });
+
+                pointLayers.push(routeLine);
+                polyLines.push(routeLine);
+                corridorWaypoints.forEach(wp => bounds.push(wp));
+            } else if (hasOrigin && hasDest) {
+                const fallbackLine = L.polyline([origin, destination], {
                     color: routeAccentColor,
-                    weight: 4.5,
-                    opacity: 0.95,
-                    lineCap: 'round',
-                    lineJoin: 'round'
+                    weight: 3.5,
+                    dashArray: mode === 'AIR' ? '6, 6' : null,
+                    opacity: 0.85
                 }).addTo(map);
-                pointLayers.push(remainLine);
+                fallbackLine.on('click', (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    highlight2DRoute(point.id);
+                });
+                pointLayers.push(fallbackLine);
+                polyLines.push(fallbackLine);
+                bounds.push(origin);
                 bounds.push(destination);
             }
 
@@ -612,32 +895,30 @@
                     popupAnchor: [0, -18]
                 });
 
-                let marker;
-                if (point.status === 'IN_TRANSIT') {
-                    marker = L.marker(current, { icon: markerIcon, zIndexOffset: 500 }).addTo(map);
-                    marker.bindPopup(calloutContent, {
-                        className: 'dash-vessel-popup',
-                        closeButton: false,
-                        autoClose: false,
-                        closeOnClick: false,
-                        offset: [0, -10]
-                    });
-                    if (index === 0) {
-                        marker.openPopup();
-                    }
-                } else {
-                    marker = L.marker(current).addTo(map).bindPopup(calloutContent, {
-                        className: 'dash-vessel-popup',
-                        closeButton: false
-                    });
-                }
+                const marker = L.marker(current, {
+                    icon: markerIcon,
+                    zIndexOffset: point.status === 'IN_TRANSIT' ? 500 : 200
+                }).addTo(map);
+
+                marker.bindPopup(calloutContent, {
+                    className: 'dash-vessel-popup',
+                    closeButton: false,
+                    autoClose: true,
+                    closeOnClick: true,
+                    offset: [0, -10]
+                });
+
+                marker.on('click', () => {
+                    highlight2DRoute(point.id);
+                });
+
                 pointLayers.push(marker);
             }
 
             // Register into mode group
             if (!modeLayers[mode]) modeLayers[mode] = [];
             modeLayers[mode].push(...pointLayers);
-            allShipmentItems.push({ mode, layers: pointLayers, current, origin, destination });
+            allShipmentItems.push({ mode, point, layers: pointLayers, polyLines, current, origin, destination });
         });
 
         if (bounds.length > 1) {
@@ -704,6 +985,10 @@
 
         window.switchDashboardView = function(view) {
             currentViewMode = view;
+            try {
+                localStorage.setItem('cargotrace_dashboard_view', view);
+            } catch (e) {}
+
             const btn2D = document.getElementById('btnDashMap2D');
             const btn3D = document.getElementById('btnDashMap3D');
 
@@ -719,7 +1004,8 @@
                 } else {
                     globeInstance.resumeAnimation();
                     resizeGlobe();
-                    updateGlobeData(currentFilterMode);
+                    updateGlobeData(currentFilterMode || 'ALL');
+                    startVehicleAnimationLoop();
                 }
             } else {
                 btn2D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition';
@@ -730,6 +1016,10 @@
 
                 if (globeInstance) {
                     globeInstance.pauseAnimation();
+                }
+                if (vehicleAnimFrame) {
+                    cancelAnimationFrame(vehicleAnimFrame);
+                    vehicleAnimFrame = null;
                 }
                 setTimeout(() => {
                     map.invalidateSize();
@@ -797,9 +1087,24 @@
                 }
             });
 
-            updateGlobeData(currentFilterMode);
+            // Clicking empty space on globe deselects active route
+            globeInstance.onGlobeClick(() => {
+                if (selectedShipmentId !== null) {
+                    closeGlobeShipmentCard();
+                }
+            });
+
+            updateGlobeData(currentFilterMode || 'ALL');
 
             window.addEventListener('resize', resizeGlobe);
+
+            // Extra safety pass to ensure mount dimensions and arcs are applied cleanly
+            setTimeout(() => {
+                if (globeInstance) {
+                    resizeGlobe();
+                    updateGlobeData(currentFilterMode || 'ALL');
+                }
+            }, 300);
         }
 
         window.toggleGlobeAutoRotate = function() {
@@ -818,14 +1123,50 @@
             }
         };
 
+        let selectedShipmentId = null;
+
+        window.selectShipmentRoute = function(point) {
+            if (!point) return;
+            selectedShipmentId = point.id;
+            showGlobeShipmentCard(point);
+            updateGlobeData(currentFilterMode || 'ALL');
+
+            const destLat = parseFloat(point.destination_latitude);
+            const destLng = parseFloat(point.destination_longitude);
+            if (isValidCoord(destLat, destLng)) {
+                // Focus camera smoothly on the route
+                const midLat = (-6.1018 + destLat) / 2;
+                const midLng = (106.8837 + destLng) / 2;
+                globeInstance.pointOfView({ lat: midLat, lng: midLng, altitude: 1.8 }, 900);
+            }
+        };
+
         window.resetGlobeView = function() {
             if (!globeInstance) return;
+            selectedShipmentId = null;
+            closeGlobeShipmentCard();
+            currentFilterMode = 'ALL';
+            ['ALL', 'SEA', 'AIR', 'ROAD'].forEach(m => {
+                const btn = document.getElementById(`dashModa-${m}`);
+                if (!btn) return;
+                if (m === 'ALL') {
+                    btn.className = 'dash-moda-btn rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs ring-1 ring-slate-200';
+                } else {
+                    btn.className = 'dash-moda-btn rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900';
+                }
+            });
+            updateGlobeData('ALL');
+            startVehicleAnimationLoop();
             globeInstance.pointOfView({ lat: -2, lng: 118, altitude: 2.2 }, 1200);
         };
 
         window.closeGlobeShipmentCard = function() {
+            selectedShipmentId = null;
             const card = document.getElementById('globeShipmentCard');
             if (card) card.classList.add('hidden');
+            if (globeInstance) {
+                updateGlobeData(currentFilterMode || 'ALL');
+            }
         };
 
         window.showGlobeShipmentCard = function(point) {
@@ -849,45 +1190,365 @@
             card.classList.remove('hidden');
         };
 
+        function isValidCoord(lat, lng) {
+            if (lat === null || lat === undefined || lat === '' ||
+                lng === null || lng === undefined || lng === '') {
+                return false;
+            }
+            const nLat = typeof lat === 'number' ? lat : parseFloat(lat);
+            const nLng = typeof lng === 'number' ? lng : parseFloat(lng);
+
+            if (isNaN(nLat) || isNaN(nLng) || !Number.isFinite(nLat) || !Number.isFinite(nLng)) {
+                return false;
+            }
+            if (nLat < -90 || nLat > 90 || nLng < -180 || nLng > 180) {
+                return false;
+            }
+            if (Math.abs(nLat) < 0.0001 && Math.abs(nLng) < 0.0001) {
+                return false; // Null Island (0,0) unmapped fallback
+            }
+            return true;
+        }
+
+        function haversineDistanceRad(lat1, lng1, lat2, lng2) {
+            const toRad = Math.PI / 180;
+            const phi1 = lat1 * toRad;
+            const phi2 = lat2 * toRad;
+            const deltaPhi = (lat2 - lat1) * toRad;
+            const deltaLambda = (lng2 - lng1) * toRad;
+
+            const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+                      Math.cos(phi1) * Math.cos(phi2) *
+                      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+            return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+        }
+
+        function calculateBearing(lat1, lng1, lat2, lng2) {
+            const toRad = Math.PI / 180;
+            const toDeg = 180 / Math.PI;
+            const phi1 = lat1 * toRad;
+            const phi2 = lat2 * toRad;
+            const deltaLambda = (lng2 - lng1) * toRad;
+            const y = Math.sin(deltaLambda) * Math.cos(phi2);
+            const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+            const brng = Math.atan2(y, x) * toDeg;
+            return (brng + 360) % 360;
+        }
+
+        function UY_cartesian(lat, lng, alt, LY = 100) {
+            const phi = (90 - lat) * Math.PI / 180;
+            const theta = (90 - lng) * Math.PI / 180;
+            const r = LY * (1 + (alt || 0));
+            const sinPhi = Math.sin(phi);
+            return {
+                x: r * sinPhi * Math.sin(theta),
+                y: r * Math.cos(phi),
+                z: r * sinPhi * Math.cos(theta)
+            };
+        }
+
+        function BY_geo(v, LY = 100) {
+            const r = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            const phi = Math.acos(Math.max(-1.0, Math.min(1.0, v.y / r)));
+            const theta = Math.atan2(v.x, v.z);
+            let lat = 90 - phi * 180 / Math.PI;
+            let lng = 90 - theta * 180 / Math.PI;
+            while (lng > 180) lng -= 360;
+            while (lng < -180) lng += 360;
+            const alt = (r / LY) - 1.0;
+            return { lat, lng, alt };
+        }
+
+        function slerpCartesian(v0, v1, t) {
+            const len0 = Math.sqrt(v0.x * v0.x + v0.y * v0.y + v0.z * v0.z);
+            const len1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z);
+            const u0 = { x: v0.x / (len0 || 1), y: v0.y / (len0 || 1), z: v0.z / (len0 || 1) };
+            const u1 = { x: v1.x / (len1 || 1), y: v1.y / (len1 || 1), z: v1.z / (len1 || 1) };
+            const dot = Math.max(-0.9999, Math.min(0.9999, u0.x * u1.x + u0.y * u1.y + u0.z * u1.z));
+            const theta = Math.acos(dot);
+            if (Math.abs(theta) < 0.001 || Math.abs(Math.sin(theta)) < 0.0001) {
+                return {
+                    x: (1 - t) * u0.x + t * u1.x,
+                    y: (1 - t) * u0.y + t * u1.y,
+                    z: (1 - t) * u0.z + t * u1.z
+                };
+            }
+            const s0 = Math.sin((1 - t) * theta) / Math.sin(theta);
+            const s1 = Math.sin(t * theta) / Math.sin(theta);
+            return {
+                x: u0.x * s0 + u1.x * s1,
+                y: u0.y * s0 + u1.y * s1,
+                z: u0.z * s0 + u1.z * s1
+            };
+        }
+
+        // Realistic Multi-Waypoint Trajectory Generator
+        function createRouteTrajectory(waypoints, mode) {
+            if (!waypoints || waypoints.length < 2) {
+                return {
+                    eval: () => ({ x: 0, y: 0, z: 100, lat: -6.1, lng: 106.8, alt: 0, heading: 0 })
+                };
+            }
+
+            const segDistances = [];
+            let totalDist = 0;
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                const d = haversineDistanceRad(waypoints[i][0], waypoints[i][1], waypoints[i+1][0], waypoints[i+1][1]);
+                segDistances.push(d);
+                totalDist += d;
+            }
+
+            if (totalDist < 0.0001) {
+                const p0 = waypoints[0];
+                return {
+                    eval: () => ({ x: 0, y: 0, z: 100, lat: p0[0], lng: p0[1], alt: 0, heading: 0 })
+                };
+            }
+
+            return {
+                mode,
+                waypoints,
+                eval: function(t) {
+                    const tc = Math.max(0, Math.min(0.9999, t));
+                    const targetD = tc * totalDist;
+
+                    let accumulated = 0;
+                    let segIdx = 0;
+                    let segProgress = 0;
+
+                    for (let i = 0; i < segDistances.length; i++) {
+                        const d = segDistances[i];
+                        if (accumulated + d >= targetD || i === segDistances.length - 1) {
+                            segIdx = i;
+                            segProgress = d > 0.00001 ? (targetD - accumulated) / d : 0;
+                            break;
+                        }
+                        accumulated += d;
+                    }
+
+                    const wpA = waypoints[segIdx];
+                    const wpB = waypoints[segIdx + 1];
+
+                    const pA = UY_cartesian(wpA[0], wpA[1], 0);
+                    const pB = UY_cartesian(wpB[0], wpB[1], 0);
+                    const unitPos = slerpCartesian(pA, pB, segProgress);
+
+                    // Forward delta for dynamic tangent heading
+                    const segProgressNext = Math.min(1.0, segProgress + 0.02);
+                    const unitNext = slerpCartesian(pA, pB, segProgressNext);
+                    const geoCurrent = BY_geo(unitPos);
+                    const geoNext = BY_geo(unitNext);
+                    const heading = calculateBearing(geoCurrent.lat, geoCurrent.lng, geoNext.lat, geoNext.lng);
+
+                    // Dynamic altitude based on mode
+                    let alt = 0.008; // maritime ocean near-surface
+                    if (mode === 'AIR') {
+                        alt = 0.28 * 4 * tc * (1 - tc); // Stratosphere arch
+                    } else if (mode === 'ROAD') {
+                        alt = 0.002; // Land ground surface
+                    }
+
+                    const R = 100 * (1 + alt);
+                    const len = Math.sqrt(unitPos.x * unitPos.x + unitPos.y * unitPos.y + unitPos.z * unitPos.z) || 1;
+                    const x = (unitPos.x / len) * R;
+                    const y = (unitPos.y / len) * R;
+                    const z = (unitPos.z / len) * R;
+
+                    return {
+                        x, y, z,
+                        lat: geoCurrent.lat,
+                        lng: geoCurrent.lng,
+                        alt,
+                        heading
+                    };
+                }
+            };
+        }
+
+        let vehicleAnimFrame = null;
+        let activeMovingVehicles = [];
+
+        function startVehicleAnimationLoop() {
+            if (vehicleAnimFrame) {
+                cancelAnimationFrame(vehicleAnimFrame);
+                vehicleAnimFrame = null;
+            }
+
+            const startTime = performance.now();
+
+            function renderFrame(now) {
+                if (!globeInstance) return;
+
+                const elapsed = now - startTime;
+                const camera = globeInstance.camera ? globeInstance.camera() : null;
+                const camPos = camera ? camera.position : null;
+
+                activeMovingVehicles.forEach(veh => {
+                    const t = ((elapsed * veh.speedRate + veh.phaseOffset) % 1.0);
+                    const pos = veh.trajectory.eval(t);
+
+                    veh.lat = pos.lat;
+                    veh.lng = pos.lng;
+                    veh.altitude = pos.alt;
+                    veh.heading = pos.heading;
+
+                    if (veh.__threeObjHtml) {
+                        veh.__threeObjHtml.position.set(pos.x, pos.y, pos.z);
+
+                        if (veh._iconEl) {
+                            let rot = pos.heading;
+                            if (veh.mode === 'AIR') {
+                                rot = pos.heading - 45;
+                            } else {
+                                rot = pos.heading;
+                            }
+                            veh._iconEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+                        }
+
+                        // Curvature test & Selection dimming
+                        if (camPos) {
+                            const dot = pos.x * camPos.x + pos.y * camPos.y + pos.z * camPos.z;
+                            const isFront = dot > -2000;
+                            if (selectedShipmentId !== null) {
+                                if (veh.point && veh.point.id === selectedShipmentId) {
+                                    veh.__threeObjHtml.element.style.opacity = isFront ? '1.0' : '0.25';
+                                    veh.__threeObjHtml.element.style.zIndex = '50';
+                                } else {
+                                    veh.__threeObjHtml.element.style.opacity = isFront ? '0.2' : '0.04';
+                                    veh.__threeObjHtml.element.style.zIndex = '10';
+                                }
+                            } else {
+                                veh.__threeObjHtml.element.style.opacity = isFront ? '1' : '0.15';
+                                veh.__threeObjHtml.element.style.zIndex = '20';
+                            }
+                            veh.__threeObjHtml.element.style.pointerEvents = isFront ? 'auto' : 'none';
+                        }
+                    }
+                });
+
+                vehicleAnimFrame = requestAnimationFrame(renderFrame);
+            }
+
+            vehicleAnimFrame = requestAnimationFrame(renderFrame);
+        }
+
         function updateGlobeData(mode) {
             if (!globeInstance) return;
 
-            const filtered = routePoints.filter(p => mode === 'ALL' || p.transport_mode === mode);
+            const targetMode = mode || 'ALL';
+            const filtered = routePoints.filter(p => targetMode === 'ALL' || p.transport_mode === targetMode);
 
-            // 1. Great-Circle 3D Curved Arcs
+            // 1. Realistic Corridors Arcs (Continuous Solid Track + Animated Energy Pulse with Active Selection)
             const arcs = [];
             filtered.forEach(p => {
-                const startLat = Number(p.origin_latitude || -6.1018);
-                const startLng = Number(p.origin_longitude || 106.8837);
-                const endLat = Number(p.destination_latitude);
-                const endLng = Number(p.destination_longitude);
+                const waypoints = getRealisticCorridorWaypoints(p);
+                if (!waypoints || waypoints.length < 2) return;
 
-                if (Number.isFinite(startLat) && Number.isFinite(startLng) && Number.isFinite(endLat) && Number.isFinite(endLng)) {
-                    const color = p.transport_mode === 'AIR'
-                        ? ['#38bdf8', '#0284c7']
-                        : (p.transport_mode === 'ROAD' ? ['#34d399', '#059669'] : ['#2dd4bf', '#00a884']);
+                const isAir = p.transport_mode === 'AIR';
+                const isRoad = p.transport_mode === 'ROAD';
+                const isSelected = (selectedShipmentId !== null && p.id === selectedShipmentId);
+                const hasSelection = (selectedShipmentId !== null);
 
+                for (let i = 0; i < waypoints.length - 1; i++) {
+                    const w0 = waypoints[i];
+                    const w1 = waypoints[i + 1];
+
+                    const dist = haversineDistanceRad(w0[0], w0[1], w1[0], w1[1]);
+                    if (dist < 0.0005) continue;
+
+                    let arcAlt = 0.012; // Maritime lane
+                    if (isAir) {
+                        arcAlt = 0.28; // Air stratosphere flight arch
+                    } else if (isRoad) {
+                        arcAlt = 0.003; // Land highway directly on surface
+                    }
+
+                    // Colors & strokes according to selection state
+                    let solidColor;
+                    let pulseColor;
+                    let baseStroke;
+                    let pulseStroke;
+                    let animateTime;
+
+                    if (hasSelection) {
+                        if (isSelected) {
+                            // Vibrant radiant highlight for active selected route
+                            solidColor = isAir ? '#38bdf8' : (isRoad ? '#34d399' : '#2dd4bf');
+                            pulseColor = ['#ffffff', isAir ? '#38bdf8' : (isRoad ? '#10b981' : '#00a884')];
+                            baseStroke = isAir ? 3.0 : (isRoad ? 3.5 : 2.8);
+                            pulseStroke = isAir ? 4.2 : (isRoad ? 4.5 : 3.8);
+                            animateTime = 1400; // faster energetic pulse
+                        } else {
+                            // Dimmed non-selected routes to keep focus clean
+                            solidColor = 'rgba(148, 163, 184, 0.12)';
+                            pulseColor = 'rgba(148, 163, 184, 0.03)';
+                            baseStroke = 0.7;
+                            pulseStroke = 0.7;
+                            animateTime = 0; // stop pulse for dimmed routes
+                        }
+                    } else {
+                        // Standard balanced view
+                        solidColor = isAir
+                            ? 'rgba(56, 189, 248, 0.55)'
+                            : (isRoad ? 'rgba(52, 211, 153, 0.85)' : 'rgba(45, 212, 191, 0.55)');
+
+                        pulseColor = isAir
+                            ? ['#e0f2fe', '#0284c7']
+                            : (isRoad ? ['#d1fae5', '#059669'] : ['#ccfbf1', '#0f766e']);
+
+                        baseStroke = isAir ? 1.6 : (isRoad ? 2.0 : 1.3);
+                        pulseStroke = isAir ? 2.5 : (isRoad ? 2.8 : 2.2);
+                        animateTime = 2200;
+                    }
+
+                    // Track 1: Solid continuous base track
                     arcs.push({
-                        startLat,
-                        startLng,
-                        endLat,
-                        endLng,
-                        color,
-                        altitude: p.transport_mode === 'AIR' ? 0.35 : (p.transport_mode === 'ROAD' ? 0.12 : 0.24),
-                        stroke: p.transport_mode === 'AIR' ? 2.2 : 1.8,
+                        startLat: w0[0],
+                        startLng: w0[1],
+                        endLat: w1[0],
+                        endLng: w1[1],
+                        color: solidColor,
+                        altitude: arcAlt,
+                        stroke: baseStroke,
+                        dashLength: 1.0,
+                        dashGap: 0,
+                        dashAnimateTime: 0,
                         point: p
                     });
+
+                    // Track 2: Animated luminous pulse beam
+                    if (!hasSelection || isSelected) {
+                        arcs.push({
+                            startLat: w0[0],
+                            startLng: w0[1],
+                            endLat: w1[0],
+                            endLng: w1[1],
+                            color: pulseColor,
+                            altitude: arcAlt,
+                            stroke: pulseStroke,
+                            dashLength: 0.32,
+                            dashGap: 0.68,
+                            dashAnimateTime: animateTime,
+                            point: p
+                        });
+                    }
                 }
             });
 
             globeInstance
                 .arcsData(arcs)
-                .arcColor('color')
-                .arcAltitude('altitude')
-                .arcStroke('stroke')
-                .arcDashLength(0.38)
-                .arcDashGap(0.22)
-                .arcDashAnimateTime(2200)
+                .arcStartLat(d => d.startLat)
+                .arcStartLng(d => d.startLng)
+                .arcStartAltitude(0)
+                .arcEndLat(d => d.endLat)
+                .arcEndLng(d => d.endLng)
+                .arcEndAltitude(0)
+                .arcColor(d => d.color)
+                .arcAltitude(d => d.altitude)
+                .arcStroke(d => d.stroke)
+                .arcDashLength(d => d.dashLength)
+                .arcDashGap(d => d.dashGap)
+                .arcDashAnimateTime(d => d.dashAnimateTime)
                 .arcLabel(d => `
                     <div style="background: rgba(7, 26, 45, 0.95); border: 1px solid rgba(56, 189, 248, 0.4); padding: 10px 14px; border-radius: 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.5); min-width: 220px; text-align: left;">
                         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px; margin-bottom: 6px;">
@@ -903,60 +1564,141 @@
                     </div>
                 `)
                 .onArcClick(d => {
-                    showGlobeShipmentCard(d.point);
-                    globeInstance.pointOfView({ lat: d.endLat, lng: d.endLng, altitude: 1.6 }, 1000);
+                    selectShipmentRoute(d.point);
                 });
 
             // 2. Sonar Rings on Hubs (Jakarta Origin & Global Destination Ports)
             const rings = [
                 { lat: -6.1018, lng: 106.8837, maxR: 4.8, propSpeed: 2.2, repeatPeriod: 1200, color: '#10b981' }
             ];
+            const addedRingKeys = new Set(['-6.1018,106.8837']);
+
             filtered.forEach(p => {
-                if (Number.isFinite(Number(p.destination_latitude)) && Number.isFinite(Number(p.destination_longitude))) {
-                    rings.push({
-                        lat: Number(p.destination_latitude),
-                        lng: Number(p.destination_longitude),
-                        maxR: 3.2,
-                        propSpeed: 1.6,
-                        repeatPeriod: 1600,
-                        color: p.transport_mode === 'AIR' ? '#38bdf8' : (p.transport_mode === 'ROAD' ? '#34d399' : '#00a884')
-                    });
+                const destLat = parseFloat(p.destination_latitude);
+                const destLng = parseFloat(p.destination_longitude);
+                if (isValidCoord(destLat, destLng)) {
+                    const key = `${destLat.toFixed(4)},${destLng.toFixed(4)}`;
+                    if (!addedRingKeys.has(key)) {
+                        addedRingKeys.add(key);
+                        rings.push({
+                            lat: destLat,
+                            lng: destLng,
+                            maxR: 3.2,
+                            propSpeed: 1.6,
+                            repeatPeriod: 1600,
+                            color: p.transport_mode === 'AIR' ? '#38bdf8' : (p.transport_mode === 'ROAD' ? '#34d399' : '#00a884')
+                        });
+                    }
                 }
             });
 
             globeInstance
                 .ringsData(rings)
+                .ringAltitude(0.001)
                 .ringColor(d => d.color)
                 .ringMaxRadius(d => d.maxR)
                 .ringPropagationSpeed(d => d.propSpeed)
                 .ringRepeatPeriod(d => d.repeatPeriod);
 
-            // 3. HTML Moving Vehicle Markers & Origin Pin
-            const markers = [
-                {
-                    lat: -6.1018,
-                    lng: 106.8837,
-                    type: 'hub',
-                    title: 'PT Mayora Indah Tbk Global Trade Hub'
-                }
+            // 2b. 3D Surface Beacon Dots on Globe Geometry
+            const surfaceDots = [
+                { lat: -6.1018, lng: 106.8837, color: '#10b981', radius: 0.45 }
             ];
-
             filtered.forEach(p => {
-                if (Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude))) {
-                    markers.push({
-                        lat: Number(p.latitude),
-                        lng: Number(p.longitude),
-                        type: 'vehicle',
-                        mode: p.transport_mode,
-                        icon: p.transport_mode_icon || '🚢',
-                        title: p.shipment_number,
-                        point: p
+                const dLat = parseFloat(p.destination_latitude);
+                const dLng = parseFloat(p.destination_longitude);
+                if (isValidCoord(dLat, dLng)) {
+                    surfaceDots.push({
+                        lat: dLat,
+                        lng: dLng,
+                        color: p.transport_mode === 'AIR' ? '#38bdf8' : (p.transport_mode === 'ROAD' ? '#34d399' : '#00a884'),
+                        radius: 0.35
                     });
                 }
             });
 
             globeInstance
+                .pointsData(surfaceDots)
+                .pointLat('lat')
+                .pointLng('lng')
+                .pointAltitude(0.002)
+                .pointColor('color')
+                .pointRadius('radius')
+                .pointResolution(24);
+
+            // 3. HTML Surface Markers (Origin Hub, Global Destination Pins & Dynamic Moving Vehicles)
+            const markers = [
+                {
+                    lat: -6.1018,
+                    lng: 106.8837,
+                    altitude: 0,
+                    type: 'hub',
+                    title: 'PT Mayora Indah Tbk Global Trade Hub'
+                }
+            ];
+
+            const addedDestMarkers = new Set();
+            activeMovingVehicles = [];
+
+            filtered.forEach((p, idx) => {
+                const eLat = parseFloat(p.destination_latitude);
+                const eLng = parseFloat(p.destination_longitude);
+
+                // Global Destination Surface Pin (Asia, Europe, Middle East, Americas, Australia, Africa)
+                if (isValidCoord(eLat, eLng)) {
+                    const key = `${eLat.toFixed(3)},${eLng.toFixed(3)}`;
+                    if (!addedDestMarkers.has(key)) {
+                        addedDestMarkers.add(key);
+                        markers.push({
+                            lat: eLat,
+                            lng: eLng,
+                            altitude: 0,
+                            type: 'destination',
+                            title: p.destination_label || p.destination || 'Destination Port',
+                            point: p
+                        });
+                    }
+                }
+
+                // Active Dynamic Moving Vehicle along Realistic Trajectory
+                const waypoints = getRealisticCorridorWaypoints(p);
+                if (waypoints && waypoints.length >= 2) {
+                    const trajectory = createRouteTrajectory(waypoints, p.transport_mode);
+                    const isAir = p.transport_mode === 'AIR';
+                    const isRoad = p.transport_mode === 'ROAD';
+
+                    const phaseOffset = ((idx * 0.17 + 0.15) % 1.0);
+                    const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
+                    const initialPos = trajectory.eval(phaseOffset);
+                    const vIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+
+                    const vehicle = {
+                        type: 'moving_vehicle',
+                        mode: p.transport_mode,
+                        icon: vIcon,
+                        title: p.shipment_number,
+                        carrier: p.carrier || 'Fleet',
+                        point: p,
+                        trajectory,
+                        speedRate,
+                        phaseOffset,
+                        lat: initialPos.lat,
+                        lng: initialPos.lng,
+                        altitude: initialPos.alt,
+                        heading: initialPos.heading
+                    };
+
+                    activeMovingVehicles.push(vehicle);
+                    markers.push(vehicle);
+                }
+            });
+
+            globeInstance
                 .htmlElementsData(markers)
+                .htmlLat(d => d.lat)
+                .htmlLng(d => d.lng)
+                .htmlAltitude(d => d.altitude || 0)
+                .htmlTransitionDuration(0)
                 .htmlElement(d => {
                     const el = document.createElement('div');
                     el.style.pointerEvents = 'auto';
@@ -970,30 +1712,116 @@
                                     <span>🏭</span>
                                     <span>MAYORA HUB</span>
                                 </div>
-                            </div>
-                        `;
-                    } else {
-                        el.className = 'globe-vehicle-marker';
-                        const bg = d.mode === 'AIR' ? 'rgba(2, 132, 199, 0.92)' : (d.mode === 'ROAD' ? 'rgba(5, 150, 105, 0.92)' : 'rgba(0, 168, 132, 0.92)');
-                        const border = d.mode === 'AIR' ? '#7dd3fc' : (d.mode === 'ROAD' ? '#6ee7b7' : '#5eead4');
-                        el.innerHTML = `
-                            <div style="cursor: pointer; text-align: center; transform: translate(-50%, -100%); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: auto;"
-                                 onmouseover="this.style.transform='translate(-50%, -115%) scale(1.15)'"
-                                 onmouseout="this.style.transform='translate(-50%, -100%) scale(1)'">
-                                <div style="display: inline-flex; align-items: center; gap: 4px; background: ${bg}; border: 1.5px solid ${border}; padding: 3px 8px; border-radius: 20px; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,0.5); backdrop-filter: blur(4px);">
-                                    <span style="font-size: 13px;">${d.icon}</span>
-                                    <span style="font-family: monospace; font-size: 10px; letter-spacing: 0.5px;">${safeText(d.title)}</span>
+                                <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">
+                                    <div style="width: 1.5px; height: 5px; background: #10b981;"></div>
+                                    <div style="width: 5px; height: 5px; background: #fff; border: 1.5px solid #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></div>
                                 </div>
                             </div>
                         `;
+                    } else if (d.type === 'destination') {
+                        el.className = 'globe-dest-marker';
+                        const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
+                        const hasSelection = (selectedShipmentId !== null);
+
+                        el.style.opacity = hasSelection ? (isSelected ? '1.0' : '0.35') : '1.0';
+                        el.style.zIndex = isSelected ? '50' : '20';
+
+                        el.innerHTML = `
+                            <div class="dest-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -100%); pointer-events: auto;">
+                                <!-- Minimalist Beacon Pin -->
+                                <div class="dest-beacon-dot" style="display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; box-shadow: 0 0 10px #38bdf8; margin: 0 auto; transition: transform 0.2s ease;">
+                                    <div style="width: 4px; height: 4px; border-radius: 50%; background: #fff;"></div>
+                                </div>
+                                <div style="width: 1.5px; height: 5px; background: #38bdf8; margin: 0 auto;"></div>
+
+                                <!-- Tooltip only visible on hover or when selected -->
+                                <div class="dest-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); border: 1.5px solid #38bdf8; border-radius: 12px; padding: 4px 10px; color: #7dd3fc; font-size: 11px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 12px rgba(56, 189, 248, 0.4); backdrop-filter: blur(4px); white-space: nowrap; pointer-events: none; z-index: 60;">
+                                    <span>📍 ${safeText(d.title)}</span>
+                                </div>
+                            </div>
+                        `;
+
+                        const tooltipEl = el.querySelector('.dest-hover-tooltip');
+                        const beaconEl = el.querySelector('.dest-beacon-dot');
+
+                        el.addEventListener('mouseenter', () => {
+                            if (tooltipEl) tooltipEl.style.display = 'block';
+                            if (beaconEl) beaconEl.style.transform = 'scale(1.35)';
+                        });
+                        el.addEventListener('mouseleave', () => {
+                            if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
+                            if (beaconEl) beaconEl.style.transform = 'scale(1)';
+                        });
+
                         el.onclick = (e) => {
                             e.stopPropagation();
-                            showGlobeShipmentCard(d.point);
-                            globeInstance.pointOfView({ lat: d.lat, lng: d.lng, altitude: 1.5 }, 900);
+                            if (d.point) selectShipmentRoute(d.point);
+                        };
+                    } else if (d.type === 'moving_vehicle') {
+                        el.className = 'globe-moving-vehicle';
+                        const isAir = d.mode === 'AIR';
+                        const isRoad = d.mode === 'ROAD';
+                        const bg = isAir ? 'rgba(2, 132, 199, 0.95)' : (isRoad ? 'rgba(5, 150, 105, 0.95)' : 'rgba(0, 168, 132, 0.95)');
+                        const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#5eead4');
+                        const glowColor = isAir ? '#38bdf8' : (isRoad ? '#34d399' : '#14b8a6');
+                        const rot = isAir ? (d.heading - 45) : d.heading;
+                        const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
+
+                        el.innerHTML = `
+                            <div class="vehicle-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -50%); pointer-events: auto; user-select: none;">
+                                <!-- Compact Circular Token with Tangent Heading -->
+                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: ${bg}; border: 2px solid ${border}; box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;">
+                                    <span class="vehicle-heading-icon" style="display: inline-block; transform: rotate(${rot.toFixed(1)}deg); font-size: 14px; line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
+                                </div>
+                                <!-- Subtle Propulsion Wake Dot -->
+                                <div style="width: 5px; height: 5px; background: ${border}; border-radius: 50%; margin: 2px auto 0; box-shadow: 0 0 6px ${border}; opacity: 0.85;"></div>
+
+                                <!-- Tooltip only visible on hover or when selected -->
+                                <div class="vehicle-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); background: rgba(7, 26, 45, 0.96); border: 1.5px solid ${border}; border-radius: 12px; padding: 5px 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 12px ${glowColor}; backdrop-filter: blur(6px); white-space: nowrap; pointer-events: none; z-index: 60; text-align: left;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 3px; margin-bottom: 3px;">
+                                        <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: ${glowColor};">${safeText(d.mode)} · ${safeText(d.carrier)}</span>
+                                        <span style="font-size: 11px;">${d.icon}</span>
+                                    </div>
+                                    <div style="font-size: 11px; font-weight: 800; font-family: monospace; color: #fff;">${safeText(d.title)}</div>
+                                    <div style="font-size: 10px; color: #cbd5e1; margin-top: 2px;">📍 ➔ <strong style="color: #67e8f9;">${safeText(d.point.destination_label)}</strong></div>
+                                </div>
+                            </div>
+                        `;
+
+                        // Cache icon element for high-performance heading rotation
+                        d._iconEl = el.querySelector('.vehicle-heading-icon');
+                        const tooltipEl = el.querySelector('.vehicle-hover-tooltip');
+                        const pillEl = el.querySelector('.vehicle-circle-pill');
+
+                        el.addEventListener('mouseenter', () => {
+                            if (tooltipEl) tooltipEl.style.display = 'block';
+                            if (pillEl) pillEl.style.transform = 'scale(1.25)';
+                        });
+                        el.addEventListener('mouseleave', () => {
+                            if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
+                            if (pillEl) pillEl.style.transform = 'scale(1)';
+                        });
+
+                        el.onclick = (e) => {
+                            e.stopPropagation();
+                            if (d.point) selectShipmentRoute(d.point);
                         };
                     }
                     return el;
                 });
+
+            // Start live animation loop for moving vehicles
+            startVehicleAnimationLoop();
         }
+
+        // Auto-restore saved view mode or default to 2D
+        try {
+            const savedView = localStorage.getItem('cargotrace_dashboard_view');
+            if (savedView === '3D') {
+                setTimeout(() => {
+                    switchDashboardView('3D');
+                }, 150);
+            }
+        } catch (e) {}
     </script>
 @endpush

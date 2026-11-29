@@ -490,7 +490,7 @@
             </button>
 
             <!-- Map Legend in Bottom-Left -->
-            <div class="pointer-events-none absolute bottom-4 left-4 z-[900] hidden rounded-xl bg-white/90 p-2.5 shadow-md backdrop-blur-sm sm:block">
+            <div id="map2dLegend" class="pointer-events-none absolute bottom-4 left-4 z-[900] hidden rounded-xl bg-white/90 p-2.5 shadow-md backdrop-blur-sm sm:block">
                 <div class="flex items-center gap-4 text-xs font-medium text-slate-700">
                     <div class="flex items-center gap-1.5">
                         <span class="h-2 w-5 rounded-full bg-slate-400"></span>
@@ -1177,12 +1177,17 @@
             detailViewMode = mode;
             const btn2D = document.getElementById('btnDetailMap2D');
             const btn3D = document.getElementById('btnDetailMap3D');
+            const map2dLegend = document.getElementById('map2dLegend');
 
             if (mode === '3D') {
                 btn3D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold bg-navy-900 text-cyan-300 shadow-xs transition';
                 btn2D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition';
                 detailMap2DContainer.classList.add('hidden');
                 if (recenterDetailBtn) recenterDetailBtn.classList.add('hidden');
+                if (map2dLegend) {
+                    map2dLegend.classList.add('hidden');
+                    map2dLegend.style.display = 'none';
+                }
                 detailGlobeContainer.classList.remove('hidden');
 
                 if (!detailGlobeInstance) {
@@ -1197,6 +1202,10 @@
                 detailGlobeContainer.classList.add('hidden');
                 detailMap2DContainer.classList.remove('hidden');
                 if (recenterDetailBtn) recenterDetailBtn.classList.remove('hidden');
+                if (map2dLegend) {
+                    map2dLegend.classList.remove('hidden');
+                    map2dLegend.style.display = '';
+                }
 
                 if (detailGlobeInstance) {
                     detailGlobeInstance.pauseAnimation();
@@ -1207,6 +1216,16 @@
             }
         };
 
+        function safeText(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         function resizeDetailGlobe() {
             if (!detailGlobeInstance) return;
             const mount = document.getElementById('detailGlobeCanvasMount');
@@ -1214,6 +1233,85 @@
             const width = mount.clientWidth || 800;
             const height = mount.clientHeight || 540;
             detailGlobeInstance.width(width).height(height);
+        }
+
+        function isValidCoord(lat, lng) {
+            if (lat === null || lat === undefined || lat === '' ||
+                lng === null || lng === undefined || lng === '') {
+                return false;
+            }
+            const nLat = typeof lat === 'number' ? lat : parseFloat(lat);
+            const nLng = typeof lng === 'number' ? lng : parseFloat(lng);
+
+            if (isNaN(nLat) || isNaN(nLng) || !Number.isFinite(nLat) || !Number.isFinite(nLng)) {
+                return false;
+            }
+            if (nLat < -90 || nLat > 90 || nLng < -180 || nLng > 180) {
+                return false;
+            }
+            if (Math.abs(nLat) < 0.0001 && Math.abs(nLng) < 0.0001) {
+                return false; // Null Island (0,0) unmapped fallback
+            }
+            return true;
+        }
+
+        function haversineDistanceRad(lat1, lng1, lat2, lng2) {
+            const toRad = Math.PI / 180;
+            const phi1 = lat1 * toRad;
+            const phi2 = lat2 * toRad;
+            const deltaPhi = (lat2 - lat1) * toRad;
+            const deltaLambda = (lng2 - lng1) * toRad;
+
+            const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+                      Math.cos(phi1) * Math.cos(phi2) *
+                      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+            return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+        }
+
+        function calculateSafeArcAltitude(startLat, startLng, endLat, endLng, mode) {
+            const theta = haversineDistanceRad(startLat, startLng, endLat, endLng);
+
+            // Minimum peak clearance above globe surface (radius = 1.0)
+            let minPeak = 0.14; // Default shipping sea route
+            if (mode === 'AIR') {
+                minPeak = 0.28; // Aircraft flight path arches higher
+            } else if (mode === 'ROAD') {
+                minPeak = 0.08; // Road transport stays closer to surface
+            }
+
+            const cHalf = Math.cos(theta / 2);
+            const cQuarter = Math.cos(theta / 4);
+
+            // Mathematical formula ensuring CubicBezierCurve3 never dips below radius (1.0 + minPeak)
+            const numerator = 1.0 + minPeak - 0.25 * cHalf - 0.75 * cQuarter;
+            const denominator = 1.125 * Math.max(0.01, cQuarter);
+            const safeD = numerator / denominator;
+
+            return Math.max(minPeak, safeD);
+        }
+
+        function getSphericalMidpoint(lat1, lng1, lat2, lng2) {
+            const toRad = Math.PI / 180;
+            const toDeg = 180 / Math.PI;
+
+            const phi1 = lat1 * toRad;
+            const lambda1 = lng1 * toRad;
+            const phi2 = lat2 * toRad;
+            const deltaLambda = (lng2 - lng1) * toRad;
+
+            const Bx = Math.cos(phi2) * Math.cos(deltaLambda);
+            const By = Math.cos(phi2) * Math.sin(deltaLambda);
+
+            const midPhi = Math.atan2(
+                Math.sin(phi1) + Math.sin(phi2),
+                Math.sqrt((Math.cos(phi1) + Bx) * (Math.cos(phi1) + Bx) + By * By)
+            );
+            const midLambda = lambda1 + Math.atan2(By, Math.cos(phi1) + Bx);
+
+            let midLat = midPhi * toDeg;
+            let midLng = ((midLambda * toDeg + 540) % 360) - 180;
+
+            return { lat: midLat, lng: midLng };
         }
 
         function initDetailGlobe3D() {
@@ -1242,10 +1340,13 @@
                 .width(width)
                 .height(height);
 
-            // Center on midpoint between origin and destination
-            const midLat = (originPos[0] + destPos[0]) / 2;
-            const midLng = (originPos[1] + destPos[1]) / 2;
-            detailGlobeInstance.pointOfView({ lat: midLat, lng: midLng, altitude: 1.8 }, 0);
+            // Center camera on spherical midpoint of origin and destination or current position
+            if (isValidCoord(originPos[0], originPos[1]) && isValidCoord(destPos[0], destPos[1])) {
+                const mid = getSphericalMidpoint(originPos[0], originPos[1], destPos[0], destPos[1]);
+                detailGlobeInstance.pointOfView({ lat: mid.lat, lng: mid.lng, altitude: 1.85 }, 0);
+            } else if (isValidCoord(currentPos[0], currentPos[1])) {
+                detailGlobeInstance.pointOfView({ lat: currentPos[0], lng: currentPos[1], altitude: 1.85 }, 0);
+            }
 
             detailGlobeInstance.controls().autoRotate = true;
             detailGlobeInstance.controls().autoRotateSpeed = 0.6;
@@ -1290,37 +1391,107 @@
 
         window.resetDetailGlobeView = function() {
             if (!detailGlobeInstance) return;
-            detailGlobeInstance.pointOfView({ lat: currentPos[0], lng: currentPos[1], altitude: 1.6 }, 1000);
+            if (isValidCoord(currentPos[0], currentPos[1])) {
+                detailGlobeInstance.pointOfView({ lat: currentPos[0], lng: currentPos[1], altitude: 1.6 }, 1000);
+            } else if (isValidCoord(originPos[0], originPos[1]) && isValidCoord(destPos[0], destPos[1])) {
+                const mid = getSphericalMidpoint(originPos[0], originPos[1], destPos[0], destPos[1]);
+                detailGlobeInstance.pointOfView({ lat: mid.lat, lng: mid.lng, altitude: 1.85 }, 1000);
+            }
         };
 
         function updateDetailGlobeData(mode) {
             if (!detailGlobeInstance) return;
 
-            const arcColors = mode === 'AIR'
-                ? ['#38bdf8', '#0284c7']
-                : (mode === 'ROAD' ? ['#34d399', '#059669'] : ['#2dd4bf', '#00a884']);
+            const isAir = mode === 'AIR';
+            const isRoad = mode === 'ROAD';
 
-            // 1. Great-Circle 3D Route Arc
-            const arcs = [
-                {
-                    startLat: originPos[0],
-                    startLng: originPos[1],
-                    endLat: destPos[0],
-                    endLng: destPos[1],
-                    color: arcColors,
-                    altitude: mode === 'AIR' ? 0.35 : (mode === 'ROAD' ? 0.12 : 0.22),
-                    stroke: mode === 'AIR' ? 2.5 : 2.0
+            const solidTrackColor = isAir
+                ? 'rgba(56, 189, 248, 0.45)'
+                : (isRoad ? 'rgba(52, 211, 153, 0.45)' : 'rgba(45, 212, 191, 0.48)');
+
+            const pulseTrackColor = isAir
+                ? ['#e0f2fe', '#0284c7']
+                : (isRoad ? ['#d1fae5', '#059669'] : ['#ccfbf1', '#0f766e']);
+
+            // 1. Build Multi-Leg Route from Telemetry Waypoints (Following true sea lanes around continents)
+            let waypoints = [];
+            if (telemetryData && telemetryData.route) {
+                if (Array.isArray(telemetryData.route.traversed_points)) {
+                    telemetryData.route.traversed_points.forEach(pt => {
+                        if (isValidCoord(pt[0], pt[1])) waypoints.push([parseFloat(pt[0]), parseFloat(pt[1])]);
+                    });
                 }
-            ];
+                if (Array.isArray(telemetryData.route.remaining_points)) {
+                    telemetryData.route.remaining_points.forEach(pt => {
+                        if (isValidCoord(pt[0], pt[1])) {
+                            const last = waypoints[waypoints.length - 1];
+                            if (!last || Math.abs(last[0] - pt[0]) > 0.001 || Math.abs(last[1] - pt[1]) > 0.001) {
+                                waypoints.push([parseFloat(pt[0]), parseFloat(pt[1])]);
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Fallback to origin and destination if waypoints are not provided
+            if (waypoints.length < 2) {
+                waypoints = [];
+                if (isValidCoord(originPos[0], originPos[1])) waypoints.push(originPos);
+                if (isValidCoord(destPos[0], destPos[1])) waypoints.push(destPos);
+            }
+
+            // Generate Great-Circle Arcs (Solid Continuous Base + Animated Energy Beam)
+            const arcs = [];
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                const s = waypoints[i];
+                const e = waypoints[i + 1];
+                if (haversineDistanceRad(s[0], s[1], e[0], e[1]) > 0.001) {
+                    const safeAlt = calculateSafeArcAltitude(s[0], s[1], e[0], e[1], mode);
+
+                    // Track 1: Solid, unbroken guide line
+                    arcs.push({
+                        startLat: s[0],
+                        startLng: s[1],
+                        endLat: e[0],
+                        endLng: e[1],
+                        color: solidTrackColor,
+                        altitude: safeAlt,
+                        stroke: isAir ? 1.8 : 1.5,
+                        dashLength: 1.0,
+                        dashGap: 0,
+                        dashAnimateTime: 0
+                    });
+
+                    // Track 2: Animated luminous pulse riding on the line
+                    arcs.push({
+                        startLat: s[0],
+                        startLng: s[1],
+                        endLat: e[0],
+                        endLng: e[1],
+                        color: pulseTrackColor,
+                        altitude: safeAlt,
+                        stroke: isAir ? 2.6 : 2.2,
+                        dashLength: 0.35,
+                        dashGap: 0.65,
+                        dashAnimateTime: 2200
+                    });
+                }
+            }
 
             detailGlobeInstance
                 .arcsData(arcs)
-                .arcColor('color')
-                .arcAltitude('altitude')
-                .arcStroke('stroke')
-                .arcDashLength(0.4)
-                .arcDashGap(0.2)
-                .arcDashAnimateTime(2000)
+                .arcStartLat(d => d.startLat)
+                .arcStartLng(d => d.startLng)
+                .arcStartAltitude(0)
+                .arcEndLat(d => d.endLat)
+                .arcEndLng(d => d.endLng)
+                .arcEndAltitude(0)
+                .arcColor(d => d.color)
+                .arcAltitude(d => d.altitude)
+                .arcStroke(d => d.stroke)
+                .arcDashLength(d => d.dashLength)
+                .arcDashGap(d => d.dashGap)
+                .arcDashAnimateTime(d => d.dashAnimateTime)
                 .arcLabel(() => `
                     <div style="background: rgba(7, 26, 45, 0.95); border: 1px solid rgba(56, 189, 248, 0.4); padding: 10px 14px; border-radius: 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
                         <div style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase;">{{ $shipment->shipment_number }}</div>
@@ -1329,75 +1500,149 @@
                     </div>
                 `);
 
-            // 2. Sonar Rings at Origin and Destination
-            const rings = [
-                { lat: originPos[0], lng: originPos[1], maxR: 4.5, propSpeed: 2, repeatPeriod: 1200, color: '#10b981' },
-                { lat: destPos[0], lng: destPos[1], maxR: 3.5, propSpeed: 1.5, repeatPeriod: 1500, color: '#00a884' }
-            ];
+            // 2. 3D Surface Beacon Dots on Globe Geometry
+            const surfaceDots = [];
+            waypoints.forEach(wp => {
+                surfaceDots.push({
+                    lat: wp[0],
+                    lng: wp[1],
+                    color: isAir ? '#38bdf8' : (isRoad ? '#34d399' : '#00a884'),
+                    radius: 0.35
+                });
+            });
+
+            detailGlobeInstance
+                .pointsData(surfaceDots)
+                .pointLat('lat')
+                .pointLng('lng')
+                .pointAltitude(0.002)
+                .pointColor('color')
+                .pointRadius('radius')
+                .pointResolution(24);
+
+            // 3. Sonar Rings at Origin, Waypoints, and Destination
+            const rings = [];
+            const hasValidOrigin = isValidCoord(originPos[0], originPos[1]);
+            const hasValidDest = isValidCoord(destPos[0], destPos[1]);
+            const hasValidCurrent = isValidCoord(currentPos[0], currentPos[1]);
+
+            if (hasValidOrigin) {
+                rings.push({ lat: originPos[0], lng: originPos[1], maxR: 4.5, propSpeed: 2, repeatPeriod: 1200, color: '#10b981' });
+            }
+            if (hasValidDest) {
+                rings.push({ lat: destPos[0], lng: destPos[1], maxR: 3.5, propSpeed: 1.5, repeatPeriod: 1500, color: '#00a884' });
+            }
+            if (hasValidCurrent && (!hasValidDest || Math.abs(currentPos[0] - destPos[0]) > 0.05 || Math.abs(currentPos[1] - destPos[1]) > 0.05)) {
+                rings.push({ lat: currentPos[0], lng: currentPos[1], maxR: 2.8, propSpeed: 1.8, repeatPeriod: 1400, color: '#38bdf8' });
+            }
 
             detailGlobeInstance
                 .ringsData(rings)
+                .ringAltitude(0.001)
                 .ringColor(d => d.color)
                 .ringMaxRadius(d => d.maxR)
                 .ringPropagationSpeed(d => d.propSpeed)
                 .ringRepeatPeriod(d => d.repeatPeriod);
 
-            // 3. HTML Markers (Origin Port, Live Vehicle, Destination Port)
-            const vehicleIcon = mode === 'AIR' ? '✈️' : (mode === 'ROAD' ? '🚛' : '🚢');
-            const markers = [
-                {
+            // 4. HTML Surface Markers (Origin, Destination & Live Directional Vehicle)
+            const vehicleIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+            const markers = [];
+
+            // Detect if vehicle is very close to destination (< 15km / 0.15 deg) to prevent label overlap
+            const isNearDestination = hasValidCurrent && hasValidDest &&
+                Math.hypot(currentPos[0] - destPos[0], currentPos[1] - destPos[1]) < 0.25;
+
+            if (hasValidOrigin) {
+                markers.push({
                     lat: originPos[0],
                     lng: originPos[1],
                     type: 'origin',
                     name: 'Origin: {{ $shipment->origin?->name ?? 'Tanjung Priok' }}'
-                },
-                {
+                });
+            }
+
+            if (hasValidDest) {
+                markers.push({
+                    lat: destPos[0],
+                    lng: destPos[1],
+                    type: 'destination',
+                    isNearVehicle: isNearDestination,
+                    name: 'Destination: ' + destinationFullLabel
+                });
+            }
+
+            if (hasValidCurrent) {
+                const courseHeading = telemetryData && telemetryData.vessel && telemetryData.vessel.course_heading
+                    ? Number(telemetryData.vessel.course_heading)
+                    : 45;
+
+                markers.push({
                     lat: currentPos[0],
                     lng: currentPos[1],
                     type: 'vehicle',
                     name: '{{ $shipment->shipment_number }}',
-                    icon: vehicleIcon
-                },
-                {
-                    lat: destPos[0],
-                    lng: destPos[1],
-                    type: 'destination',
-                    name: 'Destination: ' + destinationFullLabel
-                }
-            ];
+                    vesselName: telemetryData && telemetryData.vessel ? telemetryData.vessel.name : '{{ $shipment->vehicle_identifier ?? $shipment->vessel_name }}',
+                    icon: vehicleIcon,
+                    heading: courseHeading,
+                    isNearDestination: isNearDestination
+                });
+            }
 
             detailGlobeInstance
                 .htmlElementsData(markers)
+                .htmlLat(d => d.lat)
+                .htmlLng(d => d.lng)
+                .htmlAltitude(0)
+                .htmlTransitionDuration(0)
                 .htmlElement(d => {
                     const el = document.createElement('div');
                     el.style.pointerEvents = 'auto';
                     el.style.cursor = 'pointer';
 
                     if (d.type === 'vehicle') {
-                        const bg = mode === 'AIR' ? 'rgba(2, 132, 199, 0.95)' : (mode === 'ROAD' ? 'rgba(5, 150, 105, 0.95)' : 'rgba(0, 168, 132, 0.95)');
+                        const bg = isAir ? 'rgba(2, 132, 199, 0.95)' : (isRoad ? 'rgba(5, 150, 105, 0.95)' : 'rgba(0, 168, 132, 0.95)');
+                        const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#5eead4');
+                        const rot = isAir ? (d.heading - 45) : d.heading;
+                        // If near destination, offset slightly to the right
+                        const xOffset = d.isNearDestination ? '15%' : '-50%';
+
                         el.innerHTML = `
-                            <div style="cursor: pointer; text-align: center; transform: translate(-50%, -100%);">
-                                <div style="display: inline-flex; align-items: center; gap: 5px; background: ${bg}; border: 2px solid #fff; padding: 4px 10px; border-radius: 20px; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,0.5);">
-                                    <span style="font-size: 15px;">${d.icon}</span>
-                                    <span style="font-family: monospace;">${d.name}</span>
+                            <div style="cursor: pointer; text-align: center; transform: translate(${xOffset}, -100%);">
+                                <div style="display: inline-flex; align-items: center; gap: 5px; background: ${bg}; border: 1.5px solid ${border}; padding: 3px 9px; border-radius: 20px; color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,0.5), 0 0 10px ${border}; backdrop-filter: blur(4px); white-space: nowrap;">
+                                    <span style="display: inline-block; transform: rotate(${rot}deg); font-size: 14px;">${d.icon}</span>
+                                    <span style="font-family: monospace;">${d.name} · ${safeText(d.vesselName)}</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">
+                                    <div style="width: 1.5px; height: 5px; background: ${border};"></div>
+                                    <div style="width: 5px; height: 5px; background: #fff; border: 1.5px solid ${border}; border-radius: 50%; box-shadow: 0 0 6px ${border};"></div>
                                 </div>
                             </div>
                         `;
                     } else if (d.type === 'origin') {
                         el.innerHTML = `
                             <div style="cursor: default; text-align: center; transform: translate(-50%, -100%);">
-                                <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 8px; border-radius: 16px; color: #6ee7b7; font-size: 10px; font-weight: 800;">
+                                <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 8px; border-radius: 16px; color: #6ee7b7; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);">
                                     <span>🏭</span>
                                     <span>ORIGIN</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">
+                                    <div style="width: 1.5px; height: 5px; background: #10b981;"></div>
+                                    <div style="width: 5px; height: 5px; background: #fff; border: 1.5px solid #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></div>
                                 </div>
                             </div>
                         `;
                     } else {
+                        // If near vehicle, offset slightly to the left so labels don't collide
+                        const xOffset = d.isNearVehicle ? '-115%' : '-50%';
                         el.innerHTML = `
-                            <div style="cursor: default; text-align: center; transform: translate(-50%, -100%);">
-                                <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.95); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 16px; color: #7dd3fc; font-size: 10px; font-weight: 800;">
+                            <div style="cursor: default; text-align: center; transform: translate(${xOffset}, -100%);">
+                                <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.95); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 16px; color: #7dd3fc; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);">
                                     <span>🏁</span>
                                     <span>DEST</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">
+                                    <div style="width: 1.5px; height: 5px; background: #38bdf8;"></div>
+                                    <div style="width: 5px; height: 5px; background: #fff; border: 1.5px solid #38bdf8; border-radius: 50%; box-shadow: 0 0 6px #38bdf8;"></div>
                                 </div>
                             </div>
                         `;
