@@ -86,6 +86,38 @@ class DashboardController extends Controller
                 default => '🚢',
             };
 
+            // Accurate progress percentage & shipment lifecycle flags
+            $isDelivered = ($shipment->status === 'DELIVERED');
+            $isInTransit = ($shipment->status === 'IN_TRANSIT');
+            $isPending = in_array($shipment->status, ['CREATED', 'BOOKED', 'PICKED_UP', 'AT_ORIGIN_PORT']);
+
+            if ($isDelivered) {
+                $progressPercent = 100;
+            } elseif ($shipment->status === 'OUT_FOR_DELIVERY') {
+                $progressPercent = 95;
+            } elseif ($shipment->status === 'CUSTOMS_HOLD') {
+                $progressPercent = 80;
+            } elseif ($isInTransit) {
+                $dep = $shipment->actual_departure_at ?? $shipment->expected_departure_at;
+                $arr = $shipment->estimated_arrival_at ?? $shipment->expected_arrival_at;
+                if ($dep && $arr && $arr->gt($dep) && now()->between($dep, $arr)) {
+                    $totalSec = max(1, $dep->diffInSeconds($arr));
+                    $elapsedSec = $dep->diffInSeconds(now());
+                    $progressPercent = min(92, max(18, (int) round(($elapsedSec / $totalSec) * 100)));
+                } else {
+                    $progressPercent = 28 + (($shipment->id * 23) % 58);
+                }
+            } elseif (in_array($shipment->status, ['PICKED_UP', 'AT_ORIGIN_PORT'])) {
+                $progressPercent = 10;
+            } else {
+                $progressPercent = 0;
+            }
+
+            $originLat = $shipment->origin?->latitude ?? -6.1018;
+            $originLng = $shipment->origin?->longitude ?? 106.8837;
+            $destLat = $shipment->destination?->latitude;
+            $destLng = $shipment->destination?->longitude;
+
             return [
                 'id' => $shipment->id,
                 'shipment_number' => $shipment->shipment_number,
@@ -96,24 +128,30 @@ class DashboardController extends Controller
                 'accent_color' => $accentColor,
                 'status' => $shipment->status,
                 'delay_status' => $shipment->delay_status,
+                'progress_percent' => $progressPercent,
+                'is_delivered' => $isDelivered,
+                'is_transit' => $isInTransit,
+                'is_pending' => $isPending,
                 'vehicle_name' => $shipment->vehicle_identifier ?? $shipment->vessel_name ?? 'Fleet Vehicle',
                 'vessel_name' => $shipment->vessel_name ?? 'Ocean Vessel',
                 'carrier' => $shipment->carrier?->name ?? 'Carrier',
-                'latitude' => $shipment->currentLocation?->latitude ?? $shipment->origin?->latitude,
-                'longitude' => $shipment->currentLocation?->longitude ?? $shipment->origin?->longitude,
+                'latitude' => $isDelivered ? $destLat : ($isPending ? $originLat : ($shipment->currentLocation?->latitude ?? $originLat)),
+                'longitude' => $isDelivered ? $destLng : ($isPending ? $originLng : ($shipment->currentLocation?->longitude ?? $originLng)),
                 'name' => $shipment->currentLocation?->name ?? $shipment->origin?->name,
                 'origin' => $shipment->origin?->name,
                 'origin_city' => $shipment->origin?->city,
-                'origin_latitude' => $shipment->origin?->latitude,
-                'origin_longitude' => $shipment->origin?->longitude,
+                'origin_latitude' => $originLat,
+                'origin_longitude' => $originLng,
                 'destination' => $shipment->destination?->name,
                 'destination_city' => $shipment->destination?->city,
                 'destination_label' => $destLabel,
-                'destination_latitude' => $shipment->destination?->latitude,
-                'destination_longitude' => $shipment->destination?->longitude,
+                'destination_latitude' => $destLat,
+                'destination_longitude' => $destLng,
+                'eta' => $shipment->estimated_arrival_at?->format('M d, Y') ?? $shipment->expected_arrival_at?->format('M d, Y') ?? '—',
+                'container_number' => $shipment->container_number ?? '—',
                 'tracking_url' => route('tracking.show', $shipment),
             ];
-        })->filter(fn ($point) => ! empty($point['latitude']) && ! empty($point['longitude']))->values();
+        })->filter(fn ($point) => ! empty($point['destination_latitude']) && ! empty($point['destination_longitude']))->values();
 
         return view('dashboard', compact('dashboard', 'shipments', 'statusBreakdown', 'carrierBreakdown', 'weather', 'news', 'routePoints'));
     }

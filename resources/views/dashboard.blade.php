@@ -287,39 +287,54 @@
                     </div>
 
                     <!-- Floating Interactive Shipment Card on 3D Globe -->
-                    <div id="globeShipmentCard" class="hidden pointer-events-auto absolute top-3 left-3 z-40 max-w-xs sm:max-w-sm rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-4 text-white shadow-2xl backdrop-blur-md transition-all">
+                    <div id="globeShipmentCard" class="hidden pointer-events-auto absolute top-3 left-3 z-50 max-w-[280px] sm:max-w-[320px] rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-4 text-white shadow-2xl backdrop-blur-md transition-all">
                         <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-2">
-                            <div class="flex items-center gap-2">
-                                <span id="globeCardModeIcon" class="text-lg">🚢</span>
-                                <div>
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span id="globeCardModeIcon" class="text-lg shrink-0">🚢</span>
+                                <div class="min-w-0 truncate">
                                     <span id="globeCardCarrier" class="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300 font-mono">CARRIER</span>
-                                    <h4 id="globeCardShipmentNo" class="text-sm font-black text-white">CT-SHIPMENT</h4>
+                                    <h4 id="globeCardShipmentNo" class="text-sm font-black text-white truncate">CT-SHIPMENT</h4>
                                 </div>
                             </div>
-                            <button type="button" onclick="closeGlobeShipmentCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer">✕</button>
+                            <button type="button" onclick="closeGlobeShipmentCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer shrink-0">✕</button>
                         </div>
                         <div class="mt-2.5 space-y-1.5 text-xs text-slate-300">
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-400">{{ __('messages.dashboard.map.origin') }}:</span>
-                                <span id="globeCardOrigin" class="font-bold text-white">Jakarta (ID)</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400 shrink-0">{{ __('messages.dashboard.map.origin') }}:</span>
+                                <span id="globeCardOrigin" class="font-bold text-white text-right truncate">Jakarta (ID)</span>
                             </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-400">{{ __('messages.dashboard.map.destination') }}:</span>
-                                <span id="globeCardDestination" class="font-bold text-cyan-300">Rotterdam (NL)</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400 shrink-0">{{ __('messages.dashboard.map.destination') }}:</span>
+                                <span id="globeCardDestination" class="font-bold text-cyan-300 text-right truncate">Rotterdam (NL)</span>
                             </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-400">{{ __('messages.dashboard.map.status') }}:</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400 shrink-0">{{ __('messages.dashboard.map.status') }}:</span>
                                 <span id="globeCardStatus" class="rounded-full px-2 py-0.5 text-[10px] font-bold bg-cyan-500/20 text-cyan-300">IN_TRANSIT</span>
                             </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-slate-400">{{ __('messages.dashboard.map.carrier') }}:</span>
-                                <span id="globeCardVehicle" class="font-medium text-slate-200">MV Kopiko Express</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400 shrink-0">{{ __('messages.dashboard.map.carrier') }}:</span>
+                                <span id="globeCardVehicle" class="font-medium text-slate-200 text-right truncate">MV Kopiko Express</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400 shrink-0">ETA:</span>
+                                <span id="globeCardEta" class="font-medium text-slate-200 text-right">—</span>
                             </div>
                         </div>
+
+                        <!-- Live Shipment Progress Indicator -->
+                        <div class="mt-2.5 pt-2 border-t border-white/10">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="text-slate-400">Progres Pengiriman</span>
+                                <span id="globeCardProgressText" class="font-bold text-teal-300">0%</span>
+                            </div>
+                            <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                                <div id="globeCardProgressBar" class="h-full bg-gradient-to-r from-teal-400 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
                         <div class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
                             <a id="globeCardTrackLink" href="#" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-3 py-1.5 text-xs font-bold text-navy-950 shadow-md hover:from-teal-400 hover:to-cyan-400 transition">
                                 <span>{{ __('messages.shipments_page.btn_track') }}</span>
-                                <span>➔</span>
                             </a>
                         </div>
                     </div>
@@ -475,67 +490,43 @@
         const bounds = [];
         const safeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
 
-        // Multi-Modal 3D SVG Templates
-        function getDashMarkerHtml(mode, isSelected = false) {
-            const scale = isSelected ? 'scale-110' : '';
-            if (mode === 'AIR') {
-                return `
-                    <div class="relative cursor-pointer select-none transition-transform ${scale}">
-                        <div class="plane-pulse"></div>
-                        <svg class="h-8 w-8 filter drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="32" cy="54" rx="14" ry="4" fill="#38bdf8" fill-opacity="0.3"/>
-                            <rect x="17" y="34" width="5" height="9" rx="2.5" fill="#475569"/>
-                            <rect x="42" y="34" width="5" height="9" rx="2.5" fill="#475569"/>
-                            <path d="M32 23 L6 41 L6 45 L30 37 L32 37 L34 37 L58 45 L58 41 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
-                            <path d="M6 41 L6 45 L9 43 Z" fill="#0284c7"/>
-                            <path d="M58 41 L58 45 L55 43 Z" fill="#0284c7"/>
-                            <path d="M32 7 C27 13 26 36 27 51 C27 53 37 53 37 51 C38 36 37 13 32 7 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-                            <path d="M29 13 C30 11 34 11 35 13 L34 16 L30 16 Z" fill="#0369a1"/>
-                            <path d="M31 43 L33 43 L34.5 53 L29.5 53 Z" fill="#0284c7"/>
-                        </svg>
-                    </div>
-                `;
-            } else if (mode === 'ROAD') {
-                return `
-                    <div class="relative cursor-pointer select-none transition-transform ${scale}">
-                        <div class="truck-pulse"></div>
-                        <svg class="h-8 w-8 filter drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="32" cy="54" rx="16" ry="4" fill="#1e293b" fill-opacity="0.3"/>
-                            <rect x="11" y="46" width="6" height="6" rx="3" fill="#0f172a"/>
-                            <circle cx="14" cy="49" r="1.5" fill="#94a3b8"/>
-                            <rect x="23" y="46" width="6" height="6" rx="3" fill="#0f172a"/>
-                            <circle cx="26" cy="49" r="1.5" fill="#94a3b8"/>
-                            <rect x="42" y="46" width="6" height="6" rx="3" fill="#0f172a"/>
-                            <circle cx="45" cy="49" r="1.5" fill="#94a3b8"/>
-                            <rect x="50" y="46" width="6" height="6" rx="3" fill="#0f172a"/>
-                            <circle cx="53" cy="49" r="1.5" fill="#94a3b8"/>
-                            <rect x="9" y="43" width="50" height="4" rx="1" fill="#475569"/>
-                            <rect x="20" y="19" width="39" height="24" rx="2" fill="#059669" stroke="#047857" stroke-width="1.2"/>
-                            <line x1="26" y1="20" x2="26" y2="41" stroke="#047857" stroke-width="1.2"/>
-                            <line x1="33" y1="20" x2="33" y2="41" stroke="#047857" stroke-width="1.2"/>
-                            <line x1="40" y1="20" x2="40" y2="41" stroke="#047857" stroke-width="1.2"/>
-                            <line x1="47" y1="20" x2="47" y2="41" stroke="#047857" stroke-width="1.2"/>
-                            <path d="M6 43 L6 31 C6 28 8 25 11 25 L19 25 L19 43 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-                            <path d="M7 31 C7 28 9 27 12 27 L15 27 L15 35 L7 35 Z" fill="#0284c7"/>
-                            <rect x="5.5" y="37" width="3.5" height="3" rx="0.8" fill="#f59e0b"/>
-                        </svg>
-                    </div>
-                `;
+        // Multi-Modal 2D Leaflet Vehicle Marker HTML
+        function getDashMarkerHtml(mode, heading = 0, point = {}, isSelected = false) {
+            const isAir = mode === 'AIR';
+            const isRoad = mode === 'ROAD';
+            const isDelivered = !!point.is_delivered || point.status === 'DELIVERED';
+            const isPending = !!point.is_pending;
+            const isTransit = !isDelivered && !isPending;
+            const progress = point.progress_percent !== undefined ? point.progress_percent : 50;
+
+            const bg = isAir ? 'linear-gradient(135deg, #0284c7, #0369a1)' : (isRoad ? 'linear-gradient(135deg, #059669, #047857)' : 'linear-gradient(135deg, #0d9488, #0f766e)');
+            const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#5eead4');
+            const glow = isAir ? 'rgba(56, 189, 248, 0.45)' : (isRoad ? 'rgba(52, 211, 153, 0.45)' : 'rgba(45, 212, 191, 0.45)');
+            const icon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+            const iconRot = isAir ? (heading - 45) : heading;
+
+            let badgeText = `${progress}%`;
+            let badgeBg = 'bg-cyan-50 text-cyan-800 border-cyan-300';
+            if (isDelivered) {
+                badgeText = '✓ Tiba';
+                badgeBg = 'bg-emerald-50 text-emerald-700 border-emerald-300';
+            } else if (isPending) {
+                badgeText = '🏭 Siap';
+                badgeBg = 'bg-slate-50 text-slate-600 border-slate-300';
             }
 
-            // Default: SEA (Kapal)
+            const pulseHtml = isTransit ? `<span class="absolute -inset-1 rounded-full animate-ping opacity-30" style="background-color: ${border}"></span>` : '';
+
             return `
-                <div class="relative cursor-pointer select-none transition-transform ${scale}">
-                    <div class="vessel-pulse"></div>
-                    <svg class="h-8 w-8 filter drop-shadow-md" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <ellipse cx="32" cy="54" rx="16" ry="4" fill="#38bdf8" fill-opacity="0.3"/>
-                        <path d="M8 38 L16 50 C24 53 40 53 48 50 L56 38 C56 38 46 41 32 41 C18 41 8 38 8 38 Z" fill="#ef4444"/>
-                        <path d="M10 40 C22 43 42 43 54 40 L53 42 C41 45 23 45 11 42 Z" fill="#06b6d4"/>
-                        <rect x="20" y="27" width="24" height="9" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-                        <rect x="24" y="20" width="16" height="7" rx="1.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-                        <rect x="29" y="13" width="6" height="7" rx="1" fill="#dc2626"/>
-                        <circle cx="32" cy="6.5" r="1.5" fill="#ef4444"/>
-                    </svg>
+                <div class="relative flex flex-col items-center select-none cursor-pointer transition-transform duration-200 ${isSelected ? 'scale-115 z-50' : 'hover:scale-110 z-20'}">
+                    ${pulseHtml}
+                    <div class="relative flex items-center justify-center w-7 h-7 rounded-full shadow-md text-white transition-all duration-300"
+                         style="background: ${bg}; border: 1.5px solid ${border}; box-shadow: 0 4px 10px ${glow};">
+                        <span class="dash-v-icon transform transition-transform duration-100 text-xs leading-none" style="display:inline-block; transform: rotate(${iconRot.toFixed(1)}deg);">${icon}</span>
+                    </div>
+                    <div class="mt-0.5 whitespace-nowrap rounded-md px-1 py-0.2 text-[9px] font-bold border shadow-xs transition-all ${badgeBg}">
+                        ${badgeText}
+                    </div>
                 </div>
             `;
         }
@@ -605,11 +596,9 @@
             const isWestAfrica = (eLat > 0 && eLat < 15 && eLng > -10 && eLng < 15);
             const isAustralia = (eLat < -25 && eLng > 110 && eLng < 155);
 
-            const jictOrigin = [-6.1018, 106.8837];
-
             if (isEurope) {
                 const wps = [
-                    jictOrigin,
+                    [sLat, sLng],
                     [5.5000, 96.0000],
                     [5.0000, 80.5000],
                     [-26.0000, 48.0000],
@@ -627,7 +616,7 @@
             if (isMiddleEast) {
                 if (eLng < 45) {
                     return [
-                        jictOrigin,
+                        [sLat, sLng],
                         [5.5000, 96.0000],
                         [8.0000, 75.0000],
                         [12.5000, 47.0000],
@@ -637,7 +626,7 @@
                     ];
                 } else {
                     return [
-                        jictOrigin,
+                        [sLat, sLng],
                         [5.5000, 96.0000],
                         [8.0000, 75.0000],
                         [18.0000, 63.0000],
@@ -650,7 +639,7 @@
             if (isEastAsia) {
                 if (eLng > 130) {
                     return [
-                        jictOrigin,
+                        [sLat, sLng],
                         [3.0000, 106.0000],
                         [15.0000, 114.0000],
                         [24.0000, 124.0000],
@@ -659,7 +648,7 @@
                     ];
                 } else {
                     return [
-                        jictOrigin,
+                        [sLat, sLng],
                         [3.0000, 106.0000],
                         [15.0000, 114.0000],
                         [23.5000, 119.5000],
@@ -671,7 +660,7 @@
 
             if (isPhilippines) {
                 return [
-                    jictOrigin,
+                    [sLat, sLng],
                     [3.0000, 106.0000],
                     [10.0000, 118.0000],
                     [eLat, eLng]
@@ -680,7 +669,7 @@
 
             if (isNorthAmericaWest) {
                 return [
-                    jictOrigin,
+                    [sLat, sLng],
                     [0.5000, 119.5000],
                     [4.5000, 124.0000],
                     [12.0000, 135.0000],
@@ -693,7 +682,7 @@
 
             if (isNorthAmericaEast) {
                 return [
-                    jictOrigin,
+                    [sLat, sLng],
                     [5.5000, 96.0000],
                     [5.0000, 80.0000],
                     [-35.5000, 19.0000],
@@ -705,7 +694,7 @@
 
             if (isSouthAmerica) {
                 return [
-                    jictOrigin,
+                    [sLat, sLng],
                     [-9.0000, 104.0000],
                     [-24.0000, 70.0000],
                     [-35.5000, 19.0000],
@@ -716,7 +705,7 @@
 
             if (isWestAfrica) {
                 return [
-                    jictOrigin,
+                    [sLat, sLng],
                     [-9.0000, 104.0000],
                     [-26.0000, 60.0000],
                     [-35.5000, 19.0000],
@@ -728,7 +717,7 @@
 
             if (isAustralia) {
                 return [
-                    jictOrigin,
+                    [sLat, sLng],
                     [-9.0000, 115.5000],
                     [-22.0000, 110.0000],
                     [-36.0000, 125.0000],
@@ -737,7 +726,17 @@
                 ];
             }
 
-            return [jictOrigin, [eLat, eLng]];
+            // Singapore / Malacca Strait corridor
+            if (eLat > 0 && eLat < 5 && eLng > 100 && eLng < 105) {
+                return [
+                    [sLat, sLng],
+                    [-2.5000, 105.5000],
+                    [0.5000, 104.5000],
+                    [eLat, eLng]
+                ];
+            }
+
+            return [[sLat, sLng], [eLat, eLng]];
         }
 
         // Split coordinates when crossing the 180° / -180° antimeridian to prevent horizontal line artifacts in 2D Web Mercator
@@ -773,6 +772,210 @@
             return segments;
         }
 
+        function haversineDistanceRad(lat1, lng1, lat2, lng2) {
+            const toRad = Math.PI / 180;
+            const phi1 = lat1 * toRad;
+            const phi2 = lat2 * toRad;
+            const deltaPhi = (lat2 - lat1) * toRad;
+            const deltaLambda = (lng2 - lng1) * toRad;
+
+            const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+                      Math.cos(phi1) * Math.cos(phi2) *
+                      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+            return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+        }
+
+        function calculateBearing(lat1, lng1, lat2, lng2) {
+            const toRad = Math.PI / 180;
+            const toDeg = 180 / Math.PI;
+            const phi1 = lat1 * toRad;
+            const phi2 = lat2 * toRad;
+            const deltaLambda = (lng2 - lng1) * toRad;
+            const y = Math.sin(deltaLambda) * Math.cos(phi2);
+            const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+            const brng = Math.atan2(y, x) * toDeg;
+            return (brng + 360) % 360;
+        }
+
+        function UY_cartesian(lat, lng, alt, LY = 100) {
+            const phi = (90 - lat) * Math.PI / 180;
+            const theta = (90 - lng) * Math.PI / 180;
+            const r = LY * (1 + (alt || 0));
+            const sinPhi = Math.sin(phi);
+            return {
+                x: r * sinPhi * Math.sin(theta),
+                y: r * Math.cos(phi),
+                z: r * sinPhi * Math.cos(theta)
+            };
+        }
+
+        function BY_geo(v, LY = 100) {
+            const r = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            const phi = Math.acos(Math.max(-1.0, Math.min(1.0, v.y / r)));
+            const theta = Math.atan2(v.x, v.z);
+            let lat = 90 - phi * 180 / Math.PI;
+            let lng = 90 - theta * 180 / Math.PI;
+            while (lng > 180) lng -= 360;
+            while (lng < -180) lng += 360;
+            const alt = (r / LY) - 1.0;
+            return { lat, lng, alt };
+        }
+
+        function slerpCartesian(v0, v1, t) {
+            const len0 = Math.sqrt(v0.x * v0.x + v0.y * v0.y + v0.z * v0.z);
+            const len1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z);
+            const u0 = { x: v0.x / (len0 || 1), y: v0.y / (len0 || 1), z: v0.z / (len0 || 1) };
+            const u1 = { x: v1.x / (len1 || 1), y: v1.y / (len1 || 1), z: v1.z / (len1 || 1) };
+            const dot = Math.max(-0.9999, Math.min(0.9999, u0.x * u1.x + u0.y * u1.y + u0.z * u1.z));
+            const theta = Math.acos(dot);
+            if (Math.abs(theta) < 0.001 || Math.abs(Math.sin(theta)) < 0.0001) {
+                return {
+                    x: (1 - t) * u0.x + t * u1.x,
+                    y: (1 - t) * u0.y + t * u1.y,
+                    z: (1 - t) * u0.z + t * u1.z
+                };
+            }
+            const s0 = Math.sin((1 - t) * theta) / Math.sin(theta);
+            const s1 = Math.sin(t * theta) / Math.sin(theta);
+            return {
+                x: u0.x * s0 + u1.x * s1,
+                y: u0.y * s0 + u1.y * s1,
+                z: u0.z * s0 + u1.z * s1
+            };
+        }
+
+        // Realistic Multi-Waypoint Trajectory Generator (2D Flat & 3D Spherical)
+        function createRouteTrajectory(waypoints, mode) {
+            if (!waypoints || waypoints.length < 2) {
+                return {
+                    mode,
+                    waypoints: waypoints || [],
+                    eval2D: () => ({ lat: -6.1, lng: 106.8, heading: 0 }),
+                    eval3D: () => ({ x: 0, y: 0, z: 100, lat: -6.1, lng: 106.8, alt: 0, heading: 0 })
+                };
+            }
+
+            const segDistances = [];
+            let totalDist = 0;
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                const d = haversineDistanceRad(waypoints[i][0], waypoints[i][1], waypoints[i+1][0], waypoints[i+1][1]);
+                segDistances.push(d);
+                totalDist += d;
+            }
+
+            if (totalDist < 0.0001) {
+                const p0 = waypoints[0];
+                return {
+                    mode,
+                    waypoints,
+                    eval2D: () => ({ lat: p0[0], lng: p0[1], heading: 0 }),
+                    eval3D: () => ({ x: 0, y: 0, z: 100, lat: p0[0], lng: p0[1], alt: 0.001, heading: 0 })
+                };
+            }
+
+            function getSegmentAt(t) {
+                const tc = Math.max(0, Math.min(1.0, t));
+                if (tc >= 0.9999) {
+                    const lastIdx = waypoints.length - 2;
+                    return {
+                        segIdx: lastIdx,
+                        segProgress: 1.0,
+                        wpA: waypoints[lastIdx],
+                        wpB: waypoints[lastIdx + 1],
+                        tc
+                    };
+                }
+                if (tc <= 0.0001) {
+                    return {
+                        segIdx: 0,
+                        segProgress: 0.0,
+                        wpA: waypoints[0],
+                        wpB: waypoints[1],
+                        tc
+                    };
+                }
+
+                const targetD = tc * totalDist;
+                let accumulated = 0;
+                let segIdx = 0;
+                let segProgress = 0;
+
+                for (let i = 0; i < segDistances.length; i++) {
+                    const d = segDistances[i];
+                    if (accumulated + d >= targetD || i === segDistances.length - 1) {
+                        segIdx = i;
+                        segProgress = d > 0.00001 ? (targetD - accumulated) / d : 0;
+                        break;
+                    }
+                    accumulated += d;
+                }
+
+                return {
+                    segIdx,
+                    segProgress: Math.max(0, Math.min(1.0, segProgress)),
+                    wpA: waypoints[segIdx],
+                    wpB: waypoints[segIdx + 1],
+                    tc
+                };
+            }
+
+            return {
+                mode,
+                waypoints,
+                eval2D: function(t) {
+                    const { segProgress, wpA, wpB } = getSegmentAt(t);
+                    let dLng = wpB[1] - wpA[1];
+                    if (dLng > 180) dLng -= 360;
+                    if (dLng < -180) dLng += 360;
+
+                    const lat = wpA[0] + segProgress * (wpB[0] - wpA[0]);
+                    let lng = wpA[1] + segProgress * dLng;
+                    while (lng > 180) lng -= 360;
+                    while (lng < -180) lng += 360;
+
+                    const heading = calculateBearing(wpA[0], wpA[1], wpB[0], wpB[1]);
+                    return { lat, lng, heading };
+                },
+                eval3D: function(t) {
+                    const { segProgress, wpA, wpB, tc } = getSegmentAt(t);
+
+                    const pA = UY_cartesian(wpA[0], wpA[1], 0);
+                    const pB = UY_cartesian(wpB[0], wpB[1], 0);
+                    const unitPos = slerpCartesian(pA, pB, segProgress);
+
+                    const segProgressNext = Math.min(1.0, segProgress + 0.02);
+                    const unitNext = slerpCartesian(pA, pB, segProgressNext);
+                    const geoCurrent = BY_geo(unitPos);
+                    const geoNext = BY_geo(unitNext);
+                    const heading = calculateBearing(geoCurrent.lat, geoCurrent.lng, geoNext.lat, geoNext.lng);
+
+                    let alt = 0.008; // maritime ocean near-surface
+                    if (mode === 'AIR') {
+                        alt = 0.28 * 4 * tc * (1 - tc); // Stratosphere arch
+                    } else if (mode === 'ROAD') {
+                        alt = 0.002; // Land ground surface
+                    }
+                    if (tc <= 0.001 || tc >= 0.999) {
+                        alt = 0.001; // Anchor strictly at surface for origin and destination
+                    }
+
+                    const R = 100 * (1 + alt);
+                    const len = Math.sqrt(unitPos.x * unitPos.x + unitPos.y * unitPos.y + unitPos.z * unitPos.z) || 1;
+                    const x = (unitPos.x / len) * R;
+                    const y = (unitPos.y / len) * R;
+                    const z = (unitPos.z / len) * R;
+
+                    return {
+                        x, y, z,
+                        lat: geoCurrent.lat,
+                        lng: geoCurrent.lng,
+                        alt,
+                        heading
+                    };
+                }
+            };
+        }
+
         // Store map items categorized by transport mode for interactive filtering
         const modeLayers = {
             SEA: [],
@@ -792,6 +995,10 @@
                     item.polyLines.forEach(pl => {
                         pl.setStyle({ weight: baseWeight, opacity: baseOpacity });
                     });
+                    if (item.marker) {
+                        const el = item.marker.getElement();
+                        if (el) el.style.opacity = '1.0';
+                    }
                 });
                 return;
             }
@@ -807,6 +1014,13 @@
                         pl.setStyle({ weight: 1.8, opacity: 0.18 });
                     }
                 });
+                if (item.marker) {
+                    const el = item.marker.getElement();
+                    if (el) {
+                        el.style.opacity = isActive ? '1.0' : '0.28';
+                        if (isActive) el.style.zIndex = '1000';
+                    }
+                }
             });
         };
 
@@ -820,11 +1034,10 @@
             const mode = point.transport_mode || 'SEA';
             const origin = [Number(point.origin_latitude), Number(point.origin_longitude)];
             const destination = [Number(point.destination_latitude), Number(point.destination_longitude)];
-            const current = [Number(point.latitude), Number(point.longitude)];
 
             const hasOrigin = origin.every(Number.isFinite);
             const hasDest = destination.every(Number.isFinite);
-            const hasCurr = current.every(Number.isFinite);
+            if (!hasDest) return;
 
             const pointLayers = [];
             const polyLines = [];
@@ -833,6 +1046,8 @@
 
             // Realistic multi-waypoint path for 2D flat map (with antimeridian split)
             const corridorWaypoints = getRealisticCorridorWaypoints(point);
+            const trajectory = createRouteTrajectory(corridorWaypoints, mode);
+
             if (corridorWaypoints && corridorWaypoints.length >= 2) {
                 const segments = splitAntimeridian(corridorWaypoints);
                 const polylineOptions = {
@@ -853,73 +1068,116 @@
                 pointLayers.push(routeLine);
                 polyLines.push(routeLine);
                 corridorWaypoints.forEach(wp => bounds.push(wp));
-            } else if (hasOrigin && hasDest) {
-                const fallbackLine = L.polyline([origin, destination], {
-                    color: routeAccentColor,
-                    weight: 3.5,
-                    dashArray: mode === 'AIR' ? '6, 6' : null,
-                    opacity: 0.85
-                }).addTo(map);
-                fallbackLine.on('click', (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    highlight2DRoute(point.id);
-                });
-                pointLayers.push(fallbackLine);
-                polyLines.push(fallbackLine);
-                bounds.push(origin);
-                bounds.push(destination);
             }
 
-            if (hasCurr) {
-                bounds.push(current);
+            // Determine accurate lifecycle progress & position ON TOP of polyline
+            const isDelivered = !!point.is_delivered || point.status === 'DELIVERED';
+            const isPending = !!point.is_pending;
+            const isTransit = !isDelivered && !isPending;
+            const baseProgress = isDelivered ? 1.0 : (isPending ? 0.0 : ((point.progress_percent || 50) / 100.0));
 
-                const calloutContent = `
-                    <div class="custom-dash-callout" onclick="window.location.href='${point.tracking_url}'">
-                        <div class="callout-sub">
-                            <span>${safeText(calloutPrefix)}</span>
-                        </div>
-                        <div class="callout-dest" style="color: ${routeAccentColor}">${safeText(point.destination_label)}</div>
-                        <div class="mt-1 flex items-center justify-between gap-3 text-[11px] text-slate-500 border-t border-slate-100 pt-1">
-                            <span class="font-bold text-slate-700">${safeText(point.shipment_number)}</span>
-                            <span class="font-semibold" style="color: ${routeAccentColor}">{{ __('messages.shipments_page.btn_track') }}</span>
-                        </div>
-                        <div class="callout-arrow"></div>
+            // Initial 2D position calculated along trajectory
+            const initialPos = trajectory.eval2D(baseProgress);
+            bounds.push([initialPos.lat, initialPos.lng]);
+
+            const calloutContent = `
+                <div class="custom-dash-callout" onclick="window.location.href='${point.tracking_url}'">
+                    <div class="callout-sub">
+                        <span>${safeText(calloutPrefix)}</span>
                     </div>
-                `;
+                    <div class="callout-dest" style="color: ${routeAccentColor}">${safeText(point.destination_label)}</div>
+                    <div class="mt-1 flex items-center justify-between gap-3 text-[11px] text-slate-500 border-t border-slate-100 pt-1">
+                        <span class="font-bold text-slate-700">${safeText(point.shipment_number)}</span>
+                        <span class="font-semibold" style="color: ${routeAccentColor}">{{ __('messages.shipments_page.btn_track') }}</span>
+                    </div>
+                    <div class="callout-arrow"></div>
+                </div>
+            `;
 
-                const markerIcon = L.divIcon({
-                    html: getDashMarkerHtml(mode),
-                    className: `custom-${mode.toLowerCase()}-marker-dash`,
-                    iconSize: [32, 32],
-                    iconAnchor: [16, 16],
-                    popupAnchor: [0, -18]
-                });
+            const markerIcon = L.divIcon({
+                html: getDashMarkerHtml(mode, initialPos.heading, point, false),
+                className: `custom-${mode.toLowerCase()}-marker-dash`,
+                iconSize: [36, 44],
+                iconAnchor: [18, 22],
+                popupAnchor: [0, -22]
+            });
 
-                const marker = L.marker(current, {
-                    icon: markerIcon,
-                    zIndexOffset: point.status === 'IN_TRANSIT' ? 500 : 200
-                }).addTo(map);
+            const marker = L.marker([initialPos.lat, initialPos.lng], {
+                icon: markerIcon,
+                zIndexOffset: isTransit ? 500 : 200
+            }).addTo(map);
 
-                marker.bindPopup(calloutContent, {
-                    className: 'dash-vessel-popup',
-                    closeButton: false,
-                    autoClose: true,
-                    closeOnClick: true,
-                    offset: [0, -10]
-                });
+            marker.bindPopup(calloutContent, {
+                className: 'dash-vessel-popup',
+                closeButton: false,
+                autoClose: true,
+                closeOnClick: true,
+                offset: [0, -10]
+            });
 
-                marker.on('click', () => {
-                    highlight2DRoute(point.id);
-                });
+            marker.on('click', (e) => {
+                L.DomEvent.stopPropagation(e);
+                highlight2DRoute(point.id);
+            });
 
-                pointLayers.push(marker);
-            }
+            pointLayers.push(marker);
 
-            // Register into mode group
+            // Register into mode group & animation list
             if (!modeLayers[mode]) modeLayers[mode] = [];
             modeLayers[mode].push(...pointLayers);
-            allShipmentItems.push({ mode, point, layers: pointLayers, polyLines, current, origin, destination });
+            allShipmentItems.push({
+                mode,
+                point,
+                layers: pointLayers,
+                polyLines,
+                marker,
+                trajectory,
+                isDelivered,
+                isPending,
+                isTransit,
+                baseProgress,
+                speedRate: mode === 'AIR' ? 0.000075 : (mode === 'ROAD' ? 0.000055 : 0.000038),
+                phaseOffset: ((index * 0.17 + 0.15) % 1.0),
+                current: [initialPos.lat, initialPos.lng],
+                origin,
+                destination
+            });
         });
+
+        // 2D Vehicle Animation Loop
+        let animFrame2D = null;
+        function start2DVehicleAnimationLoop() {
+            if (animFrame2D) {
+                cancelAnimationFrame(animFrame2D);
+                animFrame2D = null;
+            }
+            const startTime = performance.now();
+
+            function render2DFrame(now) {
+                if (currentViewMode !== '2D') return;
+
+                const elapsed = now - startTime;
+                allShipmentItems.forEach(item => {
+                    if (!item.isTransit || !item.marker) return;
+
+                    const cruiseWindow = 0.04;
+                    const progressDelta = ((elapsed * item.speedRate) % cruiseWindow) - (cruiseWindow / 2);
+                    const t = Math.max(0.01, Math.min(0.99, item.baseProgress + progressDelta));
+                    const pos = item.trajectory.eval2D(t);
+
+                    item.marker.setLatLng([pos.lat, pos.lng]);
+                    const iconEl = item.marker.getElement()?.querySelector('.dash-v-icon');
+                    if (iconEl) {
+                        const rot = item.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
+                        iconEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+                    }
+                });
+
+                animFrame2D = requestAnimationFrame(render2DFrame);
+            }
+
+            animFrame2D = requestAnimationFrame(render2DFrame);
+        }
 
         if (bounds.length > 1) {
             map.fitBounds(bounds, { padding: [35, 35], maxZoom: 5 });
@@ -999,6 +1257,11 @@
                 if (recenter2DBtn) recenter2DBtn.classList.add('hidden');
                 globeContainer.classList.remove('hidden');
 
+                if (animFrame2D) {
+                    cancelAnimationFrame(animFrame2D);
+                    animFrame2D = null;
+                }
+
                 if (!globeInstance) {
                     initGlobe3D();
                 } else {
@@ -1021,6 +1284,7 @@
                     cancelAnimationFrame(vehicleAnimFrame);
                     vehicleAnimFrame = null;
                 }
+                start2DVehicleAnimationLoop();
                 setTimeout(() => {
                     map.invalidateSize();
                 }, 100);
@@ -1187,6 +1451,19 @@
             document.getElementById('globeCardVehicle').textContent = point.vehicle_name || point.vessel_name || 'Fleet Vehicle';
             document.getElementById('globeCardTrackLink').href = point.tracking_url;
 
+            const progress = point.progress_percent !== undefined ? point.progress_percent : 0;
+            const progText = document.getElementById('globeCardProgressText');
+            if (progText) progText.textContent = `${progress}%`;
+            const progBar = document.getElementById('globeCardProgressBar');
+            if (progBar) progBar.style.width = `${progress}%`;
+            const etaEl = document.getElementById('globeCardEta');
+            if (etaEl) etaEl.textContent = point.eta || '—';
+
+            // Hide any lingering hover tooltips so they don't peek behind the card
+            document.querySelectorAll('.vehicle-hover-tooltip, .dest-hover-tooltip').forEach(el => {
+                el.style.display = 'none';
+            });
+
             card.classList.remove('hidden');
         };
 
@@ -1210,161 +1487,6 @@
             return true;
         }
 
-        function haversineDistanceRad(lat1, lng1, lat2, lng2) {
-            const toRad = Math.PI / 180;
-            const phi1 = lat1 * toRad;
-            const phi2 = lat2 * toRad;
-            const deltaPhi = (lat2 - lat1) * toRad;
-            const deltaLambda = (lng2 - lng1) * toRad;
-
-            const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-                      Math.cos(phi1) * Math.cos(phi2) *
-                      Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
-            return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
-        }
-
-        function calculateBearing(lat1, lng1, lat2, lng2) {
-            const toRad = Math.PI / 180;
-            const toDeg = 180 / Math.PI;
-            const phi1 = lat1 * toRad;
-            const phi2 = lat2 * toRad;
-            const deltaLambda = (lng2 - lng1) * toRad;
-            const y = Math.sin(deltaLambda) * Math.cos(phi2);
-            const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
-            const brng = Math.atan2(y, x) * toDeg;
-            return (brng + 360) % 360;
-        }
-
-        function UY_cartesian(lat, lng, alt, LY = 100) {
-            const phi = (90 - lat) * Math.PI / 180;
-            const theta = (90 - lng) * Math.PI / 180;
-            const r = LY * (1 + (alt || 0));
-            const sinPhi = Math.sin(phi);
-            return {
-                x: r * sinPhi * Math.sin(theta),
-                y: r * Math.cos(phi),
-                z: r * sinPhi * Math.cos(theta)
-            };
-        }
-
-        function BY_geo(v, LY = 100) {
-            const r = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-            const phi = Math.acos(Math.max(-1.0, Math.min(1.0, v.y / r)));
-            const theta = Math.atan2(v.x, v.z);
-            let lat = 90 - phi * 180 / Math.PI;
-            let lng = 90 - theta * 180 / Math.PI;
-            while (lng > 180) lng -= 360;
-            while (lng < -180) lng += 360;
-            const alt = (r / LY) - 1.0;
-            return { lat, lng, alt };
-        }
-
-        function slerpCartesian(v0, v1, t) {
-            const len0 = Math.sqrt(v0.x * v0.x + v0.y * v0.y + v0.z * v0.z);
-            const len1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z);
-            const u0 = { x: v0.x / (len0 || 1), y: v0.y / (len0 || 1), z: v0.z / (len0 || 1) };
-            const u1 = { x: v1.x / (len1 || 1), y: v1.y / (len1 || 1), z: v1.z / (len1 || 1) };
-            const dot = Math.max(-0.9999, Math.min(0.9999, u0.x * u1.x + u0.y * u1.y + u0.z * u1.z));
-            const theta = Math.acos(dot);
-            if (Math.abs(theta) < 0.001 || Math.abs(Math.sin(theta)) < 0.0001) {
-                return {
-                    x: (1 - t) * u0.x + t * u1.x,
-                    y: (1 - t) * u0.y + t * u1.y,
-                    z: (1 - t) * u0.z + t * u1.z
-                };
-            }
-            const s0 = Math.sin((1 - t) * theta) / Math.sin(theta);
-            const s1 = Math.sin(t * theta) / Math.sin(theta);
-            return {
-                x: u0.x * s0 + u1.x * s1,
-                y: u0.y * s0 + u1.y * s1,
-                z: u0.z * s0 + u1.z * s1
-            };
-        }
-
-        // Realistic Multi-Waypoint Trajectory Generator
-        function createRouteTrajectory(waypoints, mode) {
-            if (!waypoints || waypoints.length < 2) {
-                return {
-                    eval: () => ({ x: 0, y: 0, z: 100, lat: -6.1, lng: 106.8, alt: 0, heading: 0 })
-                };
-            }
-
-            const segDistances = [];
-            let totalDist = 0;
-            for (let i = 0; i < waypoints.length - 1; i++) {
-                const d = haversineDistanceRad(waypoints[i][0], waypoints[i][1], waypoints[i+1][0], waypoints[i+1][1]);
-                segDistances.push(d);
-                totalDist += d;
-            }
-
-            if (totalDist < 0.0001) {
-                const p0 = waypoints[0];
-                return {
-                    eval: () => ({ x: 0, y: 0, z: 100, lat: p0[0], lng: p0[1], alt: 0, heading: 0 })
-                };
-            }
-
-            return {
-                mode,
-                waypoints,
-                eval: function(t) {
-                    const tc = Math.max(0, Math.min(0.9999, t));
-                    const targetD = tc * totalDist;
-
-                    let accumulated = 0;
-                    let segIdx = 0;
-                    let segProgress = 0;
-
-                    for (let i = 0; i < segDistances.length; i++) {
-                        const d = segDistances[i];
-                        if (accumulated + d >= targetD || i === segDistances.length - 1) {
-                            segIdx = i;
-                            segProgress = d > 0.00001 ? (targetD - accumulated) / d : 0;
-                            break;
-                        }
-                        accumulated += d;
-                    }
-
-                    const wpA = waypoints[segIdx];
-                    const wpB = waypoints[segIdx + 1];
-
-                    const pA = UY_cartesian(wpA[0], wpA[1], 0);
-                    const pB = UY_cartesian(wpB[0], wpB[1], 0);
-                    const unitPos = slerpCartesian(pA, pB, segProgress);
-
-                    // Forward delta for dynamic tangent heading
-                    const segProgressNext = Math.min(1.0, segProgress + 0.02);
-                    const unitNext = slerpCartesian(pA, pB, segProgressNext);
-                    const geoCurrent = BY_geo(unitPos);
-                    const geoNext = BY_geo(unitNext);
-                    const heading = calculateBearing(geoCurrent.lat, geoCurrent.lng, geoNext.lat, geoNext.lng);
-
-                    // Dynamic altitude based on mode
-                    let alt = 0.008; // maritime ocean near-surface
-                    if (mode === 'AIR') {
-                        alt = 0.28 * 4 * tc * (1 - tc); // Stratosphere arch
-                    } else if (mode === 'ROAD') {
-                        alt = 0.002; // Land ground surface
-                    }
-
-                    const R = 100 * (1 + alt);
-                    const len = Math.sqrt(unitPos.x * unitPos.x + unitPos.y * unitPos.y + unitPos.z * unitPos.z) || 1;
-                    const x = (unitPos.x / len) * R;
-                    const y = (unitPos.y / len) * R;
-                    const z = (unitPos.z / len) * R;
-
-                    return {
-                        x, y, z,
-                        lat: geoCurrent.lat,
-                        lng: geoCurrent.lng,
-                        alt,
-                        heading
-                    };
-                }
-            };
-        }
-
         let vehicleAnimFrame = null;
         let activeMovingVehicles = [];
 
@@ -1384,8 +1506,20 @@
                 const camPos = camera ? camera.position : null;
 
                 activeMovingVehicles.forEach(veh => {
-                    const t = ((elapsed * veh.speedRate + veh.phaseOffset) % 1.0);
-                    const pos = veh.trajectory.eval(t);
+                    let pos;
+                    if (veh.isDelivered) {
+                        // Stationary right at destination port
+                        pos = veh.trajectory.eval3D(1.0);
+                    } else if (veh.isPending) {
+                        // Stationary right at origin hub
+                        pos = veh.trajectory.eval3D(0.0);
+                    } else {
+                        // Smooth forward cruising along active route window
+                        const cruiseWindow = 0.04;
+                        const progressDelta = ((elapsed * veh.speedRate) % cruiseWindow) - (cruiseWindow / 2);
+                        const t = Math.max(0.01, Math.min(0.99, veh.baseProgress + progressDelta));
+                        pos = veh.trajectory.eval3D(t);
+                    }
 
                     veh.lat = pos.lat;
                     veh.lng = pos.lng;
@@ -1396,12 +1530,7 @@
                         veh.__threeObjHtml.position.set(pos.x, pos.y, pos.z);
 
                         if (veh._iconEl) {
-                            let rot = pos.heading;
-                            if (veh.mode === 'AIR') {
-                                rot = pos.heading - 45;
-                            } else {
-                                rot = pos.heading;
-                            }
+                            const rot = veh.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
                             veh._iconEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
                         }
 
@@ -1666,10 +1795,13 @@
                     const trajectory = createRouteTrajectory(waypoints, p.transport_mode);
                     const isAir = p.transport_mode === 'AIR';
                     const isRoad = p.transport_mode === 'ROAD';
+                    const isDelivered = !!p.is_delivered || p.status === 'DELIVERED';
+                    const isPending = !!p.is_pending;
+                    const isTransit = !isDelivered && !isPending;
+                    const baseProgress = isDelivered ? 1.0 : (isPending ? 0.0 : ((p.progress_percent || 50) / 100.0));
 
-                    const phaseOffset = ((idx * 0.17 + 0.15) % 1.0);
                     const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
-                    const initialPos = trajectory.eval(phaseOffset);
+                    const initialPos = trajectory.eval3D(baseProgress);
                     const vIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
 
                     const vehicle = {
@@ -1680,8 +1812,12 @@
                         carrier: p.carrier || 'Fleet',
                         point: p,
                         trajectory,
+                        isDelivered,
+                        isPending,
+                        isTransit,
+                        baseProgress,
                         speedRate,
-                        phaseOffset,
+                        phaseOffset: ((idx * 0.17 + 0.15) % 1.0),
                         lat: initialPos.lat,
                         lng: initialPos.lng,
                         altitude: initialPos.alt,
@@ -1761,29 +1897,50 @@
                         el.className = 'globe-moving-vehicle';
                         const isAir = d.mode === 'AIR';
                         const isRoad = d.mode === 'ROAD';
+                        const isDelivered = !!d.isDelivered;
+                        const isPending = !!d.isPending;
+                        const isTransit = !isDelivered && !isPending;
+                        const progress = d.point.progress_percent !== undefined ? d.point.progress_percent : 50;
+
                         const bg = isAir ? 'rgba(2, 132, 199, 0.95)' : (isRoad ? 'rgba(5, 150, 105, 0.95)' : 'rgba(0, 168, 132, 0.95)');
                         const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#5eead4');
                         const glowColor = isAir ? '#38bdf8' : (isRoad ? '#34d399' : '#14b8a6');
                         const rot = isAir ? (d.heading - 45) : d.heading;
                         const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
 
+                        let badgeText = `${progress}%`;
+                        let badgeBg = 'background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4);';
+                        if (isDelivered) {
+                            badgeText = '✓ Tiba';
+                            badgeBg = 'background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);';
+                        } else if (isPending) {
+                            badgeText = '🏭 Siap';
+                            badgeBg = 'background: rgba(148, 163, 184, 0.25); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4);';
+                        }
+
                         el.innerHTML = `
-                            <div class="vehicle-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -50%); pointer-events: auto; user-select: none;">
+                            <div class="vehicle-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -50%); pointer-events: auto; user-select: none; text-align: center;">
                                 <!-- Compact Circular Token with Tangent Heading -->
-                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: ${bg}; border: 2px solid ${border}; box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;">
+                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: ${bg}; border: 2px solid ${border}; box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto;">
                                     <span class="vehicle-heading-icon" style="display: inline-block; transform: rotate(${rot.toFixed(1)}deg); font-size: 14px; line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
                                 </div>
-                                <!-- Subtle Propulsion Wake Dot -->
-                                <div style="width: 5px; height: 5px; background: ${border}; border-radius: 50%; margin: 2px auto 0; box-shadow: 0 0 6px ${border}; opacity: 0.85;"></div>
+                                <!-- Mini Lifecycle Status Badge -->
+                                <div style="margin-top: 2px; display: inline-block; padding: 1px 4px; border-radius: 4px; font-size: 8px; font-weight: 800; font-family: monospace; white-space: nowrap; ${badgeBg}">
+                                    ${badgeText}
+                                </div>
 
                                 <!-- Tooltip only visible on hover or when selected -->
-                                <div class="vehicle-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); background: rgba(7, 26, 45, 0.96); border: 1.5px solid ${border}; border-radius: 12px; padding: 5px 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 12px ${glowColor}; backdrop-filter: blur(6px); white-space: nowrap; pointer-events: none; z-index: 60; text-align: left;">
+                                <div class="vehicle-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%); background: rgba(7, 26, 45, 0.96); border: 1.5px solid ${border}; border-radius: 12px; padding: 6px 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 12px ${glowColor}; backdrop-filter: blur(6px); white-space: nowrap; pointer-events: none; z-index: 60; text-align: left; min-width: 170px;">
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 3px; margin-bottom: 3px;">
                                         <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: ${glowColor};">${safeText(d.mode)} · ${safeText(d.carrier)}</span>
                                         <span style="font-size: 11px;">${d.icon}</span>
                                     </div>
                                     <div style="font-size: 11px; font-weight: 800; font-family: monospace; color: #fff;">${safeText(d.title)}</div>
                                     <div style="font-size: 10px; color: #cbd5e1; margin-top: 2px;">📍 ➔ <strong style="color: #67e8f9;">${safeText(d.point.destination_label)}</strong></div>
+                                    <div style="margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; font-size: 9px; color: #94a3b8;">
+                                        <span>Progres: <strong style="color: #6ee7b7;">${progress}%</strong></span>
+                                        <span>ETA: <strong style="color: #cbd5e1;">${safeText(d.point.eta || '—')}</strong></span>
+                                    </div>
                                 </div>
                             </div>
                         `;
@@ -1821,7 +1978,11 @@
                 setTimeout(() => {
                     switchDashboardView('3D');
                 }, 150);
+            } else {
+                start2DVehicleAnimationLoop();
             }
-        } catch (e) {}
+        } catch (e) {
+            start2DVehicleAnimationLoop();
+        }
     </script>
 @endpush
