@@ -597,40 +597,83 @@
             const isAustralia = (eLat < -25 && eLng > 110 && eLng < 155);
 
             if (isEurope) {
+                // Asia-Europe Container Superhighway:
+                // Malacca Strait -> Indian Ocean -> Gulf of Aden -> Bab-el-Mandeb -> Red Sea -> Suez Canal -> Mediterranean -> Gibraltar -> English Channel
                 const wps = [
                     [sLat, sLng],
-                    [5.5000, 96.0000],
-                    [5.0000, 80.5000],
-                    [-26.0000, 48.0000],
-                    [-35.5000, 19.0000],
-                    [0.0000, -10.0000],
-                    [48.5000, -5.5000]
+                    [5.5000, 96.0000],   // Malacca Strait exit (Banda Aceh)
+                    [6.0000, 80.0000],   // Sri Lanka south cape
+                    [12.5000, 50.0000],  // Gulf of Aden
+                    [12.7500, 43.3500],  // Bab-el-Mandeb Strait
+                    [18.0000, 39.5000],  // Red Sea central
+                    [25.0000, 36.0000],  // Red Sea north
+                    [29.9300, 32.5500],  // Suez Canal south entrance
+                    [31.2600, 32.3100],  // Port Said (Mediterranean entrance)
+                    [34.5000, 24.0000],  // Central Mediterranean (south of Crete)
+                    [36.0000, 14.0000],  // South of Sicily / Malta channel
+                    [36.0000, -5.3500],  // Strait of Gibraltar
+                    [39.0000, -9.8000],  // Cabo da Roca (Portugal Atlantic coast)
+                    [46.5000, -6.0000],  // Bay of Biscay outer shipping lane
+                    [49.5000, -3.5000]   // English Channel western approach
                 ];
-                if (eLat > 53) {
-                    wps.push([54.0000, 7.5000]);
+                if (eLat > 53.0) {
+                    // Port of Hamburg: Dover Strait -> North Sea -> German Bight -> Elbe approach
+                    wps.push([51.5000, 2.2000]);
+                    wps.push([53.8000, 6.8000]);
+                    wps.push([53.9500, 8.5000]);
+                } else if (eLng < 2.0) {
+                    // Port of Felixstowe: UK East coast / Thames estuary approach
+                    wps.push([51.3000, 1.8000]);
+                } else {
+                    // Port of Rotterdam: Dover Strait -> Hook of Holland / Maasvlakte
+                    wps.push([51.4000, 2.5000]);
                 }
                 wps.push([eLat, eLng]);
                 return wps;
             }
 
+            if (isNorthAmericaEast) {
+                // Transatlantic route via Suez Canal & Gibraltar to New York Harbor
+                return [
+                    [sLat, sLng],
+                    [5.5000, 96.0000],
+                    [6.0000, 80.0000],
+                    [12.5000, 50.0000],
+                    [12.7500, 43.3500],
+                    [18.0000, 39.5000],
+                    [25.0000, 36.0000],
+                    [29.9300, 32.5500],
+                    [31.2600, 32.3100],
+                    [35.0000, 18.0000],
+                    [36.0000, -5.3500],  // Strait of Gibraltar
+                    [37.0000, -25.0000], // North Atlantic Azores lane
+                    [39.5000, -50.0000], // Mid-North Atlantic
+                    [40.2000, -68.0000], // Nantucket Shoals / NY approach
+                    [eLat, eLng]
+                ];
+            }
+
             if (isMiddleEast) {
                 if (eLng < 45) {
+                    // Jeddah (Red Sea): Malacca -> Sri Lanka -> Gulf of Aden -> Bab-el-Mandeb -> Jeddah
                     return [
                         [sLat, sLng],
                         [5.5000, 96.0000],
-                        [8.0000, 75.0000],
-                        [12.5000, 47.0000],
-                        [12.7000, 43.3000],
+                        [6.0000, 80.0000],
+                        [12.5000, 48.0000],
+                        [12.7500, 43.3500],
                         [19.0000, 40.0000],
                         [eLat, eLng]
                     ];
                 } else {
+                    // Jebel Ali (Persian Gulf): Malacca -> Sri Lanka -> Arabian Sea -> Gulf of Oman -> Strait of Hormuz
                     return [
                         [sLat, sLng],
                         [5.5000, 96.0000],
-                        [8.0000, 75.0000],
-                        [18.0000, 63.0000],
-                        [25.5000, 57.0000],
+                        [6.0000, 80.0000],
+                        [16.0000, 64.0000],
+                        [24.5000, 58.5000],
+                        [26.2000, 56.4000], // Strait of Hormuz
                         [eLat, eLng]
                     ];
                 }
@@ -638,20 +681,24 @@
 
             if (isEastAsia) {
                 if (eLng > 130) {
+                    // Yokohama (Japan): Makassar Strait -> Celebes Sea -> Philippine Sea -> Sagami Bay
                     return [
                         [sLat, sLng],
-                        [3.0000, 106.0000],
-                        [15.0000, 114.0000],
-                        [24.0000, 124.0000],
-                        [34.0000, 139.5000],
+                        [-1.0000, 118.5000],
+                        [4.5000, 124.5000],
+                        [15.0000, 132.0000],
+                        [26.0000, 136.0000],
+                        [33.5000, 139.5000],
                         [eLat, eLng]
                     ];
                 } else {
+                    // Shanghai (China): Karimata Strait -> Natuna -> South China Sea -> Taiwan Strait -> East China Sea
                     return [
                         [sLat, sLng],
-                        [3.0000, 106.0000],
-                        [15.0000, 114.0000],
-                        [23.5000, 119.5000],
+                        [0.0000, 108.0000],
+                        [5.0000, 108.5000],
+                        [16.0000, 115.0000],
+                        [24.0000, 119.5000],
                         [29.0000, 122.5000],
                         [eLat, eLng]
                     ];
@@ -659,69 +706,68 @@
             }
 
             if (isPhilippines) {
+                // Manila / Puregold: Java Sea -> Karimata Strait -> South China Sea / West Philippine Sea
                 return [
                     [sLat, sLng],
-                    [3.0000, 106.0000],
-                    [10.0000, 118.0000],
+                    [-1.0000, 107.5000],
+                    [4.0000, 109.5000],
+                    [10.0000, 117.5000],
                     [eLat, eLng]
                 ];
             }
 
             if (isNorthAmericaWest) {
+                // Transpacific container route to Port of Los Angeles (continuous positive longitude > 180)
+                const targetLng = eLng < 0 ? eLng + 360 : eLng; // -118.27 -> 241.73
                 return [
                     [sLat, sLng],
-                    [0.5000, 119.5000],
-                    [4.5000, 124.0000],
-                    [12.0000, 135.0000],
-                    [28.0000, 170.0000],
-                    [32.0000, -155.0000],
-                    [33.5000, -125.0000],
-                    [eLat, eLng]
-                ];
-            }
-
-            if (isNorthAmericaEast) {
-                return [
-                    [sLat, sLng],
-                    [5.5000, 96.0000],
-                    [5.0000, 80.0000],
-                    [-35.5000, 19.0000],
-                    [10.0000, -35.0000],
-                    [32.0000, -65.0000],
-                    [eLat, eLng]
+                    [-2.0000, 118.0000], // Makassar Strait
+                    [3.0000, 124.0000],  // Celebes Sea
+                    [12.0000, 138.0000], // Micronesia open Pacific
+                    [24.0000, 160.0000], // North Pacific shipping lane
+                    [30.0000, 180.0000], // Antimeridian crossing
+                    [33.0000, 205.0000], // 155° W
+                    [34.0000, 235.0000], // 125° W
+                    [eLat, targetLng]
                 ];
             }
 
             if (isSouthAmerica) {
+                // Deep southern oceanic lane to Santos, Brazil (south of Africa via Roaring Forties, completely separate from West Africa)
                 return [
                     [sLat, sLng],
-                    [-9.0000, 104.0000],
-                    [-24.0000, 70.0000],
-                    [-35.5000, 19.0000],
-                    [-30.0000, -15.0000],
+                    [-11.0000, 98.0000],  // Sunda Strait exit
+                    [-28.0000, 55.0000],  // Deep South Indian Ocean
+                    [-38.5000, 16.0000],  // Deep south of Africa (450km south of Cape Agulhas)
+                    [-31.0000, -15.0000], // South Atlantic
+                    [-26.0000, -36.0000], // Santos approach
                     [eLat, eLng]
                 ];
             }
 
             if (isWestAfrica) {
+                // West Africa corridor to Port of Lagos (inshore Cape Agulhas & Namibia coast, separate from South America)
                 return [
                     [sLat, sLng],
-                    [-9.0000, 104.0000],
-                    [-26.0000, 60.0000],
-                    [-35.5000, 19.0000],
-                    [-15.0000, 5.0000],
-                    [4.0000, 2.5000],
+                    [-9.0000, 104.0000],  // Sunda Strait exit
+                    [-20.0000, 65.0000],  // South Indian Ocean upper lane
+                    [-34.8000, 21.0000],  // Cape Agulhas inshore passage
+                    [-34.2000, 17.5000],  // Cape of Good Hope turn
+                    [-22.0000, 12.0000],  // Atlantic coast off Namibia
+                    [-1.0000, 5.0000],    // Gulf of Guinea approach
                     [eLat, eLng]
                 ];
             }
 
             if (isAustralia) {
+                // Port of Melbourne: Lombok Strait -> Great Australian Bight -> Bass Strait
                 return [
                     [sLat, sLng],
-                    [-9.0000, 115.5000],
-                    [-22.0000, 110.0000],
-                    [-36.0000, 125.0000],
-                    [-39.0000, 142.0000],
+                    [-8.5000, 115.5000], // Lombok Strait
+                    [-22.0000, 111.0000], // Ningaloo / Western Australia
+                    [-36.0000, 118.0000], // Cape Leeuwin
+                    [-37.5000, 132.0000], // Great Australian Bight
+                    [-39.0000, 142.0000], // Bass Strait approach
                     [eLat, eLng]
                 ];
             }
@@ -739,37 +785,26 @@
             return [[sLat, sLng], [eLat, eLng]];
         }
 
-        // Split coordinates when crossing the 180° / -180° antimeridian to prevent horizontal line artifacts in 2D Web Mercator
-        function splitAntimeridian(waypoints) {
-            if (!waypoints || waypoints.length < 2) return [waypoints];
-            const segments = [];
-            let currentSeg = [waypoints[0]];
+        // Normalize longitude between -180 and 180
+        function normalizeLng(lng) {
+            let l = lng % 360;
+            if (l > 180) l -= 360;
+            if (l < -180) l += 360;
+            return l;
+        }
 
-            for (let i = 0; i < waypoints.length - 1; i++) {
-                const p1 = waypoints[i];
-                const p2 = waypoints[i + 1];
-                const lngDiff = p2[1] - p1[1];
-
-                if (lngDiff < -180) {
-                    // Crossed eastward over 180° antimeridian (e.g., +170° to -155°)
-                    const t = (180 - p1[1]) / ((p2[1] + 360) - p1[1]);
-                    const latCross = p1[0] + t * (p2[0] - p1[0]);
-                    currentSeg.push([latCross, 180]);
-                    segments.push(currentSeg);
-                    currentSeg = [[latCross, -180], p2];
-                } else if (lngDiff > 180) {
-                    // Crossed westward over -180° antimeridian (e.g., -170° to +155°)
-                    const t = (-180 - p1[1]) / ((p2[1] - 360) - p1[1]);
-                    const latCross = p1[0] + t * (p2[0] - p1[0]);
-                    currentSeg.push([latCross, -180]);
-                    segments.push(currentSeg);
-                    currentSeg = [[latCross, 180], p2];
-                } else {
-                    currentSeg.push(p2);
-                }
+        // Seamless 2D Polyline Segments: Draws continuous route without severed/floating cuts
+        function prepare2DPolylineSegments(waypoints) {
+            if (!waypoints || waypoints.length < 2) return [];
+            const hasPacificCross = waypoints.some(p => p[1] > 180 || p[1] < -180);
+            if (!hasPacificCross) {
+                return [waypoints];
             }
-            segments.push(currentSeg);
-            return segments;
+            // For continuous transpacific routes, draw both continuous positive and wrapped copies
+            // so the route is seamlessly connected to Mayora Hub in every map view without floating pieces
+            const primary = waypoints.map(p => [p[0], p[1]]);
+            const wrapped = waypoints.map(p => [p[0], p[1] - 360]);
+            return [primary, wrapped];
         }
 
         function haversineDistanceRad(lat1, lng1, lat2, lng2) {
@@ -930,11 +965,12 @@
 
                     const lat = wpA[0] + segProgress * (wpB[0] - wpA[0]);
                     let lng = wpA[1] + segProgress * dLng;
-                    while (lng > 180) lng -= 360;
-                    while (lng < -180) lng += 360;
+                    let wrappedLng = lng;
+                    while (wrappedLng > 180) wrappedLng -= 360;
+                    while (wrappedLng < -180) wrappedLng += 360;
 
                     const heading = calculateBearing(wpA[0], wpA[1], wpB[0], wpB[1]);
-                    return { lat, lng, heading };
+                    return { lat, lng, wrappedLng, heading };
                 },
                 eval3D: function(t) {
                     const { segProgress, wpA, wpB, tc } = getSegmentAt(t);
@@ -1030,6 +1066,100 @@
             }
         });
 
+        // ==========================================
+        // 2D Central Origin Hub: PT Mayora Indah Tbk Global Logistics
+        // ==========================================
+        const centralHubLat = -6.1018;
+        const centralHubLng = 106.8837;
+
+        const centralHubIconHtml = `
+            <div class="relative flex items-center justify-center cursor-pointer group" style="transform: translate(-50%, -50%);">
+                <span class="absolute inline-flex h-11 w-11 rounded-full bg-emerald-400 opacity-60 animate-ping"></span>
+                <span class="absolute inline-flex h-9 w-9 rounded-full bg-emerald-500 opacity-40 animate-pulse"></span>
+                <div class="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-700 via-teal-600 to-emerald-500 shadow-xl border-2 border-white text-white">
+                    <span class="text-base select-none">🏭</span>
+                </div>
+                <div class="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide bg-slate-900/90 text-emerald-300 border border-emerald-500/50 shadow-lg backdrop-blur-sm">
+                    MAYORA HUB
+                </div>
+            </div>
+        `;
+
+        const centralHubIcon = L.divIcon({
+            html: centralHubIconHtml,
+            className: 'mayora-central-hub-marker',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -20]
+        });
+
+        const centralHubPopupContent = `
+            <div class="p-3 text-slate-800 text-xs min-w-[210px]">
+                <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-slate-100">
+                    <span class="text-lg">🏭</span>
+                    <div>
+                        <div class="font-black text-slate-900 text-[13px] leading-tight">Mayora Logistics Hub</div>
+                        <div class="text-[10px] text-emerald-600 font-semibold tracking-wider uppercase">Global Headquarters & Origin</div>
+                    </div>
+                </div>
+                <div class="space-y-1 text-[11px] text-slate-600">
+                    <div class="flex justify-between"><span class="text-slate-400">Location:</span> <span class="font-medium text-slate-800">Jakarta / Banten, ID</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Terminal:</span> <span class="font-medium text-slate-800">JICT Tanjung Priok</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Coordinates:</span> <span class="font-mono text-slate-700">6.1018° S, 106.8837° E</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Active Corridors:</span> <span class="font-bold text-emerald-600">Global (Sea, Air, Road)</span></div>
+                </div>
+            </div>
+        `;
+
+        const centralHubMarker = L.marker([centralHubLat, centralHubLng], {
+            icon: centralHubIcon,
+            zIndexOffset: 1200
+        }).addTo(map);
+
+        centralHubMarker.bindPopup(centralHubPopupContent, {
+            className: 'dash-vessel-popup',
+            offset: [0, -10]
+        });
+        bounds.push([centralHubLat, centralHubLng]);
+
+        // Clean Destination Pins for 2D Leaflet
+        const added2DDestKeys = new Set();
+        routePoints.forEach((p) => {
+            const destLat = parseFloat(p.destination_latitude);
+            const destLng = parseFloat(p.destination_longitude);
+            if (isNaN(destLat) || isNaN(destLng) || !Number.isFinite(destLat) || !Number.isFinite(destLng)) return;
+            const destKey = `${destLat.toFixed(3)},${destLng.toFixed(3)}`;
+            if (added2DDestKeys.has(destKey)) return;
+            added2DDestKeys.add(destKey);
+
+            const destHtml = `
+                <div class="relative group cursor-pointer flex items-center justify-center">
+                    <span class="absolute inline-flex h-3.5 w-3.5 rounded-full bg-sky-400 opacity-40 group-hover:animate-ping"></span>
+                    <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-sky-400 shadow-md group-hover:scale-125 transition-transform duration-200"></div>
+                </div>
+            `;
+            const destIcon = L.divIcon({
+                html: destHtml,
+                className: 'dest-dot-2d',
+                iconSize: [12, 12],
+                iconAnchor: [6, 6]
+            });
+            const dMarker = L.marker([destLat, destLng], {
+                icon: destIcon,
+                zIndexOffset: 120
+            }).addTo(map);
+
+            dMarker.bindPopup(`
+                <div class="p-2 text-xs font-semibold text-slate-800">
+                    <div class="text-sky-600 font-bold text-[10px] uppercase tracking-wider">Destination Port / Hub</div>
+                    <div class="text-slate-900 font-medium text-xs mt-0.5">${safeText(p.destination_label || p.destination)}</div>
+                </div>
+            `, {
+                className: 'dash-vessel-popup',
+                offset: [0, -6]
+            });
+        });
+
         routePoints.forEach((point, index) => {
             const mode = point.transport_mode || 'SEA';
             const origin = [Number(point.origin_latitude), Number(point.origin_longitude)];
@@ -1044,12 +1174,12 @@
             const routeAccentColor = mode === 'AIR' ? '#0284c7' : (mode === 'ROAD' ? '#059669' : '#00a884');
             const calloutPrefix = transportCallouts[mode] || point.callout_prefix || 'En route to';
 
-            // Realistic multi-waypoint path for 2D flat map (with antimeridian split)
+            // Realistic multi-waypoint path for 2D flat map (seamless without severed floating lines)
             const corridorWaypoints = getRealisticCorridorWaypoints(point);
             const trajectory = createRouteTrajectory(corridorWaypoints, mode);
 
             if (corridorWaypoints && corridorWaypoints.length >= 2) {
-                const segments = splitAntimeridian(corridorWaypoints);
+                const segments = prepare2DPolylineSegments(corridorWaypoints);
                 const polylineOptions = {
                     color: routeAccentColor,
                     weight: mode === 'ROAD' ? 4.0 : (mode === 'AIR' ? 2.8 : 3.5),
@@ -1067,18 +1197,20 @@
 
                 pointLayers.push(routeLine);
                 polyLines.push(routeLine);
-                corridorWaypoints.forEach(wp => bounds.push(wp));
+                corridorWaypoints.forEach(wp => bounds.push([wp[0], wp[1] > 180 ? wp[1] - 360 : wp[1]]));
             }
 
             // Determine accurate lifecycle progress & position ON TOP of polyline
+            // Pending vehicles are slightly fanned out along their departure corridors so they don't pile up at origin
             const isDelivered = !!point.is_delivered || point.status === 'DELIVERED';
             const isPending = !!point.is_pending;
             const isTransit = !isDelivered && !isPending;
-            const baseProgress = isDelivered ? 1.0 : (isPending ? 0.0 : ((point.progress_percent || 50) / 100.0));
+            const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((index * 0.015) % 0.045)) : ((point.progress_percent || 50) / 100.0));
 
             // Initial 2D position calculated along trajectory
             const initialPos = trajectory.eval2D(baseProgress);
-            bounds.push([initialPos.lat, initialPos.lng]);
+            const markerCoord = [initialPos.lat, initialPos.wrappedLng || initialPos.lng];
+            bounds.push(markerCoord);
 
             const calloutContent = `
                 <div class="custom-dash-callout" onclick="window.location.href='${point.tracking_url}'">
@@ -1102,7 +1234,7 @@
                 popupAnchor: [0, -22]
             });
 
-            const marker = L.marker([initialPos.lat, initialPos.lng], {
+            const marker = L.marker(markerCoord, {
                 icon: markerIcon,
                 zIndexOffset: isTransit ? 500 : 200
             }).addTo(map);
@@ -1138,7 +1270,7 @@
                 baseProgress,
                 speedRate: mode === 'AIR' ? 0.000075 : (mode === 'ROAD' ? 0.000055 : 0.000038),
                 phaseOffset: ((index * 0.17 + 0.15) % 1.0),
-                current: [initialPos.lat, initialPos.lng],
+                current: markerCoord,
                 origin,
                 destination
             });
@@ -1165,7 +1297,7 @@
                     const t = Math.max(0.01, Math.min(0.99, item.baseProgress + progressDelta));
                     const pos = item.trajectory.eval2D(t);
 
-                    item.marker.setLatLng([pos.lat, pos.lng]);
+                    item.marker.setLatLng([pos.lat, pos.wrappedLng || pos.lng]);
                     const iconEl = item.marker.getElement()?.querySelector('.dash-v-icon');
                     if (iconEl) {
                         const rot = item.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
@@ -1582,7 +1714,10 @@
                     const w0 = waypoints[i];
                     const w1 = waypoints[i + 1];
 
-                    const dist = haversineDistanceRad(w0[0], w0[1], w1[0], w1[1]);
+                    const startLng = normalizeLng(w0[1]);
+                    const endLng = normalizeLng(w1[1]);
+
+                    const dist = haversineDistanceRad(w0[0], startLng, w1[0], endLng);
                     if (dist < 0.0005) continue;
 
                     let arcAlt = 0.012; // Maritime lane
@@ -1633,9 +1768,9 @@
                     // Track 1: Solid continuous base track
                     arcs.push({
                         startLat: w0[0],
-                        startLng: w0[1],
+                        startLng: startLng,
                         endLat: w1[0],
-                        endLng: w1[1],
+                        endLng: endLng,
                         color: solidColor,
                         altitude: arcAlt,
                         stroke: baseStroke,
@@ -1649,9 +1784,9 @@
                     if (!hasSelection || isSelected) {
                         arcs.push({
                             startLat: w0[0],
-                            startLng: w0[1],
+                            startLng: startLng,
                             endLat: w1[0],
-                            endLng: w1[1],
+                            endLng: endLng,
                             color: pulseColor,
                             altitude: arcAlt,
                             stroke: pulseStroke,
@@ -1798,7 +1933,7 @@
                     const isDelivered = !!p.is_delivered || p.status === 'DELIVERED';
                     const isPending = !!p.is_pending;
                     const isTransit = !isDelivered && !isPending;
-                    const baseProgress = isDelivered ? 1.0 : (isPending ? 0.0 : ((p.progress_percent || 50) / 100.0));
+                    const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((idx * 0.015) % 0.045)) : ((p.progress_percent || 50) / 100.0));
 
                     const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
                     const initialPos = trajectory.eval3D(baseProgress);
