@@ -256,6 +256,10 @@
 
                     <!-- Globe Controls in Top-Right (z-30 ensures permanently visible & clickable above 3D canvas) -->
                     <div class="pointer-events-auto absolute top-3 right-3 z-30 flex items-center gap-2">
+                        <div class="hidden sm:flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3.5 py-1.5 text-xs text-white/90 shadow-xl backdrop-blur-md select-none font-medium">
+                            <span>🖱️</span>
+                            <span>Drag untuk putar bola dunia • Scroll untuk zoom</span>
+                        </div>
                         <button type="button" id="btnGlobeAutoRotate" onclick="toggleGlobeAutoRotate()"
                                 title="{{ __('messages.dashboard.map.auto_rotate') }}"
                                 class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-cyan-300 shadow-xl backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
@@ -272,15 +276,15 @@
 
                     <!-- Globe Legend in Bottom-Left -->
                     <div class="pointer-events-none absolute bottom-3 left-3 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3 py-1.5 text-xs text-slate-300 shadow-xl backdrop-blur-md">
-                        <span class="flex items-center gap-1 font-bold text-teal-300">
-                            <span class="h-2 w-2 rounded-full bg-teal-400 animate-ping"></span>
+                        <span class="flex items-center gap-1 font-bold text-rose-300">
+                            <span class="h-2 w-2 rounded-full bg-rose-400 animate-ping"></span>
                             <span>Mayora Hub (ID)</span>
                         </span>
                         <span class="text-white/20">|</span>
                         <span class="flex items-center gap-1.5 text-[11px]">
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#00a884]"></span> 🚢</span>
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#0284c7]"></span> ✈️</span>
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#059669]"></span> 🚛</span>
+                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#f43f5e]"></span> 🚢</span>
+                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#38bdf8]"></span> ✈️</span>
+                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#34d399]"></span> 🚛</span>
                         </span>
                         <span class="text-white/20 hidden md:inline">|</span>
                         <span class="text-[11px] text-slate-400 hidden md:inline">{{ __('messages.dashboard.map.globe_hint') }}</span>
@@ -538,530 +542,133 @@
             `;
         }
 
-        // Realistic Logistics Routing Engine (Maritime corridors, High air arcs & Overland road corridors)
-        // Implements Traffic Separation Schemes (TSS) so no routes collide, overlap, or cross landmasses
+        // Curated Visual Theme Palette (Matches Futuristic Neon Logistics Globe)
+        function getRouteThemeColor(p) {
+            const isAir = p.transport_mode === 'AIR';
+            const isRoad = p.transport_mode === 'ROAD';
+            const id = p.id || 0;
+
+            if (isAir) {
+                return {
+                    base: '#38bdf8',           // Sky Blue
+                    pulse: ['#e0f2fe', '#0284c7'],
+                    nodeColor: '#38bdf8',
+                    accent: '#0284c7'
+                };
+            }
+            if (isRoad) {
+                return {
+                    base: '#34d399',           // Spring Emerald
+                    pulse: ['#d1fae5', '#059669'],
+                    nodeColor: '#10b981',
+                    accent: '#059669'
+                };
+            }
+
+            // SEA Palette: Magenta, Purple, Cyan, Rose, Turquoise, Amber (Matching user's reference)
+            const palettes = [
+                { base: '#f43f5e', pulse: ['#ffe4e6', '#e11d48'], nodeColor: '#fb7185', accent: '#f43f5e' }, // Neon Rose Pink
+                { base: '#c084fc', pulse: ['#f3e8ff', '#9333ea'], nodeColor: '#c084fc', accent: '#a855f7' }, // Electric Violet
+                { base: '#38bdf8', pulse: ['#e0f2fe', '#0284c7'], nodeColor: '#38bdf8', accent: '#0284c7' }, // Vivid Cyan
+                { base: '#e879f9', pulse: ['#fae8ff', '#c026d3'], nodeColor: '#f0abfc', accent: '#d946ef' }, // Radiant Magenta
+                { base: '#2dd4bf', pulse: ['#ccfbf1', '#0f766e'], nodeColor: '#5eead4', accent: '#0d9488' }, // Mint Turquoise
+                { base: '#a855f7', pulse: ['#faf5ff', '#7e22ce'], nodeColor: '#d8b4fe', accent: '#9333ea' }, // Deep Purple
+                { base: '#fb7185', pulse: ['#fff1f2', '#be123c'], nodeColor: '#fda4af', accent: '#e11d48' }, // Soft Rose
+                { base: '#22d3ee', pulse: ['#cffafe', '#0891b2'], nodeColor: '#67e8f9', accent: '#06b6d4' }, // Arctic Cyan
+                { base: '#fb923c', pulse: ['#ffedd5', '#ea580c'], nodeColor: '#fdba74', accent: '#f97316' }, // Coral Amber
+            ];
+
+            return palettes[id % palettes.length];
+        }
+
+        // Multi-Layered 3D Arch Heights (Gracefully Stratified to Prevent Collision)
+        function getRouteArcAltitude(p) {
+            const sLat = (p.origin_latitude !== null && p.origin_latitude !== undefined) ? parseFloat(p.origin_latitude) : -6.1018;
+            const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined) ? parseFloat(p.origin_longitude) : 106.8837;
+            const eLat = parseFloat(p.destination_latitude);
+            const eLng = parseFloat(p.destination_longitude);
+
+            if (isNaN(sLat) || isNaN(sLng) || isNaN(eLat) || isNaN(eLng)) return 0.22;
+
+            const distRad = haversineDistanceRad(sLat, sLng, eLat, eLng); // 0 to PI
+            const distFactor = Math.sin(distRad / 2); // 0 to 1
+            let baseAlt = 0.14 + distFactor * 0.24; // 0.14 to 0.38
+
+            if (p.transport_mode === 'AIR') {
+                return (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.44 : 0.32;
+            }
+            if (p.transport_mode === 'ROAD') {
+                return 0.08 + ((p.id % 2) * 0.04);
+            }
+
+            // SEA: Staggered layers so parallel/intersecting routes arch gracefully above/below each other
+            const staggerOffsets = [-0.05, 0.04, -0.02, 0.07, -0.06, 0.02, -0.04, 0.06, -0.01, 0.05, -0.07, 0.03, 0.08, -0.03];
+            const offset = staggerOffsets[(p.id || 0) % staggerOffsets.length];
+
+            return Math.max(0.12, Math.min(0.42, baseAlt + offset));
+        }
+
+        // Pure Great-Circle Spherical Trajectory Engine (Single Smooth 3D & 2D Arcs)
+        function createGreatCircleTrajectory(sLat, sLng, dLat, dLng, arcAlt, mode) {
+            const pA = UY_cartesian(sLat, sLng, 0);
+            const pB = UY_cartesian(dLat, dLng, 0);
+            const isTransPacific = (sLng > 90 && dLng < -50);
+
+            return {
+                mode,
+                sLat, sLng, dLat, dLng, arcAlt,
+                eval3D: function(t) {
+                    const tc = Math.max(0, Math.min(1.0, t));
+                    const unitPos = slerpCartesian(pA, pB, tc);
+
+                    // Parabolic apex matching Globe.gl's exact arc curve:
+                    const alt = 4 * arcAlt * tc * (1 - tc);
+                    const R = 100 * (1 + alt);
+                    const len = Math.sqrt(unitPos.x * unitPos.x + unitPos.y * unitPos.y + unitPos.z * unitPos.z) || 1;
+                    const x = (unitPos.x / len) * R;
+                    const y = (unitPos.y / len) * R;
+                    const z = (unitPos.z / len) * R;
+
+                    const nextT = Math.min(1.0, tc + 0.012);
+                    const nextUnit = slerpCartesian(pA, pB, nextT);
+                    const geoCurr = BY_geo(unitPos);
+                    const geoNext = BY_geo(nextUnit);
+                    const heading = calculateBearing(geoCurr.lat, geoCurr.lng, geoNext.lat, geoNext.lng);
+
+                    return { x, y, z, lat: geoCurr.lat, lng: geoCurr.lng, alt, heading };
+                },
+                eval2D: function(t) {
+                    const tc = Math.max(0, Math.min(1.0, t));
+                    const unitPos = slerpCartesian(pA, pB, tc);
+                    const geo = BY_geo(unitPos);
+                    let lng = geo.lng;
+                    if (isTransPacific && lng < 0) {
+                        lng += 360;
+                    }
+                    const nextT = Math.min(1.0, tc + 0.012);
+                    const nextUnit = slerpCartesian(pA, pB, nextT);
+                    const nextGeo = BY_geo(nextUnit);
+                    const heading = calculateBearing(geo.lat, geo.lng, nextGeo.lat, nextGeo.lng);
+
+                    return { lat: geo.lat, lng, wrappedLng: geo.lng, heading };
+                },
+                get2DPoints: function(numPoints = 60) {
+                    const pts = [];
+                    for (let i = 0; i <= numPoints; i++) {
+                        const pos = this.eval2D(i / numPoints);
+                        pts.push([pos.lat, pos.lng]);
+                    }
+                    return pts;
+                }
+            };
+        }
+
         function getRealisticCorridorWaypoints(point) {
             const sLat = (point.origin_latitude !== null && point.origin_latitude !== undefined) ? parseFloat(point.origin_latitude) : -6.1018;
             const sLng = (point.origin_longitude !== null && point.origin_longitude !== undefined) ? parseFloat(point.origin_longitude) : 106.8837;
             const eLat = parseFloat(point.destination_latitude);
-            const eLng = parseFloat(point.destination_longitude);
-
-            if (isNaN(eLat) || isNaN(eLng) || !Number.isFinite(eLat) || !Number.isFinite(eLng)) {
-                return [[sLat, sLng], [sLat, sLng]];
-            }
-
-            const mode = point.transport_mode || 'SEA';
-            const shipNo = String(point.shipment_number || '');
-
-            // ==========================================
-            // 1. ROAD (TRUK) - Realistic Land Corridors
-            // ==========================================
-            if (mode === 'ROAD') {
-                if (shipNo.includes('TRK-01') || (eLng > 110 && eLat < -6)) {
-                    // Trans-Java Toll Highway: Jayanti/Tangerang -> Jakarta -> Cikampek -> Cirebon -> Semarang -> Surabaya
-                    return [
-                        [sLat, sLng],
-                        [-6.2000, 106.8167],
-                        [-6.4100, 107.4500],
-                        [-6.7200, 108.5600],
-                        [-6.9900, 110.4200],
-                        [eLat, eLng]
-                    ];
-                } else if (shipNo.includes('TRK-02') || (eLng < 102 && eLat > 0)) {
-                    // Trans-Sumatra Highway: Jayanti -> Merak -> Ferry Selat Sunda -> Bakauheni -> Lampung -> Palembang -> Jambi -> Pekanbaru -> Medan
-                    return [
-                        [sLat, sLng],
-                        [-5.9320, 105.9960],
-                        [-5.8710, 105.7530],
-                        [-5.4300, 105.2600],
-                        [-2.9900, 104.7600],
-                        [-1.6100, 103.6100],
-                        [0.5100, 101.4500],
-                        [eLat, eLng]
-                    ];
-                } else {
-                    return [[sLat, sLng], [eLat, eLng]];
-                }
-            }
-
-            // ==========================================
-            // 2. AIR (PESAWAT) - High Great-Circle Flight Path
-            // ==========================================
-            if (mode === 'AIR') {
-                if (shipNo.includes('AIR-02') || eLng < 20) {
-                    // Intercontinental Flight (Jakarta to Amsterdam Schiphol) via modern airways
-                    return [
-                        [sLat, sLng],
-                        [7.5000, 94.0000],   // Nicobar airway
-                        [18.5000, 75.0000],  // India airway
-                        [28.0000, 56.0000],  // Persian Gulf airway
-                        [37.5000, 38.0000],  // Anatolia airway
-                        [45.5000, 20.0000],  // Central Europe airway
-                        [eLat, eLng]
-                    ];
-                }
-                return [[sLat, sLng], [eLat, eLng]];
-            }
-
-            // ==========================================
-            // 3. SEA (KAPAL) - Dedicated Traffic Separation Schemes (TSS)
-            // ==========================================
-            // Specific Individual Shipment Corridors (Zero Collision, Zero Overlap & Zero Land Cut)
-
-            // CT-MYR-2026-001: Philippines (Puregold DC, Bulacan/Manila)
-            // Eastern Palawan Passage & Mindoro Strait
-            if (shipNo.includes('2026-001')) {
-                return [
-                    [sLat, sLng],
-                    [-2.2000, 108.3000], // Karimata East Channel
-                    [2.0000, 110.2000],  // South China Sea East
-                    [7.8000, 116.8000],  // Balabac / Palawan West
-                    [12.2000, 119.5000], // Mindoro Strait approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-004: Philippines (Port of Manila MICT)
-            // Natuna West Channel & Spratly Western Lane (parallel to 001 with 2 deg clearance)
-            if (shipNo.includes('2026-004')) {
-                return [
-                    [sLat, sLng],
-                    [-1.2000, 106.8000], // Bangka-Belitung Channel
-                    [3.8000, 108.2000],  // Natuna West
-                    [9.5000, 114.5000],  // Spratly Western Lane
-                    [13.8000, 118.5000], // Luzon Outer approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-007: China (Port of Shanghai, Yangshan)
-            // Central South China Sea & Taiwan Strait
-            if (shipNo.includes('2026-007')) {
-                return [
-                    [sLat, sLng],
-                    [-0.5000, 107.5000], // Karimata North
-                    [5.5000, 108.0000],  // Natuna Sea
-                    [15.5000, 113.5000], // Central South China Sea
-                    [22.5000, 118.0000], // Taiwan Strait South
-                    [27.5000, 121.8000], // East China Sea off Zhejiang
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-010: Japan (Port of Yokohama)
-            // Java Sea East & Makassar Strait -> Celebes Sea -> Open Pacific (no overlap with China)
-            if (shipNo.includes('2026-010')) {
-                return [
-                    [sLat, sLng],
-                    [-3.5000, 116.5000], // Java Sea East
-                    [-0.5000, 119.0000], // Makassar Strait
-                    [5.0000, 125.5000],  // Celebes Sea / Sangihe
-                    [16.0000, 133.5000], // Philippine Sea
-                    [27.5000, 137.5000], // Izu Ridge oceanic lane
-                    [34.0000, 139.8000], // Sagami Bay approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-003: USA West Coast (Port of Los Angeles)
-            // Continuous Pacific East via Makassar Strait & North Pacific (targetLng = 241.73 in 2D)
-            if (shipNo.includes('2026-003')) {
-                const targetLng = eLng < 0 ? eLng + 360 : eLng;
-                return [
-                    [sLat, sLng],
-                    [-2.5000, 117.5000], // Makassar Strait Upper
-                    [2.5000, 123.5000],  // Celebes Sea
-                    [11.0000, 137.0000], // Micronesia open Pacific
-                    [23.5000, 158.0000], // Central North Pacific
-                    [29.5000, 179.0000], // Western Dateline
-                    [32.5000, 204.0000], // Eastern Pacific (156 W)
-                    [33.8000, 234.0000], // California offshore approach (126 W)
-                    [eLat, targetLng]
-                ];
-            }
-
-            // CT-MYR-2026-005: Australia (Port of Melbourne)
-            // Lombok Strait -> Great Australian Bight -> Bass Strait
-            if (shipNo.includes('2026-005')) {
-                return [
-                    [sLat, sLng],
-                    [-7.5000, 114.0000], // Bali Sea
-                    [-8.8000, 115.8000], // Lombok Strait
-                    [-18.0000, 112.5000], // North West Shelf
-                    [-32.0000, 114.0000], // Offshore Perth
-                    [-36.5000, 119.5000], // Cape Leeuwin Outer
-                    [-38.0000, 133.0000], // Great Australian Bight
-                    [-39.5000, 142.5000], // Bass Strait approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-002: Netherlands (Port of Rotterdam)
-            // Sunda Strait Lane 1 -> Indian Ocean Lane 1 -> Bab-el-Mandeb North -> Red Sea Lane 1 -> Mediterranean Lane 1 -> Gibraltar North -> Dover Strait
-            if (shipNo.includes('2026-002')) {
-                return [
-                    [sLat, sLng],
-                    [-5.9000, 105.8000], // Sunda Strait North (pure water, no Sumatra cut!)
-                    [-5.5000, 104.5000], // Sunda Strait Ocean Exit
-                    [-1.0000, 92.0000],  // Central Indian Ocean Lane 1
-                    [5.0000, 79.5000],   // South of Sri Lanka Lane 1
-                    [12.0000, 51.0000],  // Gulf of Aden Lane 1
-                    [12.5000, 43.6000],  // Bab-el-Mandeb TSS North
-                    [18.5000, 39.8000],  // Red Sea Lane 1
-                    [25.5000, 36.2000],  // Red Sea North Lane 1
-                    [29.9300, 32.5500],  // Suez Canal South
-                    [31.2600, 32.3100],  // Port Said
-                    [34.8000, 24.5000],  // Mediterranean North Lane
-                    [36.5000, 14.5000],  // Malta Channel North
-                    [36.3000, -5.2000],  // Gibraltar North Lane
-                    [39.5000, -9.5000],  // Portugal Coast Lane 1
-                    [47.0000, -5.5000],  // Bay of Biscay Lane 1
-                    [50.0000, -2.5000],  // English Channel North
-                    [51.4000, 2.5000],   // Dover Strait North
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-006: Germany (Port of Hamburg)
-            // Sunda Strait Lane 2 -> Indian Ocean Lane 2 -> Bab-el-Mandeb South -> Red Sea Lane 2 -> Mediterranean South -> Gibraltar South -> German Bight
-            if (shipNo.includes('2026-006')) {
-                return [
-                    [sLat, sLng],
-                    [-6.1500, 105.7000], // Sunda Strait South (pure water, no Sumatra cut!)
-                    [-6.8000, 104.2000], // Sunda Strait Ocean Exit South
-                    [-2.5000, 90.0000],  // Central Indian Ocean Lane 2
-                    [4.0000, 78.5000],   // South of Sri Lanka Lane 2
-                    [11.0000, 49.5000],  // Gulf of Aden Lane 2
-                    [12.3000, 43.2000],  // Bab-el-Mandeb TSS South
-                    [17.5000, 39.2000],  // Red Sea Lane 2
-                    [24.5000, 35.8000],  // Red Sea North Lane 2
-                    [29.8500, 32.5000],
-                    [31.2000, 32.2500],
-                    [33.8000, 23.5000],  // Mediterranean South Lane
-                    [35.5000, 13.5000],  // Malta Channel South
-                    [35.8000, -5.5000],  // Gibraltar South Lane
-                    [38.5000, -10.2000], // Portugal Outer TSS
-                    [46.0000, -6.5000],  // Bay of Biscay Outer
-                    [49.0000, -3.8000],  // English Channel South
-                    [51.5000, 2.2000],   // Dover Strait Outer
-                    [53.8000, 6.8000],   // German Bight Outer TSS
-                    [53.9500, 8.5000],   // Elbe Approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-011: United Kingdom (Port of Felixstowe)
-            // Bangka & Malacca Strait Channel (strictly water) -> Bay of Bengal South -> Red Sea Lane 3 -> UK Coastal Channel
-            if (shipNo.includes('2026-011')) {
-                return [
-                    [sLat, sLng],
-                    [-2.2000, 105.8000], // Bangka Strait Entrance (pure water)
-                    [1.2000, 103.8000],  // Singapore Strait / Malacca South
-                    [2.8000, 101.2000],  // Malacca Strait Middle
-                    [5.5000, 97.5000],   // Malacca Strait North Exit (water)
-                    [6.5000, 81.0000],   // Sri Lanka East
-                    [13.0000, 52.0000],  // Gulf of Aden Lane 3
-                    [12.9000, 43.8000],  // Bab-el-Mandeb Lane 3
-                    [19.0000, 40.2000],  // Red Sea Lane 3
-                    [26.0000, 36.5000],  // Red Sea Lane 3
-                    [29.9800, 32.6000],
-                    [31.3000, 32.3500],
-                    [35.5000, 25.5000],  // Mediterranean High Sea
-                    [37.0000, 15.5000],  // Sicily Strait North
-                    [36.2000, -5.0000],  // Gibraltar Middle
-                    [40.2000, -9.2000],  // Galicia approach
-                    [47.8000, -5.0000],  // Biscay North
-                    [50.2000, -1.5000],  // UK South Coast
-                    [51.3000, 1.8000],   // Thames Estuary Deep Water
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-014: USA East Coast (Port of New York & New Jersey)
-            // Sunda Strait Lane 4 -> Transatlantic South Azores Lane (never overlaps Europe after Gibraltar!)
-            if (shipNo.includes('2026-014')) {
-                return [
-                    [sLat, sLng],
-                    [-6.4000, 105.5000], // Sunda Strait Outer
-                    [-7.5000, 103.5000], // Indian Ocean South Deep
-                    [-4.0000, 88.0000],
-                    [3.0000, 77.0000],   // South of Maldives
-                    [10.0000, 48.0000],  // Socotra South
-                    [12.1000, 43.0000],  // Bab-el-Mandeb Western Passage
-                    [17.0000, 38.8000],
-                    [24.0000, 35.5000],
-                    [29.8000, 32.4500],
-                    [31.1500, 32.2000],
-                    [33.0000, 22.0000],  // Libyan Sea corridor
-                    [34.5000, 12.0000],  // Tunisian Shelf
-                    [35.5000, -5.8000],  // Gibraltar Atlantic Exit
-                    [34.0000, -25.0000], // South Azores Transatlantic Lane
-                    [36.5000, -52.0000], // Mid-Atlantic Lane
-                    [39.0000, -68.0000], // US Eastern Seaboard approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-008: UAE (Port of Jebel Ali, Dubai)
-            // Sunda Strait -> Central Indian Ocean -> Arabian Sea -> Strait of Hormuz
-            if (shipNo.includes('2026-008')) {
-                return [
-                    [sLat, sLng],
-                    [-5.7000, 105.6000], // Sunda Strait
-                    [-4.5000, 104.0000],
-                    [0.5000, 93.0000],
-                    [7.5000, 77.0000],   // Cape Comorin / South India
-                    [15.5000, 65.0000],  // Arabian Sea Central
-                    [22.5000, 60.5000],  // Gulf of Oman South
-                    [25.0000, 58.0000],  // Gulf of Oman North
-                    [26.2000, 56.4000],  // Strait of Hormuz TSS
-                    [24.9900, 55.0300]   // Jebel Ali
-                ];
-            }
-
-            // CT-MYR-2026-009: Saudi Arabia (Jeddah Islamic Port)
-            // Sunda Strait -> Deep Indian Ocean -> Bab-el-Mandeb -> Southern Red Sea Farasan Channel
-            if (shipNo.includes('2026-009')) {
-                return [
-                    [sLat, sLng],
-                    [-6.0000, 105.4000], // Sunda Strait
-                    [-5.0000, 103.0000],
-                    [-1.5000, 91.0000],
-                    [6.5000, 78.0000],   // Maldives North
-                    [11.5000, 52.5000],  // Socotra Channel
-                    [12.4000, 43.5000],  // Bab-el-Mandeb
-                    [16.5000, 41.2000],  // Farasan Islands Channel
-                    [21.4600, 39.1600]   // Jeddah Islamic Port
-                ];
-            }
-
-            // CT-MYR-2026-012: Nigeria (Port of Lagos, Apapa)
-            // Sunda Strait -> Central Indian Ocean -> Cape Agulhas Inshore -> South Atlantic off Namibia & Angola -> Gulf of Guinea
-            if (shipNo.includes('2026-012')) {
-                return [
-                    [sLat, sLng],
-                    [-6.2000, 105.3000], // Sunda Strait
-                    [-12.0000, 95.0000], // Cocos Keeling Outer Lane
-                    [-22.0000, 68.0000], // Mauritius South Oceanic Lane
-                    [-33.5000, 26.0000], // Port Elizabeth Offshore
-                    [-34.8000, 20.5000], // Cape Agulhas Inshore Navigation TSS
-                    [-33.8000, 17.2000], // Cape Town Coastal Lane
-                    [-22.5000, 12.5000], // Walvis Bay / Namibia Offshore
-                    [-8.0000, 8.5000],   // Angola Offshore
-                    [-1.0000, 5.0000],   // Gulf of Guinea
-                    [eLat, eLng]
-                ];
-            }
-
-            // CT-MYR-2026-013: Brazil (Port of Santos)
-            // Deep Southern Roaring Forties (lat -38.5 deg, 400km SOUTH of Africa) -> South Atlantic to Brazil (never touches Lagos or Africa coast!)
-            if (shipNo.includes('2026-013')) {
-                return [
-                    [sLat, sLng],
-                    [-6.6000, 105.1000], // Sunda Strait
-                    [-16.0000, 90.0000], // Deep South Indian Ocean
-                    [-29.0000, 50.0000], // Sub-tropical convergence
-                    [-38.5000, 16.0000], // Deep South of Africa (Roaring Forties, 400km away from any coast!)
-                    [-32.0000, -15.0000],// South Atlantic
-                    [-27.0000, -36.0000],// South American shelf approach
-                    [eLat, eLng]
-                ];
-            }
-
-            // ==========================================
-            // Fallback for Dynamic Future Shipments by Destination Geography
-            // ==========================================
-            const isEurope = (eLat > 45 && eLng < 15 && eLng > -15);
-            const isMiddleEast = (eLat > 12 && eLat < 32 && eLng > 35 && eLng < 60);
-            const isEastAsia = (eLat > 20 && eLng > 115 && eLng < 145);
-            const isPhilippines = (eLat > 10 && eLat < 20 && eLng > 118 && eLng < 126);
-            const isNorthAmericaWest = (eLat > 25 && eLat < 50 && eLng < -110 && eLng > -130);
-            const isNorthAmericaEast = (eLat > 25 && eLat < 50 && eLng < -65 && eLng > -85);
-            const isSouthAmerica = (eLat < 0 && eLng < -30 && eLng > -70);
-            const isWestAfrica = (eLat > 0 && eLat < 15 && eLng > -10 && eLng < 15);
-            const isAustralia = (eLat < -25 && eLng > 110 && eLng < 155);
-
-            const offset = ((point.id || 1) % 5) * 0.4 - 0.8; // dynamic micro-lane offset
-
-            if (isEurope) {
-                return [
-                    [sLat, sLng],
-                    [-5.9000 + offset, 105.8000],
-                    [-5.5000 + offset, 104.5000],
-                    [-1.0000 + offset, 92.0000],
-                    [5.0000 + offset, 79.5000],
-                    [12.0000 + offset, 51.0000],
-                    [12.5000, 43.5000],
-                    [18.5000 + offset, 39.8000],
-                    [25.5000 + offset, 36.2000],
-                    [29.9300, 32.5500],
-                    [31.2600, 32.3100],
-                    [34.8000 + offset, 24.5000],
-                    [36.0000 + offset, 14.0000],
-                    [36.0000 + offset, -5.3500],
-                    [39.0000 + offset, -9.8000],
-                    [46.5000 + offset, -6.0000],
-                    [49.5000 + offset, -3.5000],
-                    [eLat, eLng]
-                ];
-            }
-
-            if (isNorthAmericaEast) {
-                return [
-                    [sLat, sLng],
-                    [-6.4000, 105.5000],
-                    [-7.5000, 103.5000],
-                    [-4.0000, 88.0000],
-                    [3.0000, 77.0000],
-                    [10.0000, 48.0000],
-                    [12.1000, 43.0000],
-                    [17.0000, 38.8000],
-                    [24.0000, 35.5000],
-                    [29.8000, 32.4500],
-                    [31.1500, 32.2000],
-                    [33.0000, 22.0000],
-                    [34.5000, 12.0000],
-                    [35.5000, -5.8000],
-                    [34.0000, -25.0000],
-                    [36.5000, -52.0000],
-                    [39.0000, -68.0000],
-                    [eLat, eLng]
-                ];
-            }
-
-            if (isMiddleEast) {
-                if (eLng < 45) {
-                    return [
-                        [sLat, sLng],
-                        [-6.0000, 105.4000],
-                        [-5.0000, 103.0000],
-                        [-1.5000, 91.0000],
-                        [6.5000, 78.0000],
-                        [11.5000, 52.5000],
-                        [12.4000, 43.5000],
-                        [16.5000, 41.2000],
-                        [eLat, eLng]
-                    ];
-                } else {
-                    return [
-                        [sLat, sLng],
-                        [-5.7000, 105.6000],
-                        [-4.5000, 104.0000],
-                        [0.5000, 93.0000],
-                        [7.5000, 77.0000],
-                        [15.5000, 65.0000],
-                        [22.5000, 60.5000],
-                        [25.0000, 58.0000],
-                        [26.2000, 56.4000],
-                        [eLat, eLng]
-                    ];
-                }
-            }
-
-            if (isEastAsia) {
-                if (eLng > 130) {
-                    return [
-                        [sLat, sLng],
-                        [-3.5000, 116.5000],
-                        [-0.5000, 119.0000],
-                        [5.0000, 125.5000],
-                        [16.0000, 133.5000],
-                        [27.5000, 137.5000],
-                        [34.0000, 139.8000],
-                        [eLat, eLng]
-                    ];
-                } else {
-                    return [
-                        [sLat, sLng],
-                        [-0.5000, 107.5000],
-                        [5.5000, 108.0000],
-                        [15.5000, 113.5000],
-                        [22.5000, 118.0000],
-                        [27.5000, 121.8000],
-                        [eLat, eLng]
-                    ];
-                }
-            }
-
-            if (isPhilippines) {
-                return [
-                    [sLat, sLng],
-                    [-1.2000, 106.8000],
-                    [3.8000, 108.2000],
-                    [9.5000, 114.5000],
-                    [13.8000, 118.5000],
-                    [eLat, eLng]
-                ];
-            }
-
-            if (isNorthAmericaWest) {
-                const targetLng = eLng < 0 ? eLng + 360 : eLng;
-                return [
-                    [sLat, sLng],
-                    [-2.5000, 117.5000],
-                    [2.5000, 123.5000],
-                    [11.0000, 137.0000],
-                    [23.5000, 158.0000],
-                    [29.5000, 179.0000],
-                    [32.5000, 204.0000],
-                    [33.8000, 234.0000],
-                    [eLat, targetLng]
-                ];
-            }
-
-            if (isSouthAmerica) {
-                return [
-                    [sLat, sLng],
-                    [-6.6000, 105.1000],
-                    [-16.0000, 90.0000],
-                    [-29.0000, 50.0000],
-                    [-38.5000, 16.0000],
-                    [-32.0000, -15.0000],
-                    [-27.0000, -36.0000],
-                    [eLat, eLng]
-                ];
-            }
-
-            if (isWestAfrica) {
-                return [
-                    [sLat, sLng],
-                    [-6.2000, 105.3000],
-                    [-12.0000, 95.0000],
-                    [-22.0000, 68.0000],
-                    [-33.5000, 26.0000],
-                    [-34.8000, 20.5000],
-                    [-33.8000, 17.2000],
-                    [-22.5000, 12.5000],
-                    [-8.0000, 8.5000],
-                    [-1.0000, 5.0000],
-                    [eLat, eLng]
-                ];
-            }
-
-            if (isAustralia) {
-                return [
-                    [sLat, sLng],
-                    [-7.5000, 114.0000],
-                    [-8.8000, 115.8000],
-                    [-18.0000, 112.5000],
-                    [-32.0000, 114.0000],
-                    [-36.5000, 119.5000],
-                    [-38.0000, 133.0000],
-                    [-39.5000, 142.5000],
-                    [eLat, eLng]
-                ];
-            }
-
-            // Singapore / Malacca Strait corridor
-            if (eLat > 0 && eLat < 5 && eLng > 100 && eLng < 105) {
-                return [
-                    [sLat, sLng],
-                    [-2.2000, 105.8000],
-                    [0.8000, 104.2000],
-                    [eLat, eLng]
-                ];
-            }
-
+            let eLng = parseFloat(point.destination_longitude);
+            if (sLng > 90 && eLng < -50) eLng += 360;
             return [[sLat, sLng], [eLat, eLng]];
         }
 
@@ -1408,20 +1015,21 @@
         // Clean Destination Pins for 2D Leaflet
         const added2DDestKeys = new Set();
         routePoints.forEach((p) => {
-            const corridorWps = getRealisticCorridorWaypoints(p);
-            if (!corridorWps || corridorWps.length < 2) return;
-            const lastPoint = corridorWps[corridorWps.length - 1];
-            const destLat = lastPoint[0];
-            const destLng = lastPoint[1];
-            if (isNaN(destLat) || isNaN(destLng) || !Number.isFinite(destLat) || !Number.isFinite(destLng)) return;
+            const destLat = parseFloat(p.destination_latitude);
+            let destLng = parseFloat(p.destination_longitude);
+            if (!isValidCoord(destLat, destLng)) return;
+            const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined) ? parseFloat(p.origin_longitude) : 106.8837;
+            if (sLng > 90 && destLng < -50) destLng += 360;
+
             const destKey = `${destLat.toFixed(3)},${destLng.toFixed(3)}`;
             if (added2DDestKeys.has(destKey)) return;
             added2DDestKeys.add(destKey);
 
+            const theme = getRouteThemeColor(p);
             const destHtml = `
                 <div class="relative group cursor-pointer flex items-center justify-center">
-                    <span class="absolute inline-flex h-3.5 w-3.5 rounded-full bg-sky-400 opacity-40 group-hover:animate-ping"></span>
-                    <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-sky-400 shadow-md group-hover:scale-125 transition-transform duration-200"></div>
+                    <span class="absolute inline-flex h-3.5 w-3.5 rounded-full opacity-40 group-hover:animate-ping" style="background-color: ${theme.nodeColor}"></span>
+                    <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border-2 shadow-md group-hover:scale-125 transition-transform duration-200" style="border-color: ${theme.nodeColor}"></div>
                 </div>
             `;
             const destIcon = L.divIcon({
@@ -1437,7 +1045,7 @@
 
             dMarker.bindPopup(`
                 <div class="p-2 text-xs font-semibold text-slate-800">
-                    <div class="text-sky-600 font-bold text-[10px] uppercase tracking-wider">Destination Port / Hub</div>
+                    <div class="font-bold text-[10px] uppercase tracking-wider" style="color: ${theme.accent}">Destination Port / Hub</div>
                     <div class="text-slate-900 font-medium text-xs mt-0.5">${safeText(p.destination_label || p.destination)}</div>
                 </div>
             `, {
@@ -1457,34 +1065,32 @@
 
             const pointLayers = [];
             const polyLines = [];
-            const routeAccentColor = mode === 'AIR' ? '#0284c7' : (mode === 'ROAD' ? '#059669' : '#00a884');
+            const theme = getRouteThemeColor(point);
+            const arcAlt = getRouteArcAltitude(point);
             const calloutPrefix = transportCallouts[mode] || point.callout_prefix || 'En route to';
 
-            // Realistic multi-waypoint path for 2D flat map (seamless without severed floating lines)
-            const corridorWaypoints = getRealisticCorridorWaypoints(point);
-            const trajectory = createRouteTrajectory(corridorWaypoints, mode);
+            // Smooth Great-Circle Geodesic Curve for 2D Map
+            const trajectory = createGreatCircleTrajectory(origin[0], origin[1], destination[0], destination[1], arcAlt, mode);
+            const gcPoints = trajectory.get2DPoints(60);
 
-            if (corridorWaypoints && corridorWaypoints.length >= 2) {
-                const segments = prepare2DPolylineSegments(corridorWaypoints);
-                const polylineOptions = {
-                    color: routeAccentColor,
-                    weight: mode === 'ROAD' ? 4.0 : (mode === 'AIR' ? 2.8 : 3.5),
-                    dashArray: mode === 'AIR' ? '6, 6' : null,
-                    opacity: 0.85,
-                    lineCap: 'round',
-                    lineJoin: 'round'
-                };
+            const polylineOptions = {
+                color: theme.base,
+                weight: mode === 'ROAD' ? 4.0 : (mode === 'AIR' ? 2.8 : 3.5),
+                dashArray: mode === 'AIR' ? '6, 6' : null,
+                opacity: 0.85,
+                lineCap: 'round',
+                lineJoin: 'round'
+            };
 
-                const routeLine = L.polyline(segments, polylineOptions).addTo(map);
-                routeLine.on('click', (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    highlight2DRoute(point.id);
-                });
+            const routeLine = L.polyline(gcPoints, polylineOptions).addTo(map);
+            routeLine.on('click', (e) => {
+                L.DomEvent.stopPropagation(e);
+                highlight2DRoute(point.id);
+            });
 
-                pointLayers.push(routeLine);
-                polyLines.push(routeLine);
-                corridorWaypoints.forEach(wp => bounds.push([wp[0], wp[1]]));
-            }
+            pointLayers.push(routeLine);
+            polyLines.push(routeLine);
+            gcPoints.forEach(wp => bounds.push(wp));
 
             // Determine accurate lifecycle progress & position ON TOP of polyline
             // Pending vehicles are slightly fanned out along their departure corridors so they don't pile up at origin
@@ -1493,7 +1099,7 @@
             const isTransit = !isDelivered && !isPending;
             const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((index * 0.015) % 0.045)) : ((point.progress_percent || 50) / 100.0));
 
-            // Initial 2D position calculated along trajectory (continuous unified coordinates)
+            // Initial 2D position calculated along great circle trajectory
             const initialPos = trajectory.eval2D(baseProgress);
             const markerCoord = [initialPos.lat, initialPos.lng];
             bounds.push(markerCoord);
@@ -1503,10 +1109,10 @@
                     <div class="callout-sub">
                         <span>${safeText(calloutPrefix)}</span>
                     </div>
-                    <div class="callout-dest" style="color: ${routeAccentColor}">${safeText(point.destination_label)}</div>
+                    <div class="callout-dest" style="color: ${theme.accent}">${safeText(point.destination_label)}</div>
                     <div class="mt-1 flex items-center justify-between gap-3 text-[11px] text-slate-500 border-t border-slate-100 pt-1">
                         <span class="font-bold text-slate-700">${safeText(point.shipment_number)}</span>
-                        <span class="font-semibold" style="color: ${routeAccentColor}">{{ __('messages.shipments_page.btn_track') }}</span>
+                        <span class="font-semibold" style="color: ${theme.accent}">{{ __('messages.shipments_page.btn_track') }}</span>
                     </div>
                     <div class="callout-arrow"></div>
                 </div>
@@ -1739,8 +1345,8 @@
                 .backgroundImageUrl(nightSkyUrl)
                 .bumpImageUrl(bumpUrl)
                 .showAtmosphere(true)
-                .atmosphereColor('#38bdf8')
-                .atmosphereAltitude(0.22)
+                .atmosphereColor('#d946ef')
+                .atmosphereAltitude(0.24)
                 .width(width)
                 .height(height);
 
@@ -1944,8 +1550,9 @@
                     veh.altitude = pos.alt;
                     veh.heading = pos.heading;
 
-                    if (veh.__threeObjHtml) {
-                        veh.__threeObjHtml.position.set(pos.x, pos.y, pos.z);
+                    const threeObj = veh.__threeObj || veh.__threeObjHtml;
+                    if (threeObj) {
+                        threeObj.position.set(pos.x, pos.y, pos.z);
 
                         if (veh._iconEl) {
                             const rot = veh.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
@@ -1956,19 +1563,22 @@
                         if (camPos) {
                             const dot = pos.x * camPos.x + pos.y * camPos.y + pos.z * camPos.z;
                             const isFront = dot > -2000;
-                            if (selectedShipmentId !== null) {
-                                if (veh.point && veh.point.id === selectedShipmentId) {
-                                    veh.__threeObjHtml.element.style.opacity = isFront ? '1.0' : '0.25';
-                                    veh.__threeObjHtml.element.style.zIndex = '50';
+                            const elToStyle = threeObj.element || veh._domEl;
+                            if (elToStyle) {
+                                if (selectedShipmentId !== null) {
+                                    if (veh.point && veh.point.id === selectedShipmentId) {
+                                        elToStyle.style.opacity = isFront ? '1.0' : '0.25';
+                                        elToStyle.style.zIndex = '50';
+                                    } else {
+                                        elToStyle.style.opacity = isFront ? '0.2' : '0.04';
+                                        elToStyle.style.zIndex = '10';
+                                    }
                                 } else {
-                                    veh.__threeObjHtml.element.style.opacity = isFront ? '0.2' : '0.04';
-                                    veh.__threeObjHtml.element.style.zIndex = '10';
+                                    elToStyle.style.opacity = isFront ? '1' : '0.15';
+                                    elToStyle.style.zIndex = '20';
                                 }
-                            } else {
-                                veh.__threeObjHtml.element.style.opacity = isFront ? '1' : '0.15';
-                                veh.__threeObjHtml.element.style.zIndex = '20';
+                                elToStyle.style.pointerEvents = isFront ? 'auto' : 'none';
                             }
-                            veh.__threeObjHtml.element.style.pointerEvents = isFront ? 'auto' : 'none';
                         }
                     }
                 });
@@ -1985,106 +1595,84 @@
             const targetMode = mode || 'ALL';
             const filtered = routePoints.filter(p => targetMode === 'ALL' || p.transport_mode === targetMode);
 
-            // 1. Realistic Corridors Arcs (Continuous Solid Track + Animated Energy Pulse with Active Selection)
+            // 1. Single Smooth 3D Great-Circle Arcs with Curated Neon Theme & Stratified Altitudes
             const arcs = [];
             filtered.forEach(p => {
-                const waypoints = getRealisticCorridorWaypoints(p);
-                if (!waypoints || waypoints.length < 2) return;
+                const sLat = (p.origin_latitude !== null && p.origin_latitude !== undefined && p.origin_latitude !== '') ? parseFloat(p.origin_latitude) : -6.1018;
+                const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined && p.origin_longitude !== '') ? parseFloat(p.origin_longitude) : 106.8837;
+                const eLat = parseFloat(p.destination_latitude);
+                const eLng = parseFloat(p.destination_longitude);
 
-                const isAir = p.transport_mode === 'AIR';
-                const isRoad = p.transport_mode === 'ROAD';
+                if (!isValidCoord(sLat, sLng) || !isValidCoord(eLat, eLng)) return;
+
+                const startLng = normalizeLng(sLng);
+                const endLng = normalizeLng(eLng);
+                const dist = haversineDistanceRad(sLat, startLng, eLat, endLng);
+                if (dist < 0.0005) return;
+
+                const theme = getRouteThemeColor(p);
+                const arcAlt = getRouteArcAltitude(p);
                 const isSelected = (selectedShipmentId !== null && p.id === selectedShipmentId);
                 const hasSelection = (selectedShipmentId !== null);
 
-                for (let i = 0; i < waypoints.length - 1; i++) {
-                    const w0 = waypoints[i];
-                    const w1 = waypoints[i + 1];
+                let solidColor;
+                let pulseColor;
+                let baseStroke;
+                let pulseStroke;
+                let animateTime;
 
-                    const startLng = normalizeLng(w0[1]);
-                    const endLng = normalizeLng(w1[1]);
-
-                    const dist = haversineDistanceRad(w0[0], startLng, w1[0], endLng);
-                    if (dist < 0.0005) continue;
-
-                    let arcAlt = 0.012; // Maritime lane
-                    if (isAir) {
-                        arcAlt = (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.38 : 0.28; // Stratosphere flight arch
-                    } else if (isRoad) {
-                        arcAlt = 0.003; // Land highway directly on surface
+                if (hasSelection) {
+                    if (isSelected) {
+                        solidColor = '#ffffff';
+                        pulseColor = ['#ffffff', theme.base];
+                        baseStroke = 3.6;
+                        pulseStroke = 4.8;
+                        animateTime = 1200;
                     } else {
-                        // Stagger sea lane altitudes so no two sea arcs collide or Z-fight in 3D
-                        arcAlt = 0.010 + ((p.id % 7) * 0.002);
+                        solidColor = 'rgba(148, 163, 184, 0.08)';
+                        pulseColor = 'rgba(148, 163, 184, 0.02)';
+                        baseStroke = 0.6;
+                        pulseStroke = 0.6;
+                        animateTime = 0;
                     }
+                } else {
+                    solidColor = theme.base;
+                    pulseColor = theme.pulse;
+                    baseStroke = p.transport_mode === 'AIR' ? 2.0 : (p.transport_mode === 'ROAD' ? 2.2 : 1.8);
+                    pulseStroke = p.transport_mode === 'AIR' ? 3.0 : (p.transport_mode === 'ROAD' ? 3.2 : 2.8);
+                    animateTime = 2000;
+                }
 
-                    // Colors & strokes according to selection state
-                    let solidColor;
-                    let pulseColor;
-                    let baseStroke;
-                    let pulseStroke;
-                    let animateTime;
+                // Track 1: Solid continuous base arch
+                arcs.push({
+                    startLat: sLat,
+                    startLng: startLng,
+                    endLat: eLat,
+                    endLng: endLng,
+                    color: solidColor,
+                    altitude: arcAlt,
+                    stroke: baseStroke,
+                    dashLength: 1.0,
+                    dashGap: 0,
+                    dashAnimateTime: 0,
+                    point: p
+                });
 
-                    if (hasSelection) {
-                        if (isSelected) {
-                            // Vibrant radiant highlight for active selected route
-                            solidColor = isAir ? '#38bdf8' : (isRoad ? '#34d399' : '#2dd4bf');
-                            pulseColor = ['#ffffff', isAir ? '#38bdf8' : (isRoad ? '#10b981' : '#00a884')];
-                            baseStroke = isAir ? 3.2 : (isRoad ? 3.8 : 3.0);
-                            pulseStroke = isAir ? 4.5 : (isRoad ? 4.8 : 4.0);
-                            animateTime = 1400; // faster energetic pulse
-                        } else {
-                            // Dimmed non-selected routes to keep focus clean
-                            solidColor = 'rgba(148, 163, 184, 0.08)';
-                            pulseColor = 'rgba(148, 163, 184, 0.02)';
-                            baseStroke = 0.6;
-                            pulseStroke = 0.6;
-                            animateTime = 0; // stop pulse for dimmed routes
-                        }
-                    } else {
-                        // Standard balanced view
-                        solidColor = isAir
-                            ? 'rgba(56, 189, 248, 0.55)'
-                            : (isRoad ? 'rgba(52, 211, 153, 0.85)' : 'rgba(45, 212, 191, 0.55)');
-
-                        pulseColor = isAir
-                            ? ['#e0f2fe', '#0284c7']
-                            : (isRoad ? ['#d1fae5', '#059669'] : ['#ccfbf1', '#0f766e']);
-
-                        baseStroke = isAir ? 1.6 : (isRoad ? 2.0 : 1.3);
-                        pulseStroke = isAir ? 2.5 : (isRoad ? 2.8 : 2.2);
-                        animateTime = 2200;
-                    }
-
-                    // Track 1: Solid continuous base track
+                // Track 2: Animated luminous pulse beam along the arch
+                if (!hasSelection || isSelected) {
                     arcs.push({
-                        startLat: w0[0],
+                        startLat: sLat,
                         startLng: startLng,
-                        endLat: w1[0],
+                        endLat: eLat,
                         endLng: endLng,
-                        color: solidColor,
+                        color: pulseColor,
                         altitude: arcAlt,
-                        stroke: baseStroke,
-                        dashLength: 1.0,
-                        dashGap: 0,
-                        dashAnimateTime: 0,
+                        stroke: pulseStroke,
+                        dashLength: 0.35,
+                        dashGap: 0.65,
+                        dashAnimateTime: animateTime,
                         point: p
                     });
-
-                    // Track 2: Animated luminous pulse beam
-                    if (!hasSelection || isSelected) {
-                        arcs.push({
-                            startLat: w0[0],
-                            startLng: startLng,
-                            endLat: w1[0],
-                            endLng: endLng,
-                            color: pulseColor,
-                            altitude: arcAlt,
-                            stroke: pulseStroke,
-                            dashLength: 0.32,
-                            dashGap: 0.68,
-                            dashAnimateTime: animateTime,
-                            point: p
-                        });
-                    }
                 }
             });
 
@@ -2122,7 +1710,7 @@
 
             // 2. Sonar Rings on Hubs (Jakarta Origin & Global Destination Ports)
             const rings = [
-                { lat: -6.1018, lng: 106.8837, maxR: 4.8, propSpeed: 2.2, repeatPeriod: 1200, color: '#10b981' }
+                { lat: -6.1018, lng: 106.8837, maxR: 5.5, propSpeed: 2.2, repeatPeriod: 1200, color: '#f43f5e' }
             ];
             const addedRingKeys = new Set(['-6.1018,106.8837']);
 
@@ -2133,13 +1721,14 @@
                     const key = `${destLat.toFixed(4)},${destLng.toFixed(4)}`;
                     if (!addedRingKeys.has(key)) {
                         addedRingKeys.add(key);
+                        const theme = getRouteThemeColor(p);
                         rings.push({
                             lat: destLat,
                             lng: destLng,
-                            maxR: 3.2,
-                            propSpeed: 1.6,
-                            repeatPeriod: 1600,
-                            color: p.transport_mode === 'AIR' ? '#38bdf8' : (p.transport_mode === 'ROAD' ? '#34d399' : '#00a884')
+                            maxR: 3.8,
+                            propSpeed: 1.8,
+                            repeatPeriod: 1500,
+                            color: theme.nodeColor
                         });
                     }
                 }
@@ -2155,18 +1744,24 @@
 
             // 2b. 3D Surface Beacon Dots on Globe Geometry
             const surfaceDots = [
-                { lat: -6.1018, lng: 106.8837, color: '#10b981', radius: 0.45 }
+                { lat: -6.1018, lng: 106.8837, color: '#fb7185', radius: 0.65 }
             ];
+            const addedDotKeys = new Set(['-6.1018,106.8837']);
             filtered.forEach(p => {
                 const dLat = parseFloat(p.destination_latitude);
                 const dLng = parseFloat(p.destination_longitude);
                 if (isValidCoord(dLat, dLng)) {
-                    surfaceDots.push({
-                        lat: dLat,
-                        lng: dLng,
-                        color: p.transport_mode === 'AIR' ? '#38bdf8' : (p.transport_mode === 'ROAD' ? '#34d399' : '#00a884'),
-                        radius: 0.35
-                    });
+                    const key = `${dLat.toFixed(4)},${dLng.toFixed(4)}`;
+                    if (!addedDotKeys.has(key)) {
+                        addedDotKeys.add(key);
+                        const theme = getRouteThemeColor(p);
+                        surfaceDots.push({
+                            lat: dLat,
+                            lng: dLng,
+                            color: theme.nodeColor,
+                            radius: 0.42
+                        });
+                    }
                 }
             });
 
@@ -2194,69 +1789,67 @@
             activeMovingVehicles = [];
 
             filtered.forEach((p, idx) => {
+                const sLat = (p.origin_latitude !== null && p.origin_latitude !== undefined && p.origin_latitude !== '') ? parseFloat(p.origin_latitude) : -6.1018;
+                const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined && p.origin_longitude !== '') ? parseFloat(p.origin_longitude) : 106.8837;
                 const eLat = parseFloat(p.destination_latitude);
                 const eLng = parseFloat(p.destination_longitude);
 
+                if (!isValidCoord(sLat, sLng) || !isValidCoord(eLat, eLng)) return;
+
+                const theme = getRouteThemeColor(p);
+                const arcAlt = getRouteArcAltitude(p);
+
                 // Global Destination Surface Pin (Asia, Europe, Middle East, Americas, Australia, Africa)
-                if (isValidCoord(eLat, eLng)) {
-                    const key = `${eLat.toFixed(3)},${eLng.toFixed(3)}`;
-                    if (!addedDestMarkers.has(key)) {
-                        addedDestMarkers.add(key);
-                        markers.push({
-                            lat: eLat,
-                            lng: eLng,
-                            altitude: 0,
-                            type: 'destination',
-                            title: p.destination_label || p.destination || 'Destination Port',
-                            point: p
-                        });
-                    }
-                }
-
-                // Active Dynamic Moving Vehicle along Realistic Trajectory
-                const waypoints = getRealisticCorridorWaypoints(p);
-                if (waypoints && waypoints.length >= 2) {
-                    let shipArcAlt = 0.010 + ((p.id % 7) * 0.002);
-                    if (p.transport_mode === 'AIR') {
-                        shipArcAlt = (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.38 : 0.28;
-                    } else if (p.transport_mode === 'ROAD') {
-                        shipArcAlt = 0.003;
-                    }
-                    const trajectory = createRouteTrajectory(waypoints, p.transport_mode, shipArcAlt);
-                    const isAir = p.transport_mode === 'AIR';
-                    const isRoad = p.transport_mode === 'ROAD';
-                    const isDelivered = !!p.is_delivered || p.status === 'DELIVERED';
-                    const isPending = !!p.is_pending;
-                    const isTransit = !isDelivered && !isPending;
-                    const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((idx * 0.015) % 0.045)) : ((p.progress_percent || 50) / 100.0));
-
-                    const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
-                    const initialPos = trajectory.eval3D(baseProgress);
-                    const vIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
-
-                    const vehicle = {
-                        type: 'moving_vehicle',
-                        mode: p.transport_mode,
-                        icon: vIcon,
-                        title: p.shipment_number,
-                        carrier: p.carrier || 'Fleet',
+                const key = `${eLat.toFixed(3)},${eLng.toFixed(3)}`;
+                if (!addedDestMarkers.has(key)) {
+                    addedDestMarkers.add(key);
+                    markers.push({
+                        lat: eLat,
+                        lng: eLng,
+                        altitude: 0,
+                        type: 'destination',
+                        title: p.destination_label || p.destination || 'Destination Port',
                         point: p,
-                        trajectory,
-                        isDelivered,
-                        isPending,
-                        isTransit,
-                        baseProgress,
-                        speedRate,
-                        phaseOffset: ((idx * 0.17 + 0.15) % 1.0),
-                        lat: initialPos.lat,
-                        lng: initialPos.lng,
-                        altitude: initialPos.alt,
-                        heading: initialPos.heading
-                    };
-
-                    activeMovingVehicles.push(vehicle);
-                    markers.push(vehicle);
+                        theme: theme
+                    });
                 }
+
+                // Active Dynamic Moving Vehicle along Pure Great-Circle 3D Arch
+                const trajectory = createGreatCircleTrajectory(sLat, sLng, eLat, eLng, arcAlt, p.transport_mode);
+                const isAir = p.transport_mode === 'AIR';
+                const isRoad = p.transport_mode === 'ROAD';
+                const isDelivered = !!p.is_delivered || p.status === 'DELIVERED';
+                const isPending = !!p.is_pending;
+                const isTransit = !isDelivered && !isPending;
+                const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((idx * 0.015) % 0.045)) : ((p.progress_percent || 50) / 100.0));
+
+                const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
+                const initialPos = trajectory.eval3D(baseProgress);
+                const vIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+
+                const vehicle = {
+                    type: 'moving_vehicle',
+                    mode: p.transport_mode,
+                    icon: vIcon,
+                    title: p.shipment_number,
+                    carrier: p.carrier || 'Fleet',
+                    point: p,
+                    theme: theme,
+                    trajectory,
+                    isDelivered,
+                    isPending,
+                    isTransit,
+                    baseProgress,
+                    speedRate,
+                    phaseOffset: ((idx * 0.17 + 0.15) % 1.0),
+                    lat: initialPos.lat,
+                    lng: initialPos.lng,
+                    altitude: initialPos.alt,
+                    heading: initialPos.heading
+                };
+
+                activeMovingVehicles.push(vehicle);
+                markers.push(vehicle);
             });
 
             globeInstance
@@ -2288,6 +1881,8 @@
                         el.className = 'globe-dest-marker';
                         const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
                         const hasSelection = (selectedShipmentId !== null);
+                        const destTheme = d.theme || (d.point ? getRouteThemeColor(d.point) : { base: '#38bdf8', nodeColor: '#38bdf8' });
+                        const pinColor = destTheme.nodeColor || '#38bdf8';
 
                         el.style.opacity = hasSelection ? (isSelected ? '1.0' : '0.35') : '1.0';
                         el.style.zIndex = isSelected ? '50' : '20';
@@ -2295,13 +1890,13 @@
                         el.innerHTML = `
                             <div class="dest-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -100%); pointer-events: auto;">
                                 <!-- Minimalist Beacon Pin -->
-                                <div class="dest-beacon-dot" style="display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; box-shadow: 0 0 10px #38bdf8; margin: 0 auto; transition: transform 0.2s ease;">
+                                <div class="dest-beacon-dot" style="display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 2px solid ${pinColor}; box-shadow: 0 0 10px ${pinColor}; margin: 0 auto; transition: transform 0.2s ease;">
                                     <div style="width: 4px; height: 4px; border-radius: 50%; background: #fff;"></div>
                                 </div>
-                                <div style="width: 1.5px; height: 5px; background: #38bdf8; margin: 0 auto;"></div>
+                                <div style="width: 1.5px; height: 5px; background: ${pinColor}; margin: 0 auto;"></div>
 
                                 <!-- Tooltip only visible on hover or when selected -->
-                                <div class="dest-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); border: 1.5px solid #38bdf8; border-radius: 12px; padding: 4px 10px; color: #7dd3fc; font-size: 11px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 12px rgba(56, 189, 248, 0.4); backdrop-filter: blur(4px); white-space: nowrap; pointer-events: none; z-index: 60;">
+                                <div class="dest-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); border: 1.5px solid ${pinColor}; border-radius: 12px; padding: 4px 10px; color: ${pinColor}; font-size: 11px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 12px ${pinColor}; backdrop-filter: blur(4px); white-space: nowrap; pointer-events: none; z-index: 60;">
                                     <span>📍 ${safeText(d.title)}</span>
                                 </div>
                             </div>
@@ -2325,6 +1920,7 @@
                         };
                     } else if (d.type === 'moving_vehicle') {
                         el.className = 'globe-moving-vehicle';
+                        d._domEl = el;
                         const isAir = d.mode === 'AIR';
                         const isRoad = d.mode === 'ROAD';
                         const isDelivered = !!d.isDelivered;
@@ -2332,9 +1928,10 @@
                         const isTransit = !isDelivered && !isPending;
                         const progress = d.point.progress_percent !== undefined ? d.point.progress_percent : 50;
 
-                        const bg = isAir ? 'rgba(2, 132, 199, 0.95)' : (isRoad ? 'rgba(5, 150, 105, 0.95)' : 'rgba(0, 168, 132, 0.95)');
-                        const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#5eead4');
-                        const glowColor = isAir ? '#38bdf8' : (isRoad ? '#34d399' : '#14b8a6');
+                        const vehTheme = d.theme || (d.point ? getRouteThemeColor(d.point) : { base: '#38bdf8', nodeColor: '#7dd3fc', accent: '#0284c7' });
+                        const border = vehTheme.nodeColor || '#7dd3fc';
+                        const glowColor = vehTheme.base || '#38bdf8';
+                        const bg = 'rgba(15, 23, 42, 0.94)';
                         const rot = isAir ? (d.heading - 45) : d.heading;
                         const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
 
