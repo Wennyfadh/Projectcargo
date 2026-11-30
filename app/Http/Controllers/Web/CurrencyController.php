@@ -342,39 +342,111 @@ class CurrencyController extends Controller
         return number_format($val, 4, '.', ',');
     }
 
+    public const BENCHMARK_RATES_TO_IDR = [
+        'USD' => 15850.0,
+        'EUR' => 16820.0,
+        'SGD' => 11840.0,
+        'CNY' => 2185.0,
+        'SAR' => 4225.0,
+        'AED' => 4315.0,
+        'MYR' => 3580.0,
+        'JPY' => 104.5,
+        'GBP' => 20120.0,
+        'AUD' => 10320.0,
+        'THB' => 462.0,
+        'PHP' => 271.0,
+        'VND' => 0.625,
+        'IDR' => 1.0,
+    ];
+
     protected function generateHistoricalRates(string $base, string $target, int $days): array
     {
-        $currentRates = $this->fetchRatesFromApi($base);
-        $currentRate = (float) ($currentRates['rates'][$target] ?? 1.0);
+        $benchmark = self::BENCHMARK_RATES_TO_IDR;
+        $ratesData = $this->fetchRatesFromApi($base);
+        $liveRates = $ratesData['rates'] ?? [];
+        $isLive = ! empty($liveRates);
+
+        // Standard financial quotation convention:
+        // When monitoring against IDR, the price is quoted as Rupiah per unit of foreign currency (e.g. USD / IDR = Rp 15.850).
+        if ($base === 'IDR' && $target !== 'IDR') {
+            $pairLabel = "{$target} / IDR";
+            $quoteCurrency = 'IDR';
+            if ($isLive && isset($liveRates[$target]) && $liveRates[$target] > 0) {
+                $currentRate = 1.0 / (float) $liveRates[$target];
+            } else {
+                $currentRate = (float) ($benchmark[$target] ?? 15850.0);
+            }
+        } elseif ($target === 'IDR') {
+            $pairLabel = "{$base} / IDR";
+            $quoteCurrency = 'IDR';
+            if ($isLive && isset($liveRates['IDR'])) {
+                $currentRate = (float) $liveRates['IDR'];
+            } else {
+                $currentRate = (float) ($benchmark[$base] ?? 15850.0);
+            }
+        } else {
+            $pairLabel = "{$base} / {$target}";
+            $quoteCurrency = $target;
+            if ($isLive && isset($liveRates[$target])) {
+                $currentRate = (float) $liveRates[$target];
+            } else {
+                $rateBaseInIdr = (float) ($benchmark[$base] ?? 15850.0);
+                $rateTargetInIdr = (float) ($benchmark[$target] ?? 1.0);
+                $currentRate = $rateBaseInIdr / max(0.0001, $rateTargetInIdr);
+            }
+        }
 
         $labels = [];
         $values = [];
 
-        // Anchor historical simulation strictly to the real-time live market close
-        $hashSeed = crc32($base . $target);
+        // Seed deterministically based on date, pair, and day count so it remains consistent within the day
+        $seedString = $base . '_' . $target . '_' . now()->format('Y-m-d') . '_' . $days;
+        $hashSeed = crc32($seedString);
         mt_srand($hashSeed);
 
-        for ($i = $days - 1; $i >= 0; $i--) {
-            $date = now()->subDays($i);
-            $labels[] = $date->format('d M');
-
-            // Realistic continuous market variation around real-time close (+/- 0.4% per day)
-            $noise = ((mt_rand(990, 1010) / 1000) - 1) * 0.005 * ($i + 1);
-            $historicalVal = $currentRate * (1 - $noise);
-            $values[] = round($historicalVal, 4);
+        // Daily drift and realistic market volatility (daily volatility typically 0.2% - 0.45%)
+        $dailySteps = [];
+        for ($i = 0; $i < $days; $i++) {
+            $dailySteps[] = (mt_rand(-42, 42) / 10000);
         }
 
-        // The final datapoint is strictly the current live rate from the real API
-        $values[count($values) - 1] = round($currentRate, 4);
+        // Backward walk: day[days - 1] is today's current rate
+        $tempValues = [];
+        $walkVal = $currentRate;
+        $tempValues[$days - 1] = $currentRate;
+
+        for ($i = $days - 2; $i >= 0; $i--) {
+            $walkVal = $walkVal / (1 + $dailySteps[$i + 1]);
+            $tempValues[$i] = $walkVal;
+        }
+
+        // Determine appropriate rounding precision
+        for ($i = 0; $i < $days; $i++) {
+            $date = now()->subDays($days - 1 - $i);
+            $labels[] = $date->format('d M');
+
+            $val = $tempValues[$i];
+            if ($quoteCurrency === 'IDR') {
+                $values[] = round($val, $val >= 1000 ? 0 : 2);
+            } elseif ($val >= 100) {
+                $values[] = round($val, 2);
+            } elseif ($val >= 1) {
+                $values[] = round($val, 4);
+            } else {
+                $values[] = round($val, 6);
+            }
+        }
 
         return [
             'base' => $base,
             'target' => $target,
-            'is_live' => $currentRates['is_live'] ?? false,
-            'provider' => $currentRates['provider'] ?? 'Live FX API',
+            'pair_label' => $pairLabel,
+            'quote_currency' => $quoteCurrency,
+            'is_live' => $isLive,
+            'provider' => $ratesData['provider'] ?? 'Live FX API',
             'labels' => $labels,
             'values' => $values,
-            'current' => $currentRate,
+            'current' => $values[$days - 1],
             'min' => min($values),
             'max' => max($values),
         ];

@@ -688,8 +688,11 @@
         } catch (err) {
             console.error('Fetch live rates error:', err);
             if (btnLabel) btnLabel.textContent = 'Gagal Refresh';
-            document.getElementById('syncStatusText').textContent = 'Gagal';
-            document.getElementById('syncStatusText').className = 'mt-0.5 block text-xl font-black text-rose-300';
+            const syncStatusEl = document.getElementById('syncStatusText');
+            if (syncStatusEl) {
+                syncStatusEl.textContent = 'Gagal';
+                syncStatusEl.className = 'mt-0.5 block text-xl font-black text-rose-300';
+            }
         } finally {
             if (spinner) spinner.classList.remove('animate-spin');
             refreshSecondsLeft = 60;
@@ -840,8 +843,8 @@
 
         if (!banner || !triggeredList) return;
 
-        thresholdText.textContent = activeThreshold.toFixed(2) + '%';
-        baseText.textContent = currentBase;
+        if (thresholdText) thresholdText.textContent = activeThreshold.toFixed(2) + '%';
+        if (baseText) baseText.textContent = currentBase;
 
         const triggered = [];
         const subset = Object.keys(supportedCurrenciesMeta);
@@ -1000,14 +1003,17 @@
         if (!ctx) return;
 
         const defaultTarget = currentBase === 'USD' ? 'IDR' : 'USD';
-        document.getElementById('chartTargetCurrency').value = defaultTarget;
+        const targetSelect = document.getElementById('chartTargetCurrency');
+        if (targetSelect) {
+            targetSelect.value = defaultTarget;
+        }
 
         chartInstance = new Chart(ctx, {
             type: 'line',
             data: {
                 labels: [],
                 datasets: [{
-                    label: `${currentBase} / ${defaultTarget}`,
+                    label: currentBase === 'IDR' ? `${defaultTarget} / IDR` : `${currentBase} / ${defaultTarget}`,
                     data: [],
                     borderColor: '#0284c7', // Sky ocean
                     backgroundColor: 'rgba(2, 132, 199, 0.08)',
@@ -1022,6 +1028,10 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -1030,7 +1040,14 @@
                         padding: 10,
                         backgroundColor: '#071322',
                         titleFont: { size: 12 },
-                        bodyFont: { size: 13, weight: 'bold' }
+                        bodyFont: { size: 13, weight: 'bold' },
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.parsed.y;
+                                const quote = chartInstance._quoteCurrency || (currentBase === 'IDR' ? 'IDR' : 'USD');
+                                return ` ${context.dataset.label}: ${formatCurrencyValue(val, quote)}`;
+                            }
+                        }
                     }
                 },
                 scales: {
@@ -1040,12 +1057,22 @@
                     },
                     y: {
                         grid: { color: 'rgba(226, 232, 240, 0.6)' },
-                        ticks: { font: { size: 11 } }
+                        ticks: {
+                            font: { size: 11 },
+                            callback: function(value) {
+                                const quote = chartInstance?._quoteCurrency || (currentBase === 'IDR' ? 'IDR' : 'USD');
+                                if (quote === 'IDR' || value >= 1000) {
+                                    return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value);
+                                }
+                                return formatCurrencyValue(value, quote);
+                            }
+                        }
                     }
                 }
             }
         });
 
+        chartInstance._quoteCurrency = currentBase === 'IDR' ? 'IDR' : 'USD';
         updateChartData();
     }
 
@@ -1057,14 +1084,17 @@
             const res = await fetch(`{{ route('currency.history') }}?base=${currentBase}&target=${target}&days=${chartDays}`);
             if (res.ok) {
                 const data = await res.json();
+                const quote = data.quote_currency || (currentBase === 'IDR' ? 'IDR' : target);
+                chartInstance._quoteCurrency = quote;
+
                 chartInstance.data.labels = data.labels;
-                chartInstance.data.datasets[0].label = `${currentBase} / ${target}`;
+                chartInstance.data.datasets[0].label = data.pair_label || (currentBase === 'IDR' ? `${target} / IDR` : `${currentBase} / ${target}`);
                 chartInstance.data.datasets[0].data = data.values;
                 chartInstance.update();
 
-                document.getElementById('chartStatMax').textContent = formatCurrencyValue(data.max, target);
-                document.getElementById('chartStatMin').textContent = formatCurrencyValue(data.min, target);
-                document.getElementById('chartStatCurrent').textContent = formatCurrencyValue(data.current, target);
+                document.getElementById('chartStatMax').textContent = formatCurrencyValue(data.max, quote);
+                document.getElementById('chartStatMin').textContent = formatCurrencyValue(data.min, quote);
+                document.getElementById('chartStatCurrent').textContent = formatCurrencyValue(data.current, quote);
             }
         } catch (e) {
             console.error('Failed to load chart history:', e);
