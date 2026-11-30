@@ -456,7 +456,14 @@
             options: { maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } }
         });
 
-        const map = L.map('shipmentMap', { zoomControl: true }).setView([-2, 118], 4);
+        const map = L.map('shipmentMap', {
+            zoomControl: true,
+            minZoom: 2,
+            maxZoom: 18,
+            worldCopyJump: false,
+            maxBounds: [[-82, -135], [84, 290]],
+            maxBoundsViscosity: 0.95
+        }).setView([10, 85], 2);
         
         // Clean Basemap (Esri World Street Map - No watermark)
         const streetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -793,18 +800,10 @@
             return l;
         }
 
-        // Seamless 2D Polyline Segments: Draws continuous route without severed/floating cuts
+        // Seamless 2D Polyline Segments: Single continuous line connected directly to Mayora Hub
         function prepare2DPolylineSegments(waypoints) {
             if (!waypoints || waypoints.length < 2) return [];
-            const hasPacificCross = waypoints.some(p => p[1] > 180 || p[1] < -180);
-            if (!hasPacificCross) {
-                return [waypoints];
-            }
-            // For continuous transpacific routes, draw both continuous positive and wrapped copies
-            // so the route is seamlessly connected to Mayora Hub in every map view without floating pieces
-            const primary = waypoints.map(p => [p[0], p[1]]);
-            const wrapped = waypoints.map(p => [p[0], p[1] - 360]);
-            return [primary, wrapped];
+            return [waypoints];
         }
 
         function haversineDistanceRad(lat1, lng1, lat2, lng2) {
@@ -1125,8 +1124,11 @@
         // Clean Destination Pins for 2D Leaflet
         const added2DDestKeys = new Set();
         routePoints.forEach((p) => {
-            const destLat = parseFloat(p.destination_latitude);
-            const destLng = parseFloat(p.destination_longitude);
+            const corridorWps = getRealisticCorridorWaypoints(p);
+            if (!corridorWps || corridorWps.length < 2) return;
+            const lastPoint = corridorWps[corridorWps.length - 1];
+            const destLat = lastPoint[0];
+            const destLng = lastPoint[1];
             if (isNaN(destLat) || isNaN(destLng) || !Number.isFinite(destLat) || !Number.isFinite(destLng)) return;
             const destKey = `${destLat.toFixed(3)},${destLng.toFixed(3)}`;
             if (added2DDestKeys.has(destKey)) return;
@@ -1197,7 +1199,7 @@
 
                 pointLayers.push(routeLine);
                 polyLines.push(routeLine);
-                corridorWaypoints.forEach(wp => bounds.push([wp[0], wp[1] > 180 ? wp[1] - 360 : wp[1]]));
+                corridorWaypoints.forEach(wp => bounds.push([wp[0], wp[1]]));
             }
 
             // Determine accurate lifecycle progress & position ON TOP of polyline
@@ -1207,9 +1209,9 @@
             const isTransit = !isDelivered && !isPending;
             const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((index * 0.015) % 0.045)) : ((point.progress_percent || 50) / 100.0));
 
-            // Initial 2D position calculated along trajectory
+            // Initial 2D position calculated along trajectory (continuous unified coordinates)
             const initialPos = trajectory.eval2D(baseProgress);
-            const markerCoord = [initialPos.lat, initialPos.wrappedLng || initialPos.lng];
+            const markerCoord = [initialPos.lat, initialPos.lng];
             bounds.push(markerCoord);
 
             const calloutContent = `
@@ -1297,7 +1299,7 @@
                     const t = Math.max(0.01, Math.min(0.99, item.baseProgress + progressDelta));
                     const pos = item.trajectory.eval2D(t);
 
-                    item.marker.setLatLng([pos.lat, pos.wrappedLng || pos.lng]);
+                    item.marker.setLatLng([pos.lat, pos.lng]);
                     const iconEl = item.marker.getElement()?.querySelector('.dash-v-icon');
                     if (iconEl) {
                         const rot = item.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
@@ -1312,7 +1314,7 @@
         }
 
         if (bounds.length > 1) {
-            map.fitBounds(bounds, { padding: [35, 35], maxZoom: 5 });
+            map.fitBounds(bounds, { padding: [35, 35], maxZoom: 4 });
         }
 
         // Interactive Moda Filter Handler
@@ -1359,7 +1361,7 @@
 
         document.getElementById('btnRecenterDash').addEventListener('click', () => {
             if (bounds.length > 1) {
-                map.flyToBounds(bounds, { padding: [35, 35], maxZoom: 5, duration: 1.2 });
+                map.flyToBounds(bounds, { padding: [35, 35], maxZoom: 4, duration: 1.2 });
             }
         });
 
