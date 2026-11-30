@@ -16,13 +16,11 @@
         .scene-container canvas {
             outline: none;
         }
-        .globe-vehicle-marker {
-            pointer-events: auto;
-            user-select: none;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
+        .globe-moving-vehicle,
+        .globe-vehicle-marker,
+        .globe-dest-marker,
         .globe-origin-marker {
-            pointer-events: auto;
+            pointer-events: none;
             user-select: none;
         }
         @keyframes vesselRadarPulse {
@@ -276,15 +274,15 @@
 
                     <!-- Globe Legend in Bottom-Left -->
                     <div class="pointer-events-none absolute bottom-3 left-3 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3 py-1.5 text-xs text-slate-300 shadow-xl backdrop-blur-md">
-                        <span class="flex items-center gap-1 font-bold text-rose-300">
-                            <span class="h-2 w-2 rounded-full bg-rose-400 animate-ping"></span>
+                        <span class="flex items-center gap-1 font-bold text-emerald-300">
+                            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
                             <span>Mayora Hub (ID)</span>
                         </span>
                         <span class="text-white/20">|</span>
                         <span class="flex items-center gap-1.5 text-[11px]">
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#f43f5e]"></span> 🚢</span>
+                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> 🚢</span>
                             <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#38bdf8]"></span> ✈️</span>
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#34d399]"></span> 🚛</span>
+                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> 🚛</span>
                         </span>
                         <span class="text-white/20 hidden md:inline">|</span>
                         <span class="text-[11px] text-slate-400 hidden md:inline">{{ __('messages.dashboard.map.globe_hint') }}</span>
@@ -510,14 +508,19 @@
             const isTransit = !isDelivered && !isPending;
             const progress = point.progress_percent !== undefined ? point.progress_percent : 50;
 
-            const bg = isAir ? 'linear-gradient(135deg, #0284c7, #0369a1)' : (isRoad ? 'linear-gradient(135deg, #059669, #047857)' : 'linear-gradient(135deg, #0d9488, #0f766e)');
-            const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#5eead4');
-            const glow = isAir ? 'rgba(56, 189, 248, 0.45)' : (isRoad ? 'rgba(52, 211, 153, 0.45)' : 'rgba(45, 212, 191, 0.45)');
+            const bg = isAir ? 'linear-gradient(135deg, #0284c7, #0369a1)' : (isRoad ? 'linear-gradient(135deg, #059669, #047857)' : 'linear-gradient(135deg, #1d4ed8, #1e3a8a)');
+            const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#93c5fd');
+            const glow = isAir ? 'rgba(56, 189, 248, 0.45)' : (isRoad ? 'rgba(52, 211, 153, 0.45)' : 'rgba(29, 78, 216, 0.45)');
             const icon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
             const iconRot = isAir ? (heading - 45) : heading;
 
             let badgeText = `${progress}%`;
-            let badgeBg = 'bg-cyan-50 text-cyan-800 border-cyan-300';
+            let badgeBg = 'bg-blue-50 text-blue-900 border-blue-300';
+            if (isAir) {
+                badgeBg = 'bg-sky-50 text-sky-900 border-sky-300';
+            } else if (isRoad) {
+                badgeBg = 'bg-emerald-50 text-emerald-900 border-emerald-300';
+            }
             if (isDelivered) {
                 badgeText = '✓ Tiba';
                 badgeBg = 'bg-emerald-50 text-emerald-700 border-emerald-300';
@@ -542,43 +545,38 @@
             `;
         }
 
-        // Curated Visual Theme Palette (Matches Futuristic Neon Logistics Globe)
+        // Strict Logistics Route Color Palette:
+        // Sea / Laut: Biru Tua / Dongker (#1d4ed8)
+        // Air / Udara: Biru Muda (#38bdf8)
+        // Road / Darat / Truk: Hijau (#10b981)
         function getRouteThemeColor(p) {
             const isAir = p.transport_mode === 'AIR';
             const isRoad = p.transport_mode === 'ROAD';
-            const id = p.id || 0;
 
             if (isAir) {
                 return {
-                    base: '#38bdf8',           // Sky Blue
+                    base: '#38bdf8',           // Biru Muda (Sky Blue)
                     pulse: ['#e0f2fe', '#0284c7'],
-                    nodeColor: '#38bdf8',
+                    nodeColor: '#7dd3fc',
                     accent: '#0284c7'
                 };
             }
             if (isRoad) {
                 return {
-                    base: '#34d399',           // Spring Emerald
+                    base: '#10b981',           // Hijau (Emerald Green)
                     pulse: ['#d1fae5', '#059669'],
-                    nodeColor: '#10b981',
+                    nodeColor: '#34d399',
                     accent: '#059669'
                 };
             }
 
-            // SEA Palette: Magenta, Purple, Cyan, Rose, Turquoise, Amber (Matching user's reference)
-            const palettes = [
-                { base: '#f43f5e', pulse: ['#ffe4e6', '#e11d48'], nodeColor: '#fb7185', accent: '#f43f5e' }, // Neon Rose Pink
-                { base: '#c084fc', pulse: ['#f3e8ff', '#9333ea'], nodeColor: '#c084fc', accent: '#a855f7' }, // Electric Violet
-                { base: '#38bdf8', pulse: ['#e0f2fe', '#0284c7'], nodeColor: '#38bdf8', accent: '#0284c7' }, // Vivid Cyan
-                { base: '#e879f9', pulse: ['#fae8ff', '#c026d3'], nodeColor: '#f0abfc', accent: '#d946ef' }, // Radiant Magenta
-                { base: '#2dd4bf', pulse: ['#ccfbf1', '#0f766e'], nodeColor: '#5eead4', accent: '#0d9488' }, // Mint Turquoise
-                { base: '#a855f7', pulse: ['#faf5ff', '#7e22ce'], nodeColor: '#d8b4fe', accent: '#9333ea' }, // Deep Purple
-                { base: '#fb7185', pulse: ['#fff1f2', '#be123c'], nodeColor: '#fda4af', accent: '#e11d48' }, // Soft Rose
-                { base: '#22d3ee', pulse: ['#cffafe', '#0891b2'], nodeColor: '#67e8f9', accent: '#06b6d4' }, // Arctic Cyan
-                { base: '#fb923c', pulse: ['#ffedd5', '#ea580c'], nodeColor: '#fdba74', accent: '#f97316' }, // Coral Amber
-            ];
-
-            return palettes[id % palettes.length];
+            // SEA (Jalur Laut): Biru Tua / Dongker (Navy Blue)
+            return {
+                base: '#1d4ed8',               // Biru Tua / Dongker (#1d4ed8)
+                pulse: ['#93c5fd', '#1e40af'],
+                nodeColor: '#3b82f6',
+                accent: '#1e40af'
+            };
         }
 
         // Multi-Layered 3D Arch Heights (Gracefully Stratified to Prevent Collision)
@@ -608,11 +606,20 @@
             return Math.max(0.12, Math.min(0.42, baseAlt + offset));
         }
 
+        function isNewYorkRoute(point, eLat, eLng) {
+            if (point && point.shipment_number && point.shipment_number.includes('014')) return true;
+            if (point && ((point.destination_unlocode === 'USNYC') || (point.destination_label && point.destination_label.includes('New York')))) return true;
+            const destLat = (eLat !== undefined && eLat !== null) ? Number(eLat) : (point ? Number(point.destination_latitude) : NaN);
+            const destLng = (eLng !== undefined && eLng !== null) ? Number(eLng) : (point ? Number(point.destination_longitude) : NaN);
+            if (!isNaN(destLat) && !isNaN(destLng) && destLat > 35 && destLat < 45 && destLng < -65 && destLng > -80) return true;
+            return false;
+        }
+
         // Pure Great-Circle Spherical Trajectory Engine (Single Smooth 3D & 2D Arcs)
         function createGreatCircleTrajectory(sLat, sLng, dLat, dLng, arcAlt, mode) {
             const pA = UY_cartesian(sLat, sLng, 0);
             const pB = UY_cartesian(dLat, dLng, 0);
-            const isTransPacific = (sLng > 90 && dLng < -50);
+            const isTransPacific = (sLng > 90 && dLng < -100);
 
             return {
                 mode,
@@ -663,12 +670,29 @@
             };
         }
 
+        // Unified Trajectory Engine: Routes standard global routes via Great Circle,
+        // and US East Coast (New York) via realistic Transatlantic / Gibraltar maritime corridor
+        function getShipmentTrajectory(point, sLat, sLng, eLat, eLng, arcAlt, mode) {
+            if (isNewYorkRoute(point, eLat, eLng)) {
+                // Realistic transatlantic shipping corridor: Jakarta -> Gulf of Aden -> Gibraltar -> Port of New York
+                // Never crosses Arctic pole; connects cleanly to Port of New York & New Jersey in both 2D and 3D
+                const nyWaypoints = [
+                    [sLat, sLng],
+                    [12.5000, 45.0000],  // Gulf of Aden / Bab-el-Mandeb
+                    [36.0000, -5.5000],   // Strait of Gibraltar
+                    [eLat, eLng]          // Maher Terminals, Port of New York & New Jersey
+                ];
+                return createRouteTrajectory(nyWaypoints, mode, arcAlt);
+            }
+            return createGreatCircleTrajectory(sLat, sLng, eLat, eLng, arcAlt, mode);
+        }
+
         function getRealisticCorridorWaypoints(point) {
             const sLat = (point.origin_latitude !== null && point.origin_latitude !== undefined) ? parseFloat(point.origin_latitude) : -6.1018;
             const sLng = (point.origin_longitude !== null && point.origin_longitude !== undefined) ? parseFloat(point.origin_longitude) : 106.8837;
             const eLat = parseFloat(point.destination_latitude);
             let eLng = parseFloat(point.destination_longitude);
-            if (sLng > 90 && eLng < -50) eLng += 360;
+            if (sLng > 90 && eLng < -100) eLng += 360;
             return [[sLat, sLng], [eLat, eLng]];
         }
 
@@ -888,6 +912,14 @@
                         alt,
                         heading
                     };
+                },
+                get2DPoints: function(numPoints = 60) {
+                    const pts = [];
+                    for (let i = 0; i <= numPoints; i++) {
+                        const pos = this.eval2D(i / numPoints);
+                        pts.push([pos.lat, pos.lng]);
+                    }
+                    return pts;
                 }
             };
         }
@@ -1019,7 +1051,7 @@
             let destLng = parseFloat(p.destination_longitude);
             if (!isValidCoord(destLat, destLng)) return;
             const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined) ? parseFloat(p.origin_longitude) : 106.8837;
-            if (sLng > 90 && destLng < -50) destLng += 360;
+            if (sLng > 90 && destLng < -100) destLng += 360;
 
             const destKey = `${destLat.toFixed(3)},${destLng.toFixed(3)}`;
             if (added2DDestKeys.has(destKey)) return;
@@ -1069,8 +1101,8 @@
             const arcAlt = getRouteArcAltitude(point);
             const calloutPrefix = transportCallouts[mode] || point.callout_prefix || 'En route to';
 
-            // Smooth Great-Circle Geodesic Curve for 2D Map
-            const trajectory = createGreatCircleTrajectory(origin[0], origin[1], destination[0], destination[1], arcAlt, mode);
+            // Smooth Geodesic / Corridored Curve for 2D Map
+            const trajectory = getShipmentTrajectory(point, origin[0], origin[1], destination[0], destination[1], arcAlt, mode);
             const gcPoints = trajectory.get2DPoints(60);
 
             const polylineOptions = {
@@ -1353,25 +1385,32 @@
             // Centered on Indonesia / Southeast Asia global trade hub
             globeInstance.pointOfView({ lat: -2, lng: 118, altitude: 2.2 }, 0);
 
-            // Controls config
+            // Responsive & fluid controls config
             globeInstance.controls().autoRotate = true;
             globeInstance.controls().autoRotateSpeed = 0.65;
             globeInstance.controls().enableDamping = true;
-            globeInstance.controls().dampingFactor = 0.08;
+            globeInstance.controls().dampingFactor = 0.12;
+            globeInstance.controls().rotateSpeed = 1.35;
 
+            let autoRotateTimeout = null;
             globeContainer.addEventListener('pointerdown', () => {
+                if (autoRotateTimeout) {
+                    clearTimeout(autoRotateTimeout);
+                    autoRotateTimeout = null;
+                }
                 if (isGlobeAutoRotating && globeInstance) {
                     globeInstance.controls().autoRotate = false;
                 }
             });
 
             globeContainer.addEventListener('pointerup', () => {
+                if (autoRotateTimeout) clearTimeout(autoRotateTimeout);
                 if (isGlobeAutoRotating && globeInstance) {
-                    setTimeout(() => {
+                    autoRotateTimeout = setTimeout(() => {
                         if (isGlobeAutoRotating && globeInstance) {
                             globeInstance.controls().autoRotate = true;
                         }
-                    }, 2500);
+                    }, 5000);
                 }
             });
 
@@ -1577,7 +1616,7 @@
                                     elToStyle.style.opacity = isFront ? '1' : '0.15';
                                     elToStyle.style.zIndex = '20';
                                 }
-                                elToStyle.style.pointerEvents = isFront ? 'auto' : 'none';
+                                elToStyle.style.pointerEvents = 'none';
                             }
                         }
                     }
@@ -1643,36 +1682,71 @@
                     animateTime = 2000;
                 }
 
-                // Track 1: Solid continuous base arch
-                arcs.push({
-                    startLat: sLat,
-                    startLng: startLng,
-                    endLat: eLat,
-                    endLng: endLng,
-                    color: solidColor,
-                    altitude: arcAlt,
-                    stroke: baseStroke,
-                    dashLength: 1.0,
-                    dashGap: 0,
-                    dashAnimateTime: 0,
-                    point: p
-                });
+                // If New York route, split into two realistic transatlantic arches (Jakarta -> Gibraltar -> New York)
+                if (isNewYorkRoute(p, eLat, eLng)) {
+                    const midLat = 36.0000;
+                    const midLng = -5.5000; // Strait of Gibraltar
+                    const alt1 = arcAlt;
+                    const alt2 = Math.max(0.12, arcAlt * 0.75);
 
-                // Track 2: Animated luminous pulse beam along the arch
-                if (!hasSelection || isSelected) {
+                    // Track 1: Solid base arches (Jakarta -> Gibraltar & Gibraltar -> Port of New York)
+                    arcs.push({
+                        startLat: sLat, startLng: startLng, endLat: midLat, endLng: midLng,
+                        color: solidColor, altitude: alt1, stroke: baseStroke,
+                        dashLength: 1.0, dashGap: 0, dashAnimateTime: 0, point: p
+                    });
+                    arcs.push({
+                        startLat: midLat, startLng: midLng, endLat: eLat, endLng: endLng,
+                        color: solidColor, altitude: alt2, stroke: baseStroke,
+                        dashLength: 1.0, dashGap: 0, dashAnimateTime: 0, point: p
+                    });
+
+                    // Track 2: Animated luminous pulse beams along the arches
+                    if (!hasSelection || isSelected) {
+                        arcs.push({
+                            startLat: sLat, startLng: startLng, endLat: midLat, endLng: midLng,
+                            color: pulseColor, altitude: alt1, stroke: pulseStroke,
+                            dashLength: 0.35, dashGap: 0.65, dashAnimateTime: animateTime, point: p
+                        });
+                        arcs.push({
+                            startLat: midLat, startLng: midLng, endLat: eLat, endLng: endLng,
+                            color: pulseColor, altitude: alt2, stroke: pulseStroke,
+                            dashLength: 0.35, dashGap: 0.65, dashAnimateTime: animateTime, point: p
+                        });
+                    }
+                } else {
+                    // Standard direct spherical arch
+                    // Track 1: Solid continuous base arch
                     arcs.push({
                         startLat: sLat,
                         startLng: startLng,
                         endLat: eLat,
                         endLng: endLng,
-                        color: pulseColor,
+                        color: solidColor,
                         altitude: arcAlt,
-                        stroke: pulseStroke,
-                        dashLength: 0.35,
-                        dashGap: 0.65,
-                        dashAnimateTime: animateTime,
+                        stroke: baseStroke,
+                        dashLength: 1.0,
+                        dashGap: 0,
+                        dashAnimateTime: 0,
                         point: p
                     });
+
+                    // Track 2: Animated luminous pulse beam along the arch
+                    if (!hasSelection || isSelected) {
+                        arcs.push({
+                            startLat: sLat,
+                            startLng: startLng,
+                            endLat: eLat,
+                            endLng: endLng,
+                            color: pulseColor,
+                            altitude: arcAlt,
+                            stroke: pulseStroke,
+                            dashLength: 0.35,
+                            dashGap: 0.65,
+                            dashAnimateTime: animateTime,
+                            point: p
+                        });
+                    }
                 }
             });
 
@@ -1710,7 +1784,7 @@
 
             // 2. Sonar Rings on Hubs (Jakarta Origin & Global Destination Ports)
             const rings = [
-                { lat: -6.1018, lng: 106.8837, maxR: 5.5, propSpeed: 2.2, repeatPeriod: 1200, color: '#f43f5e' }
+                { lat: -6.1018, lng: 106.8837, maxR: 5.5, propSpeed: 2.2, repeatPeriod: 1200, color: '#10b981' }
             ];
             const addedRingKeys = new Set(['-6.1018,106.8837']);
 
@@ -1744,7 +1818,7 @@
 
             // 2b. 3D Surface Beacon Dots on Globe Geometry
             const surfaceDots = [
-                { lat: -6.1018, lng: 106.8837, color: '#fb7185', radius: 0.65 }
+                { lat: -6.1018, lng: 106.8837, color: '#34d399', radius: 0.65 }
             ];
             const addedDotKeys = new Set(['-6.1018,106.8837']);
             filtered.forEach(p => {
@@ -1814,8 +1888,8 @@
                     });
                 }
 
-                // Active Dynamic Moving Vehicle along Pure Great-Circle 3D Arch
-                const trajectory = createGreatCircleTrajectory(sLat, sLng, eLat, eLng, arcAlt, p.transport_mode);
+                // Active Dynamic Moving Vehicle along Spherical Trajectory Arch
+                const trajectory = getShipmentTrajectory(p, sLat, sLng, eLat, eLng, arcAlt, p.transport_mode);
                 const isAir = p.transport_mode === 'AIR';
                 const isRoad = p.transport_mode === 'ROAD';
                 const isDelivered = !!p.is_delivered || p.status === 'DELIVERED';
@@ -1860,14 +1934,13 @@
                 .htmlTransitionDuration(0)
                 .htmlElement(d => {
                     const el = document.createElement('div');
-                    el.style.pointerEvents = 'auto';
-                    el.style.cursor = 'pointer';
+                    el.style.pointerEvents = 'none';
 
                     if (d.type === 'hub') {
                         el.className = 'globe-origin-marker';
                         el.innerHTML = `
-                            <div style="cursor: pointer; text-align: center; transform: translate(-50%, -100%); pointer-events: auto;">
-                                <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 7px; border-radius: 20px; color: #6ee7b7; font-size: 10px; font-weight: 800; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); backdrop-filter: blur(4px);">
+                            <div style="text-align: center; transform: translate(-50%, -100%); pointer-events: none;">
+                                <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 7px; border-radius: 20px; color: #6ee7b7; font-size: 10px; font-weight: 800; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); backdrop-filter: blur(4px); pointer-events: auto; cursor: pointer;">
                                     <span>🏭</span>
                                     <span>MAYORA HUB</span>
                                 </div>
@@ -1888,9 +1961,9 @@
                         el.style.zIndex = isSelected ? '50' : '20';
 
                         el.innerHTML = `
-                            <div class="dest-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -100%); pointer-events: auto;">
+                            <div class="dest-token-wrapper" style="position: relative; pointer-events: none; transform: translate(-50%, -100%);">
                                 <!-- Minimalist Beacon Pin -->
-                                <div class="dest-beacon-dot" style="display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 2px solid ${pinColor}; box-shadow: 0 0 10px ${pinColor}; margin: 0 auto; transition: transform 0.2s ease;">
+                                <div class="dest-beacon-dot" style="display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 2px solid ${pinColor}; box-shadow: 0 0 10px ${pinColor}; margin: 0 auto; transition: transform 0.2s ease; pointer-events: auto; cursor: pointer;">
                                     <div style="width: 4px; height: 4px; border-radius: 50%; background: #fff;"></div>
                                 </div>
                                 <div style="width: 1.5px; height: 5px; background: ${pinColor}; margin: 0 auto;"></div>
@@ -1905,19 +1978,41 @@
                         const tooltipEl = el.querySelector('.dest-hover-tooltip');
                         const beaconEl = el.querySelector('.dest-beacon-dot');
 
-                        el.addEventListener('mouseenter', () => {
-                            if (tooltipEl) tooltipEl.style.display = 'block';
-                            if (beaconEl) beaconEl.style.transform = 'scale(1.35)';
-                        });
-                        el.addEventListener('mouseleave', () => {
-                            if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
-                            if (beaconEl) beaconEl.style.transform = 'scale(1)';
+                        let beaconDownPos = null;
+                        beaconEl.addEventListener('pointerdown', (e) => {
+                            beaconDownPos = { x: e.clientX, y: e.clientY };
+                            const canvas = document.querySelector('#globeCanvasMount canvas');
+                            if (canvas) {
+                                canvas.dispatchEvent(new PointerEvent('pointerdown', {
+                                    bubbles: true, cancelable: true,
+                                    clientX: e.clientX, clientY: e.clientY,
+                                    screenX: e.screenX, screenY: e.screenY,
+                                    button: e.button, buttons: e.buttons,
+                                    pointerId: e.pointerId, pointerType: e.pointerType
+                                }));
+                            }
                         });
 
-                        el.onclick = (e) => {
+                        beaconEl.addEventListener('mouseenter', () => {
+                            if (tooltipEl) tooltipEl.style.display = 'block';
+                            beaconEl.style.transform = 'scale(1.35)';
+                        });
+                        beaconEl.addEventListener('mouseleave', () => {
+                            if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
+                            beaconEl.style.transform = 'scale(1)';
+                        });
+
+                        beaconEl.addEventListener('click', (e) => {
+                            if (beaconDownPos) {
+                                const dist = Math.hypot(e.clientX - beaconDownPos.x, e.clientY - beaconDownPos.y);
+                                if (dist > 6) {
+                                    e.stopPropagation();
+                                    return;
+                                }
+                            }
                             e.stopPropagation();
                             if (d.point) selectShipmentRoute(d.point);
-                        };
+                        });
                     } else if (d.type === 'moving_vehicle') {
                         el.className = 'globe-moving-vehicle';
                         d._domEl = el;
@@ -1936,7 +2031,12 @@
                         const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
 
                         let badgeText = `${progress}%`;
-                        let badgeBg = 'background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4);';
+                        let badgeBg = 'background: rgba(29, 78, 216, 0.25); color: #93c5fd; border: 1px solid rgba(29, 78, 216, 0.4);';
+                        if (isAir) {
+                            badgeBg = 'background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4);';
+                        } else if (isRoad) {
+                            badgeBg = 'background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);';
+                        }
                         if (isDelivered) {
                             badgeText = '✓ Tiba';
                             badgeBg = 'background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);';
@@ -1946,9 +2046,9 @@
                         }
 
                         el.innerHTML = `
-                            <div class="vehicle-token-wrapper" style="position: relative; cursor: pointer; transform: translate(-50%, -50%); pointer-events: auto; user-select: none; text-align: center;">
+                            <div class="vehicle-token-wrapper" style="position: relative; transform: translate(-50%, -50%); pointer-events: none; user-select: none; text-align: center;">
                                 <!-- Compact Circular Token with Tangent Heading -->
-                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: ${bg}; border: 2px solid ${border}; box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto;">
+                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: ${bg}; border: 2px solid ${border}; box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto; pointer-events: auto; cursor: pointer;">
                                     <span class="vehicle-heading-icon" style="display: inline-block; transform: rotate(${rot.toFixed(1)}deg); font-size: 14px; line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
                                 </div>
                                 <!-- Mini Lifecycle Status Badge -->
@@ -1977,19 +2077,41 @@
                         const tooltipEl = el.querySelector('.vehicle-hover-tooltip');
                         const pillEl = el.querySelector('.vehicle-circle-pill');
 
-                        el.addEventListener('mouseenter', () => {
-                            if (tooltipEl) tooltipEl.style.display = 'block';
-                            if (pillEl) pillEl.style.transform = 'scale(1.25)';
-                        });
-                        el.addEventListener('mouseleave', () => {
-                            if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
-                            if (pillEl) pillEl.style.transform = 'scale(1)';
+                        let pillDownPos = null;
+                        pillEl.addEventListener('pointerdown', (e) => {
+                            pillDownPos = { x: e.clientX, y: e.clientY };
+                            const canvas = document.querySelector('#globeCanvasMount canvas');
+                            if (canvas) {
+                                canvas.dispatchEvent(new PointerEvent('pointerdown', {
+                                    bubbles: true, cancelable: true,
+                                    clientX: e.clientX, clientY: e.clientY,
+                                    screenX: e.screenX, screenY: e.screenY,
+                                    button: e.button, buttons: e.buttons,
+                                    pointerId: e.pointerId, pointerType: e.pointerType
+                                }));
+                            }
                         });
 
-                        el.onclick = (e) => {
+                        pillEl.addEventListener('click', (e) => {
+                            if (pillDownPos) {
+                                const dist = Math.hypot(e.clientX - pillDownPos.x, e.clientY - pillDownPos.y);
+                                if (dist > 6) {
+                                    e.stopPropagation();
+                                    return;
+                                }
+                            }
                             e.stopPropagation();
                             if (d.point) selectShipmentRoute(d.point);
-                        };
+                        });
+
+                        pillEl.addEventListener('mouseenter', () => {
+                            if (tooltipEl) tooltipEl.style.display = 'block';
+                            pillEl.style.transform = 'scale(1.25)';
+                        });
+                        pillEl.addEventListener('mouseleave', () => {
+                            if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
+                            pillEl.style.transform = 'scale(1)';
+                        });
                     }
                     return el;
                 });
