@@ -23,6 +23,7 @@ Route::get('/api/currency/convert', [CurrencyController::class, 'convert'])->nam
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->name('register.customer');
 });
 
 Route::middleware('auth')->group(function () {

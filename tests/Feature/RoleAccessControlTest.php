@@ -250,4 +250,45 @@ class RoleAccessControlTest extends TestCase
             ->assertOk()
             ->assertSee('بوابتي والخريطة');
     }
+
+    public function test_customer_can_register_with_company_orderer_job_title_and_phone_and_update_profile(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('company_name')
+            ->assertSee('job_title')
+            ->assertSee('phone');
+
+        $response = $this->post(route('register.customer'), [
+            'company_name' => 'PT Mitra Distribusi Nusantara',
+            'name' => 'Budi Santoso',
+            'job_title' => 'Procurement Manager',
+            'phone' => '+62-812-9988-7766',
+            'email' => 'budi.santoso@mitradistribusi.co.id',
+            'password' => 'SecretPass123!',
+            'password_confirmation' => 'SecretPass123!',
+        ]);
+
+        $response->assertRedirect(route('customer.portal'));
+        $this->assertAuthenticated();
+
+        $user = User::where('email', 'budi.santoso@mitradistribusi.co.id')->firstOrFail();
+        $this->assertSame('customer', $user->role);
+        $this->assertSame('PT Mitra Distribusi Nusantara', $user->company_name);
+        $this->assertSame('Budi Santoso', $user->name);
+        $this->assertSame('Procurement Manager', $user->job_title);
+        $this->assertSame('+62-812-9988-7766', $user->phone);
+        $this->assertTrue((bool) $user->is_active);
+
+        $this->actingAs($user)->put(route('customer.profile.update'), [
+            'name' => 'Budi Santoso',
+            'company_name' => 'PT Mitra Distribusi Nusantara',
+            'job_title' => 'VP Supply Chain',
+            'phone' => '+62-812-9988-0000',
+        ])->assertRedirect();
+
+        $user->refresh();
+        $this->assertSame('VP Supply Chain', $user->job_title);
+        $this->assertSame('+62-812-9988-0000', $user->phone);
+    }
 }

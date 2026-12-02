@@ -42,6 +42,12 @@
                             <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">{{ __('messages.orders_page.status_pending_review') }}</span>
                         </div>
                         <p class="mt-1 text-sm font-semibold text-ocean-700">{{ $order->customer?->company_name ?? $order->customer?->name }}</p>
+                        @if($order->customer)
+                            <p class="text-xs text-slate-500">
+                                👤 {{ $order->customer->name }}@if($order->customer->job_title) ({{ $order->customer->job_title }})@endif
+                                @if($order->customer->phone) · 📞 {{ $order->customer->phone }}@endif
+                            </p>
+                        @endif
                         <p class="mt-0.5 text-xs text-slate-600">
                             📦 <strong>{{ $order->product_name }}</strong> ({{ number_format($order->quantity) }} Karton · {{ number_format($order->gross_weight_kg) }} Kg)
                             ➔ 📍 <strong>{{ $order->destination?->name }}</strong> ({{ $order->preferred_transport_mode }})

@@ -26,18 +26,23 @@
         </div>
 
         <div>
-            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Nama PIC</label>
+            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.orderer_name') }}</label>
             <input name="name" value="{{ old('name', $user->name) }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm">
         </div>
 
         <div>
-            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Nama Perusahaan / Distributor</label>
+            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.company_name') }}</label>
             <input name="company_name" value="{{ old('company_name', $user->company_name) }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm">
         </div>
 
         <div>
-            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">No. Telepon</label>
-            <input name="phone" value="{{ old('phone', $user->phone) }}" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm">
+            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.job_title') }}</label>
+            <input name="job_title" value="{{ old('job_title', $user->job_title) }}" placeholder="{{ __('messages.auth.job_title_placeholder') }}" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm">
+        </div>
+
+        <div>
+            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.phone') }}</label>
+            <input name="phone" value="{{ old('phone', $user->phone) }}" placeholder="{{ __('messages.auth.phone_placeholder') }}" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm">
         </div>
 
         <div class="flex justify-end border-t border-slate-100 pt-4">

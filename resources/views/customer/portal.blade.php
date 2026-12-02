@@ -25,8 +25,18 @@
     <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-ocean-700 to-teal-700 p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-200 backdrop-blur">
-                    <span>🏢 {{ auth()->user()->company_name ?? auth()->user()->name }}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-200 backdrop-blur">
+                        🏢 {{ auth()->user()->company_name ?? auth()->user()->name }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
+                        👤 {{ auth()->user()->name }}@if(auth()->user()->job_title) · {{ auth()->user()->job_title }}@endif
+                    </span>
+                    @if(auth()->user()->phone)
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
+                            📞 {{ auth()->user()->phone }}
+                        </span>
+                    @endif
                 </div>
                 <h2 class="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{{ __('messages.orders_page.portal_welcome') }}</h2>
                 <p class="mt-1 max-w-2xl text-sm text-slate-200">{{ __('messages.orders_page.portal_sub') }}</p>

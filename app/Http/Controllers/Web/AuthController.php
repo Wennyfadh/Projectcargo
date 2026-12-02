@@ -65,6 +65,35 @@ class AuthController extends Controller
         return redirect()->route($user->homeRouteName());
     }
 
+    public function registerCustomer(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'company_name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'job_title' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:40'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = User::create([
+            'company_name' => trim($validated['company_name']),
+            'name' => trim($validated['name']),
+            'job_title' => trim($validated['job_title']),
+            'phone' => trim($validated['phone']),
+            'email' => strtolower(trim($validated['email'])),
+            'password' => Hash::make($validated['password']),
+            'role' => 'customer',
+            'is_active' => true,
+        ]);
+
+        Auth::login($user, $request->boolean('remember'));
+
+        $request->session()->regenerate();
+
+        return redirect()->route($user->homeRouteName());
+    }
+
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

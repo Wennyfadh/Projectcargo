@@ -17,6 +17,7 @@ class User extends Authenticatable
         'password',
         'role',
         'company_name',
+        'job_title',
         'phone',
         'avatar',
         'is_active',

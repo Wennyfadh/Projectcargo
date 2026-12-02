@@ -218,6 +218,7 @@ class CustomerPortalController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'company_name' => ['required', 'string', 'max:180'],
+            'job_title' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:40'],
         ]);
 

@@ -116,7 +116,10 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-5 py-3">
                                 <div class="font-bold text-slate-900">{{ $cust->company_name ?? $cust->name }}</div>
-                                <div class="text-xs text-slate-500">{{ $cust->name }} · {{ $cust->email }}</div>
+                                <div class="text-xs text-slate-500">
+                                    {{ $cust->name }}@if($cust->job_title) ({{ $cust->job_title }})@endif
+                                    · {{ $cust->email }}@if($cust->phone) · {{ $cust->phone }}@endif
+                                </div>
                             </td>
                             <td class="px-5 py-3 font-bold text-slate-800">{{ $cust->shipments_count }}</td>
                             <td class="px-5 py-3 font-semibold text-ocean-700">{{ $cust->in_transit_count }}</td>
