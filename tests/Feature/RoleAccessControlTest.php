@@ -204,4 +204,19 @@ class RoleAccessControlTest extends TestCase
         $this->assertSame('rejected', $order2->status);
         $this->assertNull($order2->shipment_id);
     }
+
+    public function test_customer_realtime_map_api_returns_only_own_shipments_and_mode_icons(): void
+    {
+        $res = $this->actingAs($this->customerA)->getJson(route('customer.map_data'));
+        $res->assertOk()
+            ->assertJsonStructure(['synced_at', 'route_points'])
+            ->assertJsonFragment([
+                'shipment_number' => 'CT-MYR-TEST-001',
+                'transport_mode' => 'SEA',
+                'transport_mode_icon' => '🚢',
+            ])
+            ->assertJsonMissing(['shipment_number' => 'CT-MYR-TEST-002']);
+
+        $this->actingAs($this->operator)->getJson(route('customer.map_data'))->assertForbidden();
+    }
 }

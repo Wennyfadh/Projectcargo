@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\CustomerOrder;
 use App\Models\Location;
 use App\Models\Shipment;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,16 +40,63 @@ class CustomerPortalController extends Controller
             ->latest('updated_at')
             ->get();
 
-        $routePoints = $activeShipments->map(function (Shipment $shipment) {
+        $routePoints = $this->formatRoutePoints($activeShipments);
+
+        return view('customer.portal', compact('stats', 'recentOrders', 'activeShipments', 'routePoints'));
+    }
+
+    public function mapData(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $activeShipments = Shipment::query()
+            ->visibleTo($user)
+            ->with(['carrier', 'origin', 'destination', 'currentLocation', 'items'])
+            ->latest('updated_at')
+            ->get();
+
+        return response()->json([
+            'synced_at' => now()->format('H:i:s'),
+            'route_points' => $this->formatRoutePoints($activeShipments),
+        ]);
+    }
+
+    protected function formatRoutePoints($shipments)
+    {
+        return $shipments->map(function (Shipment $shipment) {
             $destLabel = $shipment->destination?->name ?? $shipment->destination?->city ?? 'Destination Port';
             if ($shipment->destination?->country_code) {
                 $destLabel .= ', '.$shipment->destination->country_code;
             }
+
             $mode = $shipment->transport_mode ?? 'SEA';
             $isDelivered = ($shipment->status === 'DELIVERED');
             $isInTransit = ($shipment->status === 'IN_TRANSIT');
             $isPending = in_array($shipment->status, ['CREATED', 'BOOKED', 'PICKED_UP', 'AT_ORIGIN_PORT']);
-            $progressPercent = $isDelivered ? 100 : ($isInTransit ? (28 + (($shipment->id * 23) % 58)) : ($isPending ? 10 : 0));
+
+            if ($isDelivered) {
+                $progressPercent = 100;
+            } elseif ($shipment->status === 'OUT_FOR_DELIVERY') {
+                $progressPercent = 95;
+            } elseif ($isInTransit) {
+                $dep = $shipment->actual_departure_at ?? $shipment->expected_departure_at;
+                $arr = $shipment->estimated_arrival_at ?? $shipment->expected_arrival_at;
+                if ($dep && $arr && $arr->gt($dep) && now()->between($dep, $arr)) {
+                    $totalSec = max(1, $dep->diffInSeconds($arr));
+                    $elapsedSec = $dep->diffInSeconds(now());
+                    $progressPercent = min(92, max(18, (int) round(($elapsedSec / $totalSec) * 100)));
+                } else {
+                    $progressPercent = 28 + (($shipment->id * 23) % 58);
+                }
+            } elseif (in_array($shipment->status, ['PICKED_UP', 'AT_ORIGIN_PORT'])) {
+                $progressPercent = 10;
+            } else {
+                $progressPercent = 0;
+            }
+
+            $firstItem = $shipment->items->first();
+            $productSummary = $firstItem
+                ? $firstItem->product_name.' ('.number_format($firstItem->quantity).' Karton)'
+                : 'PT Mayora Indah Tbk Cargo';
 
             return [
                 'id' => $shipment->id,
@@ -56,24 +104,25 @@ class CustomerPortalController extends Controller
                 'transport_mode' => $mode,
                 'transport_mode_icon' => $shipment->transport_mode_icon,
                 'status' => $shipment->status,
+                'status_label' => __('messages.statuses.'.$shipment->status) ?? $shipment->status,
                 'delay_status' => $shipment->delay_status,
                 'progress_percent' => $progressPercent,
                 'is_delivered' => $isDelivered,
                 'is_pending' => $isPending,
+                'vehicle_name' => $shipment->vehicle_identifier ?? $shipment->vessel_name ?? 'Fleet Vehicle',
                 'carrier' => $shipment->carrier?->name ?? 'Carrier',
+                'product_summary' => $productSummary,
                 'origin_city' => $shipment->origin?->city ?? 'Jakarta',
                 'origin_latitude' => (float) ($shipment->origin?->latitude ?? -6.1018),
                 'origin_longitude' => (float) ($shipment->origin?->longitude ?? 106.8837),
                 'destination_label' => $destLabel,
                 'destination_latitude' => (float) $shipment->destination?->latitude,
                 'destination_longitude' => (float) $shipment->destination?->longitude,
-                'eta' => $shipment->estimated_arrival_at?->format('M d, Y') ?? '—',
+                'eta' => $shipment->estimated_arrival_at?->format('M d, Y') ?? $shipment->expected_arrival_at?->format('M d, Y') ?? '—',
                 'timeline_url' => route('timeline.show', $shipment),
                 'tracking_url' => route('tracking.show', $shipment),
             ];
         })->filter(fn ($p) => ! empty($p['destination_latitude']) && ! empty($p['destination_longitude']))->values();
-
-        return view('customer.portal', compact('stats', 'recentOrders', 'activeShipments', 'routePoints'));
     }
 
     public function ordersIndex(Request $request): View

@@ -11,6 +11,12 @@
             document.write('<script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"><\/script>');
         }
     </script>
+    <style>
+        .cust-globe-marker {
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
 @endpush
 
 @section('content')
@@ -60,25 +66,99 @@
         </div>
     </div>
 
-    <!-- Customer Scoped 2D Map & 3D Globe -->
+    <!-- Customer Scoped Real-Time 2D Map & 3D Globe -->
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-bold text-slate-900">🗺️ {{ __('messages.orders_page.map_title') }}</h3>
                 <p class="text-xs text-slate-500">{{ __('messages.orders_page.map_sub') }}</p>
             </div>
-            <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
-                <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
-                    {{ __('messages.dashboard.map.view_2d') }}
-                </button>
-                <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                    {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
-                </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 2D vs 3D Switcher -->
+                <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs shadow-inner">
+                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                        {{ __('messages.dashboard.map.view_2d') }}
+                    </button>
+                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
+                    </button>
+                </div>
+
+                <!-- Transport Mode Filter -->
+                <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
+                    <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer">{{ __('messages.dashboard.map.filter_all') }}</button>
+                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">🚢 {{ __('messages.dashboard.map.filter_sea') }}</button>
+                    <button type="button" onclick="filterCustMode('AIR')" id="custModa-AIR" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">✈️ {{ __('messages.dashboard.map.filter_air') }}</button>
+                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">🚛 {{ __('messages.dashboard.map.filter_road') }}</button>
+                </div>
+
+                <!-- Real-time Sync Pill -->
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Live API · <span id="custMapLastSync">{{ now()->format('H:i:s') }}</span></span>
+                </span>
             </div>
         </div>
-        <div id="custMap2D" class="h-80 md:h-96 w-full overflow-hidden rounded-xl border border-slate-200"></div>
-        <div id="custGlobe3D" class="hidden h-80 md:h-96 w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a] relative">
-            <div id="custGlobeMount" class="absolute inset-0 w-full h-full"></div>
+
+        <div class="relative">
+            <!-- 2D Leaflet Map -->
+            <div id="custMap2D" class="h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-200"></div>
+
+            <!-- 3D Globe Container -->
+            <div id="custGlobe3D" class="hidden h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a] relative">
+                <div id="custGlobeMount" class="absolute inset-0 w-full h-full z-0"></div>
+
+                <!-- Top-right Globe Controls -->
+                <div class="pointer-events-auto absolute top-3 right-3 z-30 flex items-center gap-2">
+                    <button type="button" id="btnCustAutoRotate" onclick="toggleCustGlobeRotate()" class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-cyan-300 shadow-xl backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
+                        <span id="custAutoRotateIcon" class="inline-block animate-spin">🔄</span>
+                        <span>{{ __('messages.dashboard.map.auto_rotate') }}</span>
+                    </button>
+                    <button type="button" onclick="resetCustGlobe()" class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-slate-200 shadow-xl backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
+                        <span>🎯</span>
+                        <span>{{ __('messages.dashboard.map.reset_view') }}</span>
+                    </button>
+                </div>
+
+                <!-- Bottom-left Legend -->
+                <div class="pointer-events-none absolute bottom-3 left-3 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3 py-1.5 text-xs text-slate-300 shadow-xl backdrop-blur-md">
+                    <span class="flex items-center gap-1 font-bold text-emerald-300">
+                        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Mayora Hub (ID)</span>
+                    </span>
+                    <span class="text-white/20">|</span>
+                    <span class="flex items-center gap-1.5 text-[11px]">
+                        <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> 🚢</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#38bdf8]"></span> ✈️</span>
+                        <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> 🚛</span>
+                    </span>
+                </div>
+
+                <!-- Floating Shipment Card on 3D Globe -->
+                <div id="custGlobeCard" style="z-index: 9999;" class="hidden pointer-events-auto absolute top-3 left-3 max-w-[290px] rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-4 text-white shadow-2xl backdrop-blur-md">
+                    <div class="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="cgModeIcon" class="text-lg">🚢</span>
+                            <div class="min-w-0 truncate">
+                                <span id="cgCarrier" class="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300 font-mono">CARRIER</span>
+                                <h4 id="cgShipNo" class="text-sm font-black text-white truncate">CT-SHIPMENT</h4>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeCustGlobeCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer">✕</button>
+                    </div>
+                    <div class="mt-2.5 space-y-1.5 text-xs text-slate-300">
+                        <div class="text-[11px] font-semibold text-cyan-200" id="cgProduct">Kopiko Candy</div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-400">{{ __('messages.dashboard.map.origin') }}:</span> <span id="cgOrigin" class="font-bold text-white">Jakarta</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-400">{{ __('messages.dashboard.map.destination') }}:</span> <span id="cgDest" class="font-bold text-cyan-300 text-right">Manila</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-400">{{ __('messages.dashboard.map.status') }}:</span> <span id="cgStatus" class="font-bold text-emerald-300">IN TRANSIT</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-400">ETA:</span> <span id="cgEta" class="font-mono text-slate-200">—</span></div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                        <a id="cgTimelineLink" href="#" class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-extrabold text-navy-950 hover:bg-cyan-300">⏱️ Timeline</a>
+                        <a id="cgTrackLink" href="#" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20">⌖ {{ __('messages.shipments_page.btn_track') }}</a>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -140,41 +220,368 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-    const custRoutes = @json($routePoints);
+    const custMapApiUrl = @json(route('customer.map_data'));
+    let custRoutes = @json($routePoints);
+    let custFilterMode = 'ALL';
+    let custViewMode = '2D';
+    let custSelectedId = null;
+
+    const safeTxt = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+
+    function getModePalette(mode) {
+        if (mode === 'AIR') return { base: '#38bdf8', pulse: ['#e0f2fe', '#0284c7'], node: '#7dd3fc', icon: '✈️' };
+        if (mode === 'ROAD') return { base: '#10b981', pulse: ['#d1fae5', '#059669'], node: '#34d399', icon: '🚛' };
+        return { base: '#1d4ed8', pulse: ['#93c5fd', '#1e40af'], node: '#3b82f6', icon: '🚢' };
+    }
+
+    function toCartesian(lat, lng, alt = 0, R = 100) {
+        const phi = (90 - lat) * Math.PI / 180;
+        const theta = (90 - lng) * Math.PI / 180;
+        const r = R * (1 + alt);
+        return {
+            x: r * Math.sin(phi) * Math.cos(theta),
+            y: r * Math.cos(phi),
+            z: r * Math.sin(phi) * Math.sin(theta)
+        };
+    }
+
+    function toGeo(v) {
+        const r = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) || 1;
+        const phi = Math.acos(Math.max(-1, Math.min(1, v.y / r)));
+        const theta = Math.atan2(v.z, v.x);
+        let lat = 90 - phi * 180 / Math.PI;
+        let lng = 90 - theta * 180 / Math.PI;
+        while (lng > 180) lng -= 360;
+        while (lng < -180) lng += 360;
+        return { lat, lng };
+    }
+
+    function slerpVec(u0, u1, t) {
+        const dot = Math.max(-0.9999, Math.min(0.9999, u0.x * u1.x + u0.y * u1.y + u0.z * u1.z));
+        const theta = Math.acos(dot);
+        if (Math.abs(theta) < 0.001) {
+            return { x: (1 - t) * u0.x + t * u1.x, y: (1 - t) * u0.y + t * u1.y, z: (1 - t) * u0.z + t * u1.z };
+        }
+        const s0 = Math.sin((1 - t) * theta) / Math.sin(theta);
+        const s1 = Math.sin(t * theta) / Math.sin(theta);
+        return { x: u0.x * s0 + u1.x * s1, y: u0.y * s0 + u1.y * s1, z: u0.z * s0 + u1.z * s1 };
+    }
+
+    function calcBearing(lat1, lng1, lat2, lng2) {
+        const r = Math.PI / 180;
+        const p1 = lat1 * r, p2 = lat2 * r, dl = (lng2 - lng1) * r;
+        const y = Math.sin(dl) * Math.cos(p2);
+        const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+        return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+    }
+
+    function buildTrajectory(r) {
+        const pA = toCartesian(r.origin_latitude, r.origin_longitude, 0, 1);
+        const pB = toCartesian(r.destination_latitude, r.destination_longitude, 0, 1);
+        const isTransPac = (r.origin_longitude > 90 && r.destination_longitude < -100);
+        const dRad = Math.acos(Math.max(-1, Math.min(1, pA.x * pB.x + pA.y * pB.y + pA.z * pB.z)));
+        const sagAlt = 0.06 + (1 - Math.cos(dRad / 2)) * 0.55;
+        const arcAlt = r.transport_mode === 'AIR' ? Math.max(sagAlt + 0.06, 0.22) : (r.transport_mode === 'ROAD' ? Math.max(sagAlt, 0.04) : Math.min(0.40, sagAlt + 0.02));
+
+        return {
+            arcAlt,
+            eval2D(t) {
+                const u = slerpVec(pA, pB, t);
+                const g = toGeo(u);
+                let lng = g.lng;
+                if (isTransPac && lng < 0) lng += 360;
+                const gn = toGeo(slerpVec(pA, pB, Math.min(1, t + 0.015)));
+                return { lat: g.lat, lng, heading: calcBearing(g.lat, g.lng, gn.lat, gn.lng) };
+            },
+            eval3D(t) {
+                const u = slerpVec(pA, pB, t);
+                const g = toGeo(u);
+                const gn = toGeo(slerpVec(pA, pB, Math.min(1, t + 0.015)));
+                const alt = 4 * arcAlt * t * (1 - t);
+                const R = 100 * (1 + alt);
+                return {
+                    x: u.x * R, y: u.y * R, z: u.z * R,
+                    lat: g.lat, lng: g.lng, alt,
+                    heading: calcBearing(g.lat, g.lng, gn.lat, gn.lng)
+                };
+            },
+            get2DPoints(steps = 50) {
+                const pts = [];
+                for (let i = 0; i <= steps; i++) {
+                    const p = this.eval2D(i / steps);
+                    pts.push([p.lat, p.lng]);
+                }
+                return pts;
+            }
+        };
+    }
+
+    // 1. 2D Leaflet Map Engine
     const custMap = L.map('custMap2D', { worldCopyJump: false, minZoom: 2 }).setView([-2, 115], 3);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; CARTO',
         noWrap: true
     }).addTo(custMap);
 
-    const custBounds = [];
-    custRoutes.forEach(r => {
-        const color = r.transport_mode === 'AIR' ? '#38bdf8' : (r.transport_mode === 'ROAD' ? '#10b981' : '#1d4ed8');
-        let dLng = r.destination_longitude;
-        if (r.origin_longitude > 90 && dLng < -100) dLng += 360;
-        const orig = [r.origin_latitude, r.origin_longitude];
-        const dest = [r.destination_latitude, dLng];
-        custBounds.push(orig, dest);
+    const custLayerGroup = L.layerGroup().addTo(custMap);
+    let cust2DItems = [];
+    let cust2DAnim = null;
 
-        L.polyline([orig, dest], {
-            color,
-            weight: 3.5,
-            dashArray: r.transport_mode === 'AIR' ? '6, 6' : null,
-            opacity: 0.9
-        }).addTo(custMap);
-
-        L.circleMarker(orig, { radius: 5, color: '#10b981', fillColor: '#10b981', fillOpacity: 1 })
-            .bindPopup('🏭 Mayora Hub (' + r.origin_city + ')').addTo(custMap);
-        L.circleMarker(dest, { radius: 6, color, fillColor: color, fillOpacity: 1 })
-            .bindPopup(`<strong>${r.shipment_number}</strong><br>${r.destination_label}<br><a href="${r.timeline_url}">⏱️ Lihat Timeline</a>`).addTo(custMap);
-    });
-
-    if (custBounds.length > 0) {
-        custMap.fitBounds(custBounds, { padding: [40, 40] });
+    function buildVehicleIconHtml(r, heading) {
+        const pal = getModePalette(r.transport_mode);
+        const rot = r.transport_mode === 'AIR' ? (heading - 45) : heading;
+        const badge = r.is_delivered ? '✓ Tiba' : (r.is_pending ? '🏭 Siap' : `${r.progress_percent}%`);
+        const badgeCls = r.is_delivered ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-50 text-slate-800 border-slate-300';
+        return `
+            <div class="relative flex flex-col items-center select-none cursor-pointer">
+                <div class="flex items-center justify-center w-7 h-7 rounded-full shadow-md text-white" style="background:${pal.base}; border:1.5px solid ${pal.node};">
+                    <span class="cust-v-icon text-xs leading-none" style="display:inline-block; transform:rotate(${rot.toFixed(1)}deg);">${pal.icon}</span>
+                </div>
+                <div class="mt-0.5 rounded px-1 text-[9px] font-bold border ${badgeCls}">${badge}</div>
+            </div>
+        `;
     }
 
+    function renderCustomer2DMap(fit = false) {
+        custLayerGroup.clearLayers();
+        cust2DItems = [];
+        const filtered = custRoutes.filter(r => custFilterMode === 'ALL' || r.transport_mode === custFilterMode);
+        const bounds = [[-6.1018, 106.8837]];
+
+        // Mayora Origin Hub
+        L.marker([-6.1018, 106.8837], {
+            icon: L.divIcon({
+                html: `<div class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow-lg text-xs">🏭</div>`,
+                className: 'cust-hub-pin', iconSize: [28, 28], iconAnchor: [14, 14]
+            })
+        }).bindPopup('<strong>🏭 PT Mayora Indah Tbk Hub</strong><br>Jakarta / Tanjung Priok').addTo(custLayerGroup);
+
+        filtered.forEach((r, idx) => {
+            const pal = getModePalette(r.transport_mode);
+            const traj = buildTrajectory(r);
+            const pts = traj.get2DPoints(50);
+            pts.forEach(p => bounds.push(p));
+
+            L.polyline(pts, {
+                color: pal.base,
+                weight: r.transport_mode === 'ROAD' ? 4 : (r.transport_mode === 'AIR' ? 2.8 : 3.5),
+                dashArray: r.transport_mode === 'AIR' ? '6, 6' : null,
+                opacity: 0.85
+            }).addTo(custLayerGroup);
+
+            const destPt = pts[pts.length - 1];
+            L.circleMarker(destPt, { radius: 5.5, color: pal.node, fillColor: '#0f172a', fillOpacity: 1, weight: 2 })
+                .bindPopup(`<strong>${safeTxt(r.destination_label)}</strong>`).addTo(custLayerGroup);
+
+            const baseT = r.is_delivered ? 1.0 : (r.is_pending ? (0.04 + (idx * 0.02)) : ((r.progress_percent || 50) / 100));
+            const initPos = traj.eval2D(baseT);
+            const marker = L.marker([initPos.lat, initPos.lng], {
+                icon: L.divIcon({
+                    html: buildVehicleIconHtml(r, initPos.heading),
+                    className: 'cust-moving-2d', iconSize: [32, 40], iconAnchor: [16, 16]
+                }),
+                zIndexOffset: 400
+            }).bindPopup(`
+                <div class="p-1 text-xs min-w-[200px]">
+                    <div class="font-bold text-slate-900">${pal.icon} ${safeTxt(r.shipment_number)}</div>
+                    <div class="text-slate-600 mt-0.5">${safeTxt(r.product_summary)}</div>
+                    <div class="text-slate-500 mt-1">📍 ${safeTxt(r.origin_city)} ➔ <strong>${safeTxt(r.destination_label)}</strong></div>
+                    <div class="mt-2 flex gap-2">
+                        <a href="${r.timeline_url}" class="font-bold text-ocean-700 hover:underline">⏱️ Timeline</a>
+                        <a href="${r.tracking_url}" class="font-bold text-slate-600 hover:underline">⌖ Live Track</a>
+                    </div>
+                </div>
+            `).addTo(custLayerGroup);
+
+            cust2DItems.push({ r, traj, marker, baseT, speed: r.transport_mode === 'AIR' ? 0.00004 : 0.00002 });
+        });
+
+        if (fit && bounds.length > 1) {
+            custMap.fitBounds(bounds, { padding: [45, 45] });
+        }
+
+        if (cust2DAnim) cancelAnimationFrame(cust2DAnim);
+        const t0 = performance.now();
+        function tick2D(now) {
+            if (custViewMode !== '2D') return;
+            const elapsed = now - t0;
+            cust2DItems.forEach(item => {
+                if (item.r.is_delivered || item.r.is_pending) return;
+                const delta = ((elapsed * item.speed) % 0.04) - 0.02;
+                const pos = item.traj.eval2D(Math.max(0.01, Math.min(0.99, item.baseT + delta)));
+                item.marker.setLatLng([pos.lat, pos.lng]);
+                const el = item.marker.getElement();
+                if (el) {
+                    const ico = el.querySelector('.cust-v-icon');
+                    if (ico) ico.style.transform = `rotate(${(item.r.transport_mode === 'AIR' ? pos.heading - 45 : pos.heading).toFixed(1)}deg)`;
+                }
+            });
+            cust2DAnim = requestAnimationFrame(tick2D);
+        }
+        cust2DAnim = requestAnimationFrame(tick2D);
+    }
+
+    // 2. 3D Globe Engine (Globe.gl)
     let custGlobe = null;
+    let cust3DAnim = null;
+    let cust3DVehicles = [];
+    let custAutoRotate = true;
+
+    function isOccluded(pos, camPos) {
+        if (!camPos) return false;
+        const camLen = Math.sqrt(camPos.x * camPos.x + camPos.y * camPos.y + camPos.z * camPos.z) || 1;
+        const dot = pos.x * camPos.x + pos.y * camPos.y + pos.z * camPos.z;
+        if (dot < 10500) return true;
+        const vx = pos.x - camPos.x, vy = pos.y - camPos.y, vz = pos.z - camPos.z;
+        const vLen = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+        const vDotF = -(vx * camPos.x + vy * camPos.y + vz * camPos.z) / camLen;
+        const cosB = Math.max(-1, Math.min(1, vDotF / vLen));
+        return Math.sqrt(Math.max(0, 1 - cosB * cosB)) > (88 / camLen);
+    }
+
+    function renderCustomer3DGlobe() {
+        if (!custGlobe) return;
+        const filtered = custRoutes.filter(r => custFilterMode === 'ALL' || r.transport_mode === custFilterMode);
+        const arcs = [];
+        const markers = [{ type: 'hub', lat: -6.1018, lng: 106.8837, altitude: 0 }];
+        cust3DVehicles = [];
+
+        filtered.forEach((r, idx) => {
+            const pal = getModePalette(r.transport_mode);
+            const traj = buildTrajectory(r);
+
+            arcs.push({
+                startLat: r.origin_latitude, startLng: r.origin_longitude,
+                endLat: r.destination_latitude, endLng: r.destination_longitude,
+                color: pal.base, alt: traj.arcAlt, stroke: 2.0, dashLen: 1, dashGap: 0, anim: 0, r
+            });
+            arcs.push({
+                startLat: r.origin_latitude, startLng: r.origin_longitude,
+                endLat: r.destination_latitude, endLng: r.destination_longitude,
+                color: pal.pulse, alt: traj.arcAlt, stroke: 3.0, dashLen: 0.35, dashGap: 0.65, anim: 1800, r
+            });
+
+            const baseT = r.is_delivered ? 1.0 : (r.is_pending ? (0.04 + (idx * 0.02)) : ((r.progress_percent || 50) / 100));
+            const p0 = traj.eval3D(baseT);
+            const veh = {
+                type: 'vehicle',
+                r, pal, traj, baseT,
+                speed: r.transport_mode === 'AIR' ? 0.00007 : 0.00004,
+                lat: p0.lat, lng: p0.lng, altitude: p0.alt, heading: p0.heading
+            };
+            cust3DVehicles.push(veh);
+            markers.push(veh);
+        });
+
+        custGlobe
+            .arcsData(arcs)
+            .arcStartLat(d => d.startLat).arcStartLng(d => d.startLng)
+            .arcEndLat(d => d.endLat).arcEndLng(d => d.endLng)
+            .arcColor(d => d.color).arcAltitude(d => d.alt).arcStroke(d => d.stroke)
+            .arcDashLength(d => d.dashLen).arcDashGap(d => d.dashGap).arcDashAnimateTime(d => d.anim)
+            .onArcClick(d => openCustGlobeCard(d.r))
+            .htmlElementsData(markers)
+            .htmlLat(d => d.lat).htmlLng(d => d.lng).htmlAltitude(d => d.altitude || 0)
+            .htmlTransitionDuration(0)
+            .htmlElement(d => {
+                const el = document.createElement('div');
+                el.className = 'cust-globe-marker';
+                d._el = el;
+                if (d.type === 'hub') {
+                    el.innerHTML = `<div style="transform:translate(-50%,-100%);pointer-events:none;text-align:center;"><div style="background:rgba(6,78,59,0.95);border:1.5px solid #10b981;padding:2px 7px;border-radius:16px;color:#6ee7b7;font-size:10px;font-weight:800;">🏭 MAYORA HUB</div></div>`;
+                } else {
+                    const rot = d.r.transport_mode === 'AIR' ? (d.heading - 45) : d.heading;
+                    const badge = d.r.is_delivered ? '✓ Tiba' : (d.r.is_pending ? '🏭 Siap' : `${d.r.progress_percent}%`);
+                    el.innerHTML = `
+                        <div class="cg-wrap" style="transform:translate(-50%,-50%);pointer-events:none;text-align:center;">
+                            <div class="cg-pill" style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(15,23,42,0.94);border:1.5px solid ${d.pal.node};box-shadow:0 0 10px ${d.pal.base};pointer-events:auto;cursor:pointer;margin:0 auto;">
+                                <span class="cg-ico" style="display:inline-block;transform:rotate(${rot.toFixed(1)}deg);font-size:13px;">${d.pal.icon}</span>
+                            </div>
+                            <div style="margin-top:2px;padding:0.5px 4px;border-radius:4px;font-size:8px;font-weight:800;font-family:monospace;background:rgba(15,23,42,0.9);color:${d.pal.node};border:1px solid ${d.pal.base};">${badge}</div>
+                        </div>
+                    `;
+                    d._ico = el.querySelector('.cg-ico');
+                    const pill = el.querySelector('.cg-pill');
+                    pill.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openCustGlobeCard(d.r);
+                    });
+                }
+                return el;
+            });
+
+        if (cust3DAnim) cancelAnimationFrame(cust3DAnim);
+        const t0 = performance.now();
+        function tick3D(now) {
+            if (custViewMode !== '3D' || !custGlobe) return;
+            const elapsed = now - t0;
+            const cam = custGlobe.camera ? custGlobe.camera() : null;
+            const camPos = cam ? cam.position : null;
+
+            cust3DVehicles.forEach(v => {
+                const t = (v.r.is_delivered || v.r.is_pending) ? v.baseT : Math.max(0.01, Math.min(0.99, v.baseT + (((elapsed * v.speed) % 0.04) - 0.02)));
+                const pos = v.traj.eval3D(t);
+                const obj = v.__threeObj || v.__threeObjHtml;
+                if (obj) {
+                    obj.position.set(pos.x, pos.y, pos.z);
+                    if (v._ico) v._ico.style.transform = `rotate(${(v.r.transport_mode === 'AIR' ? pos.heading - 45 : pos.heading).toFixed(1)}deg)`;
+                    const dom = obj.element || v._el;
+                    if (dom) {
+                        const occ = isOccluded(pos, camPos);
+                        dom.style.opacity = occ ? '0' : '1';
+                        dom.style.visibility = occ ? 'hidden' : 'visible';
+                    }
+                }
+            });
+            cust3DAnim = requestAnimationFrame(tick3D);
+        }
+        cust3DAnim = requestAnimationFrame(tick3D);
+    }
+
+    window.openCustGlobeCard = function(r) {
+        if (!r) return;
+        const pal = getModePalette(r.transport_mode);
+        document.getElementById('cgModeIcon').textContent = pal.icon;
+        document.getElementById('cgCarrier').textContent = r.carrier;
+        document.getElementById('cgShipNo').textContent = r.shipment_number;
+        document.getElementById('cgProduct').textContent = r.product_summary;
+        document.getElementById('cgOrigin').textContent = r.origin_city;
+        document.getElementById('cgDest').textContent = r.destination_label;
+        document.getElementById('cgStatus').textContent = r.status_label || r.status;
+        document.getElementById('cgEta').textContent = r.eta;
+        document.getElementById('cgTimelineLink').href = r.timeline_url;
+        document.getElementById('cgTrackLink').href = r.tracking_url;
+        document.getElementById('custGlobeCard').classList.remove('hidden');
+    };
+
+    window.closeCustGlobeCard = function() {
+        document.getElementById('custGlobeCard').classList.add('hidden');
+    };
+
+    window.filterCustMode = function(mode) {
+        custFilterMode = mode;
+        ['ALL', 'SEA', 'AIR', 'ROAD'].forEach(m => {
+            const b = document.getElementById(`custModa-${m}`);
+            if (b) b.className = m === mode ? 'rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer' : 'rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+        });
+        renderCustomer2DMap(false);
+        if (custViewMode === '3D') renderCustomer3DGlobe();
+    };
+
+    window.toggleCustGlobeRotate = function() {
+        if (!custGlobe) return;
+        custAutoRotate = !custAutoRotate;
+        custGlobe.controls().autoRotate = custAutoRotate;
+        const ico = document.getElementById('custAutoRotateIcon');
+        if (ico) ico.className = custAutoRotate ? 'inline-block animate-spin' : 'inline-block';
+    };
+
+    window.resetCustGlobe = function() {
+        if (custGlobe) custGlobe.pointOfView({ lat: 5, lng: 112, altitude: 2.1 }, 1000);
+    };
+
     window.switchCustomerMapView = function(mode) {
+        custViewMode = mode;
         const el2d = document.getElementById('custMap2D');
         const el3d = document.getElementById('custGlobe3D');
         const b2d = document.getElementById('btnCustMap2D');
@@ -191,28 +598,46 @@
                 custGlobe = Globe()(mount)
                     .globeImageUrl("{{ asset('vendor/globe/earth-blue-marble.jpg') }}")
                     .backgroundImageUrl("{{ asset('vendor/globe/night-sky.png') }}")
+                    .showAtmosphere(true)
+                    .atmosphereColor('#38bdf8')
                     .width(mount.clientWidth || 800)
-                    .height(mount.clientHeight || 384)
-                    .arcsData(custRoutes.map(r => ({
-                        startLat: r.origin_latitude,
-                        startLng: r.origin_longitude,
-                        endLat: r.destination_latitude,
-                        endLng: r.destination_longitude,
-                        color: r.transport_mode === 'AIR' ? '#38bdf8' : (r.transport_mode === 'ROAD' ? '#10b981' : '#1d4ed8'),
-                        alt: r.transport_mode === 'AIR' ? 0.25 : (r.transport_mode === 'ROAD' ? 0.04 : 0.16)
-                    })))
-                    .arcColor('color')
-                    .arcAltitude('alt')
-                    .arcStroke(2.2);
+                    .height(mount.clientHeight || 440);
+                custGlobe.controls().autoRotate = true;
+                custGlobe.controls().autoRotateSpeed = 0.6;
+                custGlobe.controls().rotateSpeed = 1.25;
                 custGlobe.pointOfView({ lat: 5, lng: 112, altitude: 2.1 }, 0);
             }
+            renderCustomer3DGlobe();
         } else {
             el3d.classList.add('hidden');
             el2d.classList.remove('hidden');
             b2d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
             b3d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            renderCustomer2DMap(false);
             setTimeout(() => custMap.invalidateSize(), 100);
         }
     };
+
+    // Initial render
+    renderCustomer2DMap(true);
+
+    // 3. Real-Time Customer Map API Polling (Every 10 seconds)
+    async function pollCustomerMapData() {
+        try {
+            const res = await fetch(custMapApiUrl, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (Array.isArray(data.route_points)) {
+                custRoutes = data.route_points;
+                const syncEl = document.getElementById('custMapLastSync');
+                if (syncEl && data.synced_at) syncEl.textContent = data.synced_at;
+                if (custViewMode === '2D') renderCustomer2DMap(false);
+                if (custViewMode === '3D') renderCustomer3DGlobe();
+            }
+        } catch (err) {
+            console.warn('Customer map poll error:', err);
+        }
+    }
+    setInterval(pollCustomerMapData, 10000);
 </script>
 @endpush

@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     // Customer-dedicated portal, order creation, and profile routes
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
         Route::get('/portal', [CustomerPortalController::class, 'portal'])->name('portal');
+        Route::get('/map-data', [CustomerPortalController::class, 'mapData'])->name('map_data');
         Route::get('/orders', [CustomerPortalController::class, 'ordersIndex'])->name('orders.index');
         Route::get('/orders/create', [CustomerPortalController::class, 'ordersCreate'])->name('orders.create');
         Route::post('/orders', [CustomerPortalController::class, 'ordersStore'])->name('orders.store');
