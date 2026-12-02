@@ -289,7 +289,7 @@
                     </div>
 
                     <!-- Floating Interactive Shipment Card on 3D Globe -->
-                    <div id="globeShipmentCard" class="hidden pointer-events-auto absolute top-3 left-3 z-50 max-w-[280px] sm:max-w-[320px] rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-4 text-white shadow-2xl backdrop-blur-md transition-all">
+                    <div id="globeShipmentCard" style="z-index: 9999;" class="hidden pointer-events-auto absolute top-3 left-3 max-w-[280px] sm:max-w-[320px] rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-4 text-white shadow-2xl backdrop-blur-md transition-all">
                         <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span id="globeCardModeIcon" class="text-lg shrink-0">🚢</span>
@@ -579,31 +579,31 @@
             };
         }
 
-        // Multi-Layered 3D Arch Heights (Gracefully Stratified to Prevent Collision)
+        // Multi-Layered 3D Arch Heights (Sleek & Hugged to Globe Surface to Prevent Edge Floating)
         function getRouteArcAltitude(p) {
             const sLat = (p.origin_latitude !== null && p.origin_latitude !== undefined) ? parseFloat(p.origin_latitude) : -6.1018;
             const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined) ? parseFloat(p.origin_longitude) : 106.8837;
             const eLat = parseFloat(p.destination_latitude);
             const eLng = parseFloat(p.destination_longitude);
 
-            if (isNaN(sLat) || isNaN(sLng) || isNaN(eLat) || isNaN(eLng)) return 0.22;
+            if (isNaN(sLat) || isNaN(sLng) || isNaN(eLat) || isNaN(eLng)) return 0.06;
 
             const distRad = haversineDistanceRad(sLat, sLng, eLat, eLng); // 0 to PI
             const distFactor = Math.sin(distRad / 2); // 0 to 1
-            let baseAlt = 0.14 + distFactor * 0.24; // 0.14 to 0.38
+            let baseAlt = 0.035 + distFactor * 0.055; // 0.035 to 0.090 for SEA
 
             if (p.transport_mode === 'AIR') {
-                return (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.44 : 0.32;
+                return (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.22 : 0.15;
             }
             if (p.transport_mode === 'ROAD') {
-                return 0.08 + ((p.id % 2) * 0.04);
+                return 0.015 + ((p.id % 2) * 0.008);
             }
 
-            // SEA: Staggered layers so parallel/intersecting routes arch gracefully above/below each other
-            const staggerOffsets = [-0.05, 0.04, -0.02, 0.07, -0.06, 0.02, -0.04, 0.06, -0.01, 0.05, -0.07, 0.03, 0.08, -0.03];
+            // SEA: Subtle staggered layers so parallel routes don't collide while staying near ocean surface
+            const staggerOffsets = [-0.012, 0.010, -0.006, 0.015, -0.015, 0.006, -0.009, 0.012];
             const offset = staggerOffsets[(p.id || 0) % staggerOffsets.length];
 
-            return Math.max(0.12, Math.min(0.42, baseAlt + offset));
+            return Math.max(0.03, Math.min(0.11, baseAlt + offset));
         }
 
         function isNewYorkRoute(point, eLat, eLng) {
@@ -741,16 +741,16 @@
             const r = LY * (1 + (alt || 0));
             const sinPhi = Math.sin(phi);
             return {
-                x: r * sinPhi * Math.sin(theta),
+                x: r * sinPhi * Math.cos(theta),
                 y: r * Math.cos(phi),
-                z: r * sinPhi * Math.cos(theta)
+                z: r * sinPhi * Math.sin(theta)
             };
         }
 
         function BY_geo(v, LY = 100) {
             const r = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
             const phi = Math.acos(Math.max(-1.0, Math.min(1.0, v.y / r)));
-            const theta = Math.atan2(v.x, v.z);
+            const theta = Math.atan2(v.z, v.x);
             let lat = 90 - phi * 180 / Math.PI;
             let lng = 90 - theta * 180 / Math.PI;
             while (lng > 180) lng -= 360;
@@ -1552,6 +1552,57 @@
 
         let vehicleAnimFrame = null;
         let activeMovingVehicles = [];
+        let activeStaticGlobeMarkers = [];
+
+        function isOccludedByGlobe(pos, camPos) {
+            if (!camPos) return false;
+            const camSq = camPos.x * camPos.x + camPos.y * camPos.y + camPos.z * camPos.z;
+            const camLen = Math.sqrt(camSq) || 1;
+            const dot = pos.x * camPos.x + pos.y * camPos.y + pos.z * camPos.z;
+
+            // Back-hemisphere / surface horizon check (Earth radius = 100)
+            if (dot < 10500) return true;
+
+            // Exact screen-silhouette cone check: hide any marker (even on high arcs) that projects outside 94% of Earth's disc
+            const vx = pos.x - camPos.x;
+            const vy = pos.y - camPos.y;
+            const vz = pos.z - camPos.z;
+            const vLen = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+            // Camera forward unit vector is -camPos / camLen
+            const vDotF = -(vx * camPos.x + vy * camPos.y + vz * camPos.z) / camLen;
+            const cosBeta = Math.max(-1, Math.min(1, vDotF / vLen));
+            const sinBeta = Math.sqrt(Math.max(0, 1 - cosBeta * cosBeta));
+            if (sinBeta > (86 / camLen)) return true;
+
+            // Ray-sphere intersection from camera to marker against Earth radius 100
+            const d2 = vx * vx + vy * vy + vz * vz;
+            if (d2 < 0.0001) return false;
+
+            const u = -(camPos.x * vx + camPos.y * vy + camPos.z * vz) / d2;
+            if (u <= 0 || u >= 1) return false;
+
+            const cx = camPos.x + u * vx;
+            const cy = camPos.y + u * vy;
+            const cz = camPos.z + u * vz;
+            return (cx * cx + cy * cy + cz * cz) < 9950;
+        }
+
+        function projectToScreen(pos, lat, lng, alt, camera, viewW, viewH) {
+            if (globeInstance && typeof globeInstance.getScreenCoords === 'function') {
+                const sc = globeInstance.getScreenCoords(lat, lng, alt || 0);
+                if (sc && Number.isFinite(sc.x) && Number.isFinite(sc.y)) {
+                    return { sx: sc.x, sy: sc.y };
+                }
+            }
+            if (camera) {
+                const v = new THREE.Vector3(pos.x, pos.y, pos.z).project(camera);
+                return {
+                    sx: (v.x * 0.5 + 0.5) * viewW,
+                    sy: (-v.y * 0.5 + 0.5) * viewH
+                };
+            }
+            return { sx: 0, sy: 0 };
+        }
 
         function startVehicleAnimationLoop() {
             if (vehicleAnimFrame) {
@@ -1567,17 +1618,20 @@
                 const elapsed = now - startTime;
                 const camera = globeInstance.camera ? globeInstance.camera() : null;
                 const camPos = camera ? camera.position : null;
+                const renderer = globeInstance.renderer ? globeInstance.renderer() : null;
+                const viewW = renderer ? renderer.domElement.clientWidth : 800;
+                const viewH = renderer ? renderer.domElement.clientHeight : 440;
+
+                // 1. Update moving vehicle positions, occlusion & 2D screen-space projection first
+                const visibleItems = [];
 
                 activeMovingVehicles.forEach(veh => {
                     let pos;
                     if (veh.isDelivered) {
-                        // Stationary right at destination port
                         pos = veh.trajectory.eval3D(1.0);
                     } else if (veh.isPending) {
-                        // Stationary right at origin hub
-                        pos = veh.trajectory.eval3D(0.0);
+                        pos = veh.trajectory.eval3D(veh.baseProgress || 0.04);
                     } else {
-                        // Smooth forward cruising along active route window
                         const cruiseWindow = 0.04;
                         const progressDelta = ((elapsed * veh.speedRate) % cruiseWindow) - (cruiseWindow / 2);
                         const t = Math.max(0.01, Math.min(0.99, veh.baseProgress + progressDelta));
@@ -1590,37 +1644,157 @@
                     veh.heading = pos.heading;
 
                     const threeObj = veh.__threeObj || veh.__threeObjHtml;
-                    if (threeObj) {
-                        threeObj.position.set(pos.x, pos.y, pos.z);
+                    if (!threeObj) return;
 
-                        if (veh._iconEl) {
-                            const rot = veh.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
-                            veh._iconEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+                    threeObj.position.set(pos.x, pos.y, pos.z);
+
+                    if (veh._iconEl) {
+                        const rot = veh.mode === 'AIR' ? (pos.heading - 45) : pos.heading;
+                        veh._iconEl.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+                    }
+
+                    const elToStyle = threeObj.element || veh._domEl;
+                    if (!elToStyle) return;
+
+                    const occluded = isOccludedByGlobe(pos, camPos);
+                    if (occluded) {
+                        elToStyle.style.opacity = '0';
+                        elToStyle.style.visibility = 'hidden';
+                        elToStyle.style.pointerEvents = 'none';
+                        return;
+                    }
+
+                    elToStyle.style.visibility = 'visible';
+                    const isSelected = (selectedShipmentId !== null && veh.point && veh.point.id === selectedShipmentId);
+                    if (selectedShipmentId !== null) {
+                        elToStyle.style.opacity = isSelected ? '1.0' : '0.22';
+                        elToStyle.style.zIndex = isSelected ? '45' : '12';
+                    } else {
+                        elToStyle.style.opacity = '1.0';
+                        elToStyle.style.zIndex = veh.isTransit ? '30' : '20';
+                    }
+                    elToStyle.style.pointerEvents = 'none';
+
+                    const sc = projectToScreen(pos, veh.lat, veh.lng, veh.altitude, camera, viewW, viewH);
+                    visibleItems.push({
+                        veh,
+                        sx: sc.sx,
+                        sy: sc.sy,
+                        dx: 0,
+                        dy: 0,
+                        priority: isSelected ? 3 : (veh.isTransit ? 2 : (veh.isDelivered ? 1 : 0))
+                    });
+                });
+
+                // 2. Check static hub & destination markers occlusion + screen coords
+                let hubObstacle = null;
+                const visibleStaticDests = [];
+
+                activeStaticGlobeMarkers.forEach(m => {
+                    const threeObj = m.__threeObj || m.__threeObjHtml;
+                    const elToStyle = (threeObj && threeObj.element) || m._domEl;
+                    if (!elToStyle) return;
+
+                    const pos = UY_cartesian(m.lat, m.lng, m.altitude || 0);
+                    const occluded = isOccludedByGlobe(pos, camPos);
+                    if (occluded) {
+                        elToStyle.style.opacity = '0';
+                        elToStyle.style.visibility = 'hidden';
+                        elToStyle.style.pointerEvents = 'none';
+                        return;
+                    }
+
+                    const sc = projectToScreen(pos, m.lat, m.lng, m.altitude || 0, camera, viewW, viewH);
+                    if (m.type === 'hub') {
+                        elToStyle.style.visibility = 'visible';
+                        elToStyle.style.opacity = '1.0';
+                        elToStyle.style.zIndex = '40';
+                        hubObstacle = { sx: sc.sx, sy: sc.sy - 12 };
+                    } else if (m.type === 'destination') {
+                        // Hide destination beacon if a vehicle is sitting right on top of it or another beacon is < 16px away
+                        const nearVehicle = visibleItems.some(v => Math.hypot(v.sx - sc.sx, v.sy - sc.sy) < 18);
+                        const nearDest = visibleStaticDests.some(d => Math.hypot(d.sx - sc.sx, d.sy - sc.sy) < 16);
+                        if (nearVehicle || nearDest) {
+                            elToStyle.style.opacity = '0';
+                            elToStyle.style.visibility = 'hidden';
+                        } else {
+                            elToStyle.style.visibility = 'visible';
+                            if (selectedShipmentId !== null) {
+                                const isSel = m.point && m.point.id === selectedShipmentId;
+                                elToStyle.style.opacity = isSel ? '1.0' : '0.35';
+                            } else {
+                                elToStyle.style.opacity = '1.0';
+                            }
+                            visibleStaticDests.push({ sx: sc.sx, sy: sc.sy });
                         }
+                    }
+                    elToStyle.style.pointerEvents = 'none';
+                });
 
-                        // Curvature test & Selection dimming
-                        if (camPos) {
-                            const dot = pos.x * camPos.x + pos.y * camPos.y + pos.z * camPos.z;
-                            const isFront = dot > -2000;
-                            const elToStyle = threeObj.element || veh._domEl;
-                            if (elToStyle) {
-                                if (selectedShipmentId !== null) {
-                                    if (veh.point && veh.point.id === selectedShipmentId) {
-                                        elToStyle.style.opacity = isFront ? '1.0' : '0.25';
-                                        elToStyle.style.zIndex = '50';
-                                    } else {
-                                        elToStyle.style.opacity = isFront ? '0.2' : '0.04';
-                                        elToStyle.style.zIndex = '10';
-                                    }
-                                } else {
-                                    elToStyle.style.opacity = isFront ? '1' : '0.15';
-                                    elToStyle.style.zIndex = '20';
-                                }
-                                elToStyle.style.pointerEvents = 'none';
+                // 3. Multi-pass screen-space repulsion & MAYORA HUB obstacle avoidance
+                visibleItems.sort((a, b) => b.priority - a.priority);
+                const minIconDist = 36;
+                for (let pass = 0; pass < 4; pass++) {
+                    // Push vehicles away from each other
+                    for (let i = 0; i < visibleItems.length; i++) {
+                        for (let j = i + 1; j < visibleItems.length; j++) {
+                            const a = visibleItems[i];
+                            const b = visibleItems[j];
+                            const vx = (b.sx + b.dx) - (a.sx + a.dx);
+                            const vy = (b.sy + b.dy) - (a.sy + a.dy);
+                            const dist = Math.hypot(vx, vy);
+                            if (dist < minIconDist) {
+                                const overlap = (minIconDist - dist);
+                                const angle = dist > 0.5 ? Math.atan2(vy, vx) : ((j * 1.15) % (Math.PI * 2));
+                                b.dx += Math.cos(angle) * overlap * 0.75;
+                                b.dy += Math.sin(angle) * overlap * 0.75;
+                                a.dx -= Math.cos(angle) * overlap * 0.25;
+                                a.dy -= Math.sin(angle) * overlap * 0.25;
                             }
                         }
                     }
-                });
+
+                    // Enforce MAYORA HUB exclusion AFTER vehicle repulsion so nothing gets pushed back onto the hub pill
+                    if (hubObstacle) {
+                        for (let i = 0; i < visibleItems.length; i++) {
+                            const item = visibleItems[i];
+                            const vx = (item.sx + item.dx) - hubObstacle.sx;
+                            const vy = (item.sy + item.dy) - hubObstacle.sy;
+                            const normDist = Math.hypot(vx / 84, vy / 54);
+                            if (normDist < 1.0) {
+                                const angle = normDist > 0.05 ? Math.atan2(vy, vx) : ((i * 1.35 + 0.4) % (Math.PI * 2));
+                                const push = (1.0 - normDist);
+                                item.dx += Math.cos(angle) * push * 84;
+                                item.dy += Math.sin(angle) * push * 54;
+                            }
+                        }
+                    }
+                }
+
+                // 4. Apply screen-space offset and hide crowded micro-badges
+                for (let i = 0; i < visibleItems.length; i++) {
+                    const item = visibleItems[i];
+                    const wrapper = item.veh._wrapperEl;
+                    const badge = item.veh._badgeEl;
+                    if (wrapper) {
+                        wrapper.style.transform = `translate(calc(-50% + ${item.dx.toFixed(1)}px), calc(-50% + ${item.dy.toFixed(1)}px))`;
+                    }
+                    if (badge) {
+                        const isSel = (selectedShipmentId !== null && item.veh.point && item.veh.point.id === selectedShipmentId);
+                        let crowded = false;
+                        if (!isSel && !item.veh._isHovered) {
+                            for (let k = 0; k < i; k++) {
+                                const higher = visibleItems[k];
+                                const d = Math.hypot((item.sx + item.dx) - (higher.sx + higher.dx), (item.sy + item.dy) - (higher.sy + higher.dy));
+                                if (d < 44) {
+                                    crowded = true;
+                                    break;
+                                }
+                            }
+                        }
+                        badge.style.display = (crowded && !isSel && !item.veh._isHovered) ? 'none' : ((isSel || !item.veh.isPending) ? 'inline-block' : 'none');
+                    }
+                }
 
                 vehicleAnimFrame = requestAnimationFrame(renderFrame);
             }
@@ -1849,18 +2023,18 @@
                 .pointResolution(24);
 
             // 3. HTML Surface Markers (Origin Hub, Global Destination Pins & Dynamic Moving Vehicles)
-            const markers = [
-                {
-                    lat: -6.1018,
-                    lng: 106.8837,
-                    altitude: 0,
-                    type: 'hub',
-                    title: 'PT Mayora Indah Tbk Global Trade Hub'
-                }
-            ];
+            const hubMarker = {
+                lat: -6.1018,
+                lng: 106.8837,
+                altitude: 0,
+                type: 'hub',
+                title: 'PT Mayora Indah Tbk Global Trade Hub'
+            };
+            const markers = [hubMarker];
 
             const addedDestMarkers = new Set();
             activeMovingVehicles = [];
+            activeStaticGlobeMarkers = [hubMarker];
 
             filtered.forEach((p, idx) => {
                 const sLat = (p.origin_latitude !== null && p.origin_latitude !== undefined && p.origin_latitude !== '') ? parseFloat(p.origin_latitude) : -6.1018;
@@ -1877,7 +2051,7 @@
                 const key = `${eLat.toFixed(3)},${eLng.toFixed(3)}`;
                 if (!addedDestMarkers.has(key)) {
                     addedDestMarkers.add(key);
-                    markers.push({
+                    const destMarker = {
                         lat: eLat,
                         lng: eLng,
                         altitude: 0,
@@ -1885,7 +2059,9 @@
                         title: p.destination_label || p.destination || 'Destination Port',
                         point: p,
                         theme: theme
-                    });
+                    };
+                    markers.push(destMarker);
+                    activeStaticGlobeMarkers.push(destMarker);
                 }
 
                 // Active Dynamic Moving Vehicle along Spherical Trajectory Arch
@@ -1895,7 +2071,7 @@
                 const isDelivered = !!p.is_delivered || p.status === 'DELIVERED';
                 const isPending = !!p.is_pending;
                 const isTransit = !isDelivered && !isPending;
-                const baseProgress = isDelivered ? 1.0 : (isPending ? (0.025 + ((idx * 0.015) % 0.045)) : ((p.progress_percent || 50) / 100.0));
+                const baseProgress = isDelivered ? 1.0 : (isPending ? (0.04 + ((idx * 0.025) % 0.09)) : ((p.progress_percent || 50) / 100.0));
 
                 const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
                 const initialPos = trajectory.eval3D(baseProgress);
@@ -1938,6 +2114,7 @@
 
                     if (d.type === 'hub') {
                         el.className = 'globe-origin-marker';
+                        d._domEl = el;
                         el.innerHTML = `
                             <div style="text-align: center; transform: translate(-50%, -100%); pointer-events: none;">
                                 <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 7px; border-radius: 20px; color: #6ee7b7; font-size: 10px; font-weight: 800; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); backdrop-filter: blur(4px); pointer-events: auto; cursor: pointer;">
@@ -1952,6 +2129,7 @@
                         `;
                     } else if (d.type === 'destination') {
                         el.className = 'globe-dest-marker';
+                        d._domEl = el;
                         const isSelected = (selectedShipmentId !== null && d.point && d.point.id === selectedShipmentId);
                         const hasSelection = (selectedShipmentId !== null);
                         const destTheme = d.theme || (d.point ? getRouteThemeColor(d.point) : { base: '#38bdf8', nodeColor: '#38bdf8' });
@@ -1968,8 +2146,8 @@
                                 </div>
                                 <div style="width: 1.5px; height: 5px; background: ${pinColor}; margin: 0 auto;"></div>
 
-                                <!-- Tooltip only visible on hover or when selected -->
-                                <div class="dest-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); border: 1.5px solid ${pinColor}; border-radius: 12px; padding: 4px 10px; color: ${pinColor}; font-size: 11px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 12px ${pinColor}; backdrop-filter: blur(4px); white-space: nowrap; pointer-events: none; z-index: 60;">
+                                <!-- Tooltip only visible on hover -->
+                                <div class="dest-hover-tooltip" style="display: none; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); border: 1.5px solid ${pinColor}; border-radius: 12px; padding: 4px 10px; color: ${pinColor}; font-size: 11px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 12px ${pinColor}; backdrop-filter: blur(4px); white-space: nowrap; pointer-events: none; z-index: 60;">
                                     <span>📍 ${safeText(d.title)}</span>
                                 </div>
                             </div>
@@ -2046,18 +2224,18 @@
                         }
 
                         el.innerHTML = `
-                            <div class="vehicle-token-wrapper" style="position: relative; transform: translate(-50%, -50%); pointer-events: none; user-select: none; text-align: center;">
+                            <div class="vehicle-token-wrapper" style="position: relative; transform: translate(-50%, -50%); pointer-events: none; user-select: none; text-align: center; transition: transform 0.12s ease-out;">
                                 <!-- Compact Circular Token with Tangent Heading -->
-                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: ${bg}; border: 2px solid ${border}; box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto; pointer-events: auto; cursor: pointer;">
-                                    <span class="vehicle-heading-icon" style="display: inline-block; transform: rotate(${rot.toFixed(1)}deg); font-size: 14px; line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
+                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: ${bg}; border: 1.5px solid ${border}; box-shadow: 0 3px 10px rgba(0,0,0,0.65), 0 0 8px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto; pointer-events: auto; cursor: pointer;">
+                                    <span class="vehicle-heading-icon" style="display: inline-block; transform: rotate(${rot.toFixed(1)}deg); font-size: 12px; line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
                                 </div>
                                 <!-- Mini Lifecycle Status Badge -->
-                                <div style="margin-top: 2px; display: ${isSelected || !isPending ? 'inline-block' : 'none'}; padding: 1px 4px; border-radius: 4px; font-size: 8px; font-weight: 800; font-family: monospace; white-space: nowrap; ${badgeBg}">
+                                <div class="vehicle-mini-badge" style="margin-top: 2px; display: ${isSelected || !isPending ? 'inline-block' : 'none'}; padding: 0.5px 4px; border-radius: 4px; font-size: 8px; font-weight: 800; font-family: monospace; white-space: nowrap; ${badgeBg}">
                                     ${badgeText}
                                 </div>
 
-                                <!-- Tooltip only visible on hover or when selected -->
-                                <div class="vehicle-hover-tooltip" style="display: ${isSelected ? 'block' : 'none'}; position: absolute; bottom: 42px; left: 50%; transform: translateX(-50%); background: rgba(7, 26, 45, 0.96); border: 1.5px solid ${border}; border-radius: 12px; padding: 6px 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 12px ${glowColor}; backdrop-filter: blur(6px); white-space: nowrap; pointer-events: none; z-index: 60; text-align: left; min-width: 170px;">
+                                <!-- Tooltip only visible on hover -->
+                                <div class="vehicle-hover-tooltip" style="display: none; position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); background: rgba(7, 26, 45, 0.96); border: 1.5px solid ${border}; border-radius: 12px; padding: 6px 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 12px ${glowColor}; backdrop-filter: blur(6px); white-space: nowrap; pointer-events: none; z-index: 60; text-align: left; min-width: 170px;">
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 3px; margin-bottom: 3px;">
                                         <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: ${glowColor};">${safeText(d.mode)} · ${safeText(d.carrier)}</span>
                                         <span style="font-size: 11px;">${d.icon}</span>
@@ -2072,8 +2250,11 @@
                             </div>
                         `;
 
-                        // Cache icon element for high-performance heading rotation
+                        // Cache DOM elements for high-performance animation & decluttering
                         d._iconEl = el.querySelector('.vehicle-heading-icon');
+                        d._wrapperEl = el.querySelector('.vehicle-token-wrapper');
+                        d._badgeEl = el.querySelector('.vehicle-mini-badge');
+                        d._isHovered = false;
                         const tooltipEl = el.querySelector('.vehicle-hover-tooltip');
                         const pillEl = el.querySelector('.vehicle-circle-pill');
 
@@ -2095,7 +2276,7 @@
                         pillEl.addEventListener('click', (e) => {
                             if (pillDownPos) {
                                 const dist = Math.hypot(e.clientX - pillDownPos.x, e.clientY - pillDownPos.y);
-                                if (dist > 6) {
+                                if (dist > 10) {
                                     e.stopPropagation();
                                     return;
                                 }
@@ -2105,10 +2286,14 @@
                         });
 
                         pillEl.addEventListener('mouseenter', () => {
+                            d._isHovered = true;
+                            el.style.zIndex = '65';
                             if (tooltipEl) tooltipEl.style.display = 'block';
                             pillEl.style.transform = 'scale(1.25)';
                         });
                         pillEl.addEventListener('mouseleave', () => {
+                            d._isHovered = false;
+                            el.style.zIndex = isSelected ? '55' : '25';
                             if (!isSelected && tooltipEl) tooltipEl.style.display = 'none';
                             pillEl.style.transform = 'scale(1)';
                         });
