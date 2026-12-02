@@ -18,6 +18,9 @@ class LocaleController extends Controller
 
         if (in_array($normalized, SetLocale::SUPPORTED_LOCALES, true)) {
             session(['locale' => $normalized]);
+            $request->session()->save();
+
+            return redirect()->back()->withCookie(cookie('cargotrace_locale', $normalized, 60 * 24 * 30));
         }
 
         return redirect()->back();

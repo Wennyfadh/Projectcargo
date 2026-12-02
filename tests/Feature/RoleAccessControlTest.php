@@ -219,4 +219,35 @@ class RoleAccessControlTest extends TestCase
 
         $this->actingAs($this->operator)->getJson(route('customer.map_data'))->assertForbidden();
     }
+
+    public function test_operator_and_customer_can_switch_to_any_supported_non_english_language(): void
+    {
+        // Operator switches to Indonesian (id) and Chinese (zh)
+        $this->actingAs($this->operator)->from(route('shipments.index'))->get(route('locale.switch', 'id'))
+            ->assertRedirect(route('shipments.index'));
+        $this->actingAs($this->operator)->get(route('shipments.index'))
+            ->assertOk()
+            ->assertSee('Penyaringan Pesanan')
+            ->assertSee('Pengiriman Kargo');
+
+        $this->actingAs($this->operator)->from(route('shipments.index'))->get(route('locale.switch', 'zh'))
+            ->assertRedirect(route('shipments.index'));
+        $this->actingAs($this->operator)->get(route('shipments.index'))
+            ->assertOk()
+            ->assertSee('订单审核');
+
+        // Customer switches to Indonesian (id) and Arabic (ar)
+        $this->actingAs($this->customerA)->from(route('customer.portal'))->get(route('locale.switch', 'id'))
+            ->assertRedirect(route('customer.portal'));
+        $this->actingAs($this->customerA)->get(route('customer.portal'))
+            ->assertOk()
+            ->assertSee('Portal & Peta Saya')
+            ->assertSee('Buat Pesanan');
+
+        $this->actingAs($this->customerA)->from(route('customer.portal'))->get(route('locale.switch', 'ar'))
+            ->assertRedirect(route('customer.portal'));
+        $this->actingAs($this->customerA)->get(route('customer.portal'))
+            ->assertOk()
+            ->assertSee('بوابتي والخريطة');
+    }
 }

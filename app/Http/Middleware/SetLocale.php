@@ -35,13 +35,16 @@ class SetLocale
             }
         }
 
-        $locale = session('locale', config('app.locale', 'id'));
+        $locale = session('locale') ?? $request->cookie('cargotrace_locale') ?? config('app.locale', 'id');
         if ($locale === 'cn') {
             $locale = 'zh';
         }
 
         if (in_array($locale, self::SUPPORTED_LOCALES, true)) {
             App::setLocale($locale);
+            if (session('locale') !== $locale) {
+                session(['locale' => $locale]);
+            }
         } else {
             App::setLocale(config('app.locale', 'id'));
         }

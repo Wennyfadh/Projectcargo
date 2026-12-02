@@ -282,7 +282,7 @@
             </div>
 
             <!-- 2. STICKY TOP HEADER WITH SEARCH, OFFICIAL WORLD LANGUAGES SELECTOR & USER MENU -->
-            <header class="sticky top-10 z-10 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 md:px-8 backdrop-blur">
+            <header class="sticky top-10 z-40 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 md:px-8 backdrop-blur">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[.16em] text-ocean-600">CargoTrace · {{ __('messages.app_subtitle') }}</p>
                     <h1 class="text-xl font-black text-navy-900 tracking-tight">@yield('page-title', __('messages.nav.dashboard'))</h1>
@@ -290,10 +290,12 @@
 
                 <div class="flex items-center gap-3">
                     <!-- Search Input -->
-                    <form action="{{ route('shipments.index') }}" method="GET" class="hidden sm:block">
-                        <input name="search" value="{{ request('search') }}" placeholder="{{ __('messages.nav.search_placeholder') }}"
-                               class="w-48 lg:w-60 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-500/10 transition">
-                    </form>
+                    @if(!auth()->user()->isCustomer())
+                        <form action="{{ route('shipments.index') }}" method="GET" class="hidden sm:block">
+                            <input name="search" value="{{ request('search') }}" placeholder="{{ __('messages.nav.search_placeholder') }}"
+                                   class="w-48 lg:w-60 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-500/10 transition">
+                        </form>
+                    @endif
 
                     <!-- BAHASA RESMI DI DUNIA (OFFICIAL WORLD LANGUAGES SELECTOR) -->
                     <div class="relative" id="langDropdownWrapper">
