@@ -14,7 +14,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('api.login');
 Route::post('/register', [AuthController::class, 'register'])->name('api.register');
 
 Route::middleware(['web', 'auth:sanctum,web'])->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/user', [AuthController::class, 'user'])->name('user');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
 
