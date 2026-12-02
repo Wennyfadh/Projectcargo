@@ -19,7 +19,12 @@
                     {{ __('messages.shipments_page.banner_sub') }}
                 </p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                @can('create', \App\Models\Shipment::class)
+                    <a href="{{ route('shipments.create') }}" class="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-extrabold text-navy-950 shadow-md transition hover:bg-cyan-300">
+                        {{ __('messages.rbac.btn_create_shipment') }}
+                    </a>
+                @endcan
                 <span class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-center backdrop-blur">
                     <span class="block text-2xl font-extrabold text-cyan-400">{{ $shipments->total() }}</span>
                     <span class="text-xs uppercase tracking-wider text-slate-300">{{ __('messages.shipments_page.stat_active') }}</span>
@@ -28,6 +33,17 @@
         </div>
         <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-ocean-500/20 blur-2xl"></div>
     </div>
+
+    @if(session('status'))
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
+            ✓ {{ session('status') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 shadow-xs">
+            ⚠ {{ session('error') }}
+        </div>
+    @endif
 
     <!-- Filter & Search Toolbar -->
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -83,7 +99,15 @@
                     {{ $shipments->count() }} / {{ $shipments->total() }} {{ __('messages.shipments_page.stat_active') }}
                 </p>
             </div>
-            <p class="text-xs text-slate-500">{{ __('messages.app_subtitle') }}</p>
+            <p class="text-xs font-semibold text-slate-500">
+                @if(auth()->user()->isAdmin())
+                    <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 border border-indigo-200">🛡️ {{ __('messages.rbac.admin_full_badge') }}</span>
+                @elseif(auth()->user()->isOperator())
+                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 border border-amber-200">📦 {{ __('messages.rbac.operator_ops_badge') }}</span>
+                @else
+                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800 border border-emerald-200">👁️ {{ __('messages.rbac.customer_readonly_badge') }}</span>
+                @endif
+            </p>
         </div>
 
         <div class="overflow-x-auto">
@@ -175,9 +199,25 @@
 
                             <!-- Actions -->
                             <td class="whitespace-nowrap px-6 py-4 text-right">
-                                <a href="{{ route('tracking.show', $shipment) }}" class="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-ocean-700 transition hover:bg-ocean-600 hover:text-white">
-                                    <span>{{ __('messages.shipments_page.btn_track') }}</span>
-                                </a>
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('tracking.show', $shipment) }}" class="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-ocean-700 transition hover:bg-ocean-600 hover:text-white">
+                                        <span>{{ __('messages.shipments_page.btn_track') }}</span>
+                                    </a>
+                                    @can('update', $shipment)
+                                        <a href="{{ route('shipments.edit', $shipment) }}" class="inline-flex items-center gap-1 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-500 hover:text-white">
+                                            <span>{{ __('messages.rbac.btn_update_status') }}</span>
+                                        </a>
+                                    @endcan
+                                    @can('delete', $shipment)
+                                        <form method="POST" action="{{ route('shipments.destroy', $shipment) }}" onsubmit="return confirm('{{ __('messages.rbac.confirm_delete') }}')" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center gap-1 rounded-xl bg-rose-50 border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white cursor-pointer">
+                                                <span>{{ __('messages.rbac.btn_delete') }}</span>
+                                            </button>
+                                        </form>
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
                     @empty

@@ -25,9 +25,15 @@
             <div class="w-full max-w-md">
                 <a href="{{ route('login') }}" class="mb-10 flex items-center gap-3 text-lg font-bold text-[#0b2036] lg:hidden"><span class="grid h-10 w-10 place-items-center rounded-xl bg-cyan-700 text-white">CT</span> CargoTrace</a>
                 <div class="rounded-2xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">
-                    <p class="text-sm font-semibold uppercase tracking-widest text-cyan-700">Welcome back</p>
-                    <h2 class="mt-2 text-3xl font-bold text-slate-900">Sign in to CargoTrace</h2>
-                    <p class="mt-2 text-sm text-slate-500">Use your account to access shipment operations.</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold uppercase tracking-widest text-cyan-700">{{ __('messages.rbac.login_welcome') }}</p>
+                        <div class="flex items-center gap-1 text-[11px] font-bold">
+                            <a href="{{ route('locale.switch', 'id') }}" class="rounded px-2 py-0.5 {{ app()->getLocale() === 'id' ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">ID</a>
+                            <a href="{{ route('locale.switch', 'en') }}" class="rounded px-2 py-0.5 {{ app()->getLocale() === 'en' ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">EN</a>
+                        </div>
+                    </div>
+                    <h2 class="mt-2 text-3xl font-bold text-slate-900">{{ __('messages.rbac.login_title') }}</h2>
+                    <p class="mt-2 text-sm text-slate-500">{{ __('messages.rbac.login_sub') }}</p>
                     @if($errors->any())
                         <div role="alert" class="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ $errors->first() }}</div>
                     @endif
@@ -48,22 +54,31 @@
                     </form>
                 </div>
                 <div class="mt-5 rounded-xl border border-slate-200 bg-white/90 p-4 text-xs leading-5 text-slate-600 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
-                        <span class="font-bold text-slate-800">Akun Demo Cepat · Password: <code class="rounded bg-slate-100 px-1.5 py-0.5 font-bold text-cyan-800">password</code></span>
-                        <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Ready</span>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
+                        <span class="font-bold text-slate-800">{{ __('messages.rbac.login_demo_title') }} <code class="rounded bg-slate-100 px-1.5 py-0.5 font-bold text-cyan-800">password</code></span>
+                        <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">3 Roles</span>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span>Admin: <code>admin@admin.com</code></span>
-                            <button type="button" onclick="fillCreds('admin@admin.com', 'password')" class="rounded bg-slate-100 hover:bg-cyan-100 text-cyan-800 px-2 py-0.5 font-bold transition">Isi Form</button>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                            <div class="min-w-0">
+                                <span class="inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 uppercase">Admin</span>
+                                <span class="ml-1 font-medium text-slate-700 truncate"><code>admin@cargotrace.mayora.co.id</code></span>
+                            </div>
+                            <button type="button" onclick="fillCreds('admin@cargotrace.mayora.co.id', 'password')" class="shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="flex items-center justify-between">
-                            <span>Admin Mayora: <code>admin@cargotrace.com</code></span>
-                            <button type="button" onclick="fillCreds('admin@cargotrace.com', 'password')" class="rounded bg-slate-100 hover:bg-cyan-100 text-cyan-800 px-2 py-0.5 font-bold transition">Isi Form</button>
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                            <div class="min-w-0">
+                                <span class="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">Operator</span>
+                                <span class="ml-1 font-medium text-slate-700 truncate"><code>operator@cargotrace.mayora.co.id</code></span>
+                            </div>
+                            <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="flex items-center justify-between">
-                            <span>Operator: <code>operator@cargotrace.mayora.co.id</code></span>
-                            <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="rounded bg-slate-100 hover:bg-cyan-100 text-cyan-800 px-2 py-0.5 font-bold transition">Isi Form</button>
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                            <div class="min-w-0">
+                                <span class="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 uppercase">Customer</span>
+                                <span class="ml-1 font-medium text-slate-700 truncate"><code>buyer.philippines@puregold.com.ph</code></span>
+                            </div>
+                            <button type="button" onclick="fillCreds('buyer.philippines@puregold.com.ph', 'password')" class="shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
                     </div>
                 </div>

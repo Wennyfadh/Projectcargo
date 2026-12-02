@@ -68,6 +68,7 @@
                         ['route' => 'exceptions.index', 'label' => __('messages.nav.exceptions'), 'icon' => '△', 'roles' => ['admin', 'operator', 'customer']],
                         ['route' => 'carriers.index', 'label' => __('messages.nav.carriers'), 'icon' => '▱', 'roles' => ['admin', 'operator', 'customer']],
                         ['route' => 'reports.index', 'label' => __('messages.nav.reports'), 'icon' => '▤', 'roles' => ['admin', 'operator']],
+                        ['route' => 'admin.oversight', 'label' => __('messages.nav.admin_oversight'), 'icon' => '🛡️', 'roles' => ['admin']],
                     ];
                 @endphp
                 @foreach($navigation as $item)

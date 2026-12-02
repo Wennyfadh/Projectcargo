@@ -33,9 +33,13 @@ Route::middleware(['web', 'auth:sanctum,web'])->group(function () {
         return app(CarrierController::class)->index($request);
     });
 
-    Route::apiResource('carriers', CarrierController::class)->except(['index']);
-    Route::apiResource('locations', LocationController::class);
-    Route::apiResource('shipments', ShipmentController::class)->except(['index']);
+    Route::middleware('role:admin')->group(function () {
+        Route::apiResource('carriers', CarrierController::class)->except(['index'])->names('api.carriers');
+        Route::apiResource('locations', LocationController::class)->except(['index', 'show'])->names('api.locations');
+    });
+    Route::get('/locations', [LocationController::class, 'index'])->name('api.locations.index');
+    Route::get('/locations/{location}', [LocationController::class, 'show'])->name('api.locations.show');
+    Route::apiResource('shipments', ShipmentController::class)->except(['index'])->names('api.shipments');
     Route::get('/shipments/{shipment}/tracking', [TrackingController::class, 'index'])->name('shipments.tracking.index');
     Route::post('/shipments/{shipment}/tracking', [TrackingController::class, 'store'])->name('shipments.tracking.store');
     Route::get('/shipments/{shipment}/exceptions', [ExceptionController::class, 'index'])->name('shipments.exceptions.index');

@@ -37,7 +37,7 @@ class ShipmentPolicy
 
     public function delete(User $user, Shipment $shipment): bool
     {
-        return $user->isAdmin() || $user->isOperator();
+        return $user->isAdmin();
     }
 
     public function restore(User $user, Shipment $shipment): bool

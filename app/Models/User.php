@@ -51,6 +51,16 @@ class User extends Authenticatable
         return $this->role === 'customer';
     }
 
+    public function homeRouteName(): string
+    {
+        return match ($this->role) {
+            'admin' => 'dashboard',
+            'operator' => 'shipments.index',
+            'customer' => 'tracking.index',
+            default => 'dashboard',
+        };
+    }
+
     public function canAccessShipment(Shipment $shipment): bool
     {
         if ($this->isAdmin() || $this->isOperator()) {
