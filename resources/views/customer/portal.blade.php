@@ -317,11 +317,37 @@
     }
 
     // 1. 2D Leaflet Map Engine
-    const custMap = L.map('custMap2D', { worldCopyJump: false, minZoom: 2 }).setView([-2, 115], 3);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; CARTO',
+    const custMap = L.map('custMap2D', {
+        worldCopyJump: false,
+        minZoom: 2,
+        maxZoom: 18,
+        maxBounds: [[-82, -135], [84, 290]],
+        maxBoundsViscosity: 0.95
+    }).setView([-2, 115], 3);
+
+    const custStreetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
         noWrap: true
     }).addTo(custMap);
+
+    const custOsmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+        noWrap: true
+    });
+
+    const custSatelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
+        noWrap: true
+    });
+
+    L.control.layers({
+        'World Street Map': custStreetTiles,
+        'OpenStreetMap': custOsmTiles,
+        'Satellite Imagery': custSatelliteTiles
+    }, null, { position: 'topleft' }).addTo(custMap);
 
     const custLayerGroup = L.layerGroup().addTo(custMap);
     let cust2DItems = [];

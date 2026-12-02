@@ -276,11 +276,21 @@
     let tlCurLng = {{ (float) ($selectedShipment->currentLocation?->longitude ?? $selectedShipment->origin?->longitude ?? 106.8837) }};
 
     // 1. 2D Leaflet Map
-    const tlMap = L.map('tlMap2D', { worldCopyJump: false, minZoom: 2 }).setView(tlOrigin, 3);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; CARTO',
+    const tlMap = L.map('tlMap2D', { worldCopyJump: false, minZoom: 2, maxZoom: 18 }).setView(tlOrigin, 3);
+    const tlStreetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18,
         noWrap: true
     }).addTo(tlMap);
+    const tlOsmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+        noWrap: true
+    });
+    L.control.layers({
+        'World Street Map': tlStreetTiles,
+        'OpenStreetMap': tlOsmTiles
+    }, null, { position: 'topleft' }).addTo(tlMap);
 
     let destLng2D = tlDest[1];
     if (tlOrigin[1] > 90 && destLng2D < -100) destLng2D += 360;
