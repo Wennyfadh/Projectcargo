@@ -579,31 +579,32 @@
             };
         }
 
-        // Multi-Layered 3D Arch Heights (Sleek & Hugged to Globe Surface to Prevent Edge Floating)
+        // Multi-Layered 3D Arch Heights (Compensates Bezier Chord Sag so No Route Ever Dips Underground)
         function getRouteArcAltitude(p) {
             const sLat = (p.origin_latitude !== null && p.origin_latitude !== undefined) ? parseFloat(p.origin_latitude) : -6.1018;
             const sLng = (p.origin_longitude !== null && p.origin_longitude !== undefined) ? parseFloat(p.origin_longitude) : 106.8837;
             const eLat = parseFloat(p.destination_latitude);
             const eLng = parseFloat(p.destination_longitude);
 
-            if (isNaN(sLat) || isNaN(sLng) || isNaN(eLat) || isNaN(eLng)) return 0.06;
+            if (isNaN(sLat) || isNaN(sLng) || isNaN(eLat) || isNaN(eLng)) return 0.18;
 
             const distRad = haversineDistanceRad(sLat, sLng, eLat, eLng); // 0 to PI
-            const distFactor = Math.sin(distRad / 2); // 0 to 1
-            let baseAlt = 0.035 + distFactor * 0.055; // 0.035 to 0.090 for SEA
+            // Bezier chord sag compensation: 1 - cos(theta/2) grows on long intercontinental arcs
+            const sagCompensation = (1 - Math.cos(distRad / 2)) * 0.55;
+            const minSafeAlt = 0.055 + sagCompensation;
 
             if (p.transport_mode === 'AIR') {
-                return (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.22 : 0.15;
+                return Math.max(minSafeAlt + 0.06, (p.shipment_number && p.shipment_number.includes('AIR-02')) ? 0.34 : 0.18);
             }
             if (p.transport_mode === 'ROAD') {
-                return 0.015 + ((p.id % 2) * 0.008);
+                return Math.max(minSafeAlt, 0.035 + ((p.id % 2) * 0.012));
             }
 
-            // SEA: Subtle staggered layers so parallel routes don't collide while staying near ocean surface
-            const staggerOffsets = [-0.012, 0.010, -0.006, 0.015, -0.015, 0.006, -0.009, 0.012];
+            // SEA: Staggered layers safely above Earth's surface
+            const staggerOffsets = [-0.015, 0.018, -0.008, 0.025, -0.012, 0.012, -0.005, 0.020];
             const offset = staggerOffsets[(p.id || 0) % staggerOffsets.length];
 
-            return Math.max(0.03, Math.min(0.11, baseAlt + offset));
+            return Math.max(minSafeAlt, Math.min(0.42, minSafeAlt + 0.02 + offset));
         }
 
         function isNewYorkRoute(point, eLat, eLng) {
