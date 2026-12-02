@@ -509,70 +509,66 @@
     <div class="grid gap-6 lg:grid-cols-12">
         <!-- Left: Tracking History Timeline -->
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7 lg:col-span-7">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">Kronologi Perjalanan (Milestones)</h3>
-                    <p class="text-xs text-slate-500">Catatan milestone logistik dari pabrik Jayanti Tangerang hingga pelabuhan tujuan.</p>
+                    <h3 class="text-lg font-bold text-slate-900">{{ __('messages.timeline_page.title') }}</h3>
+                    <p class="text-xs text-slate-500">{{ __('messages.timeline_page.sub') }}</p>
                 </div>
-                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                    {{ $shipment->trackingEvents->count() }} Recorded Events
-                </span>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('timeline.show', $shipment) }}" class="rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-ocean-700 border border-cyan-200 hover:bg-cyan-100">
+                        ⏱️ {{ __('messages.nav.timeline') }}
+                    </a>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                        {{ $shipment->trackingEvents->count() }} {{ __('messages.timeline_page.recorded_events') }}
+                    </span>
+                </div>
             </div>
 
-            <div class="mt-6 space-y-6">
-                @forelse($shipment->trackingEvents as $event)
-                    <article class="relative flex gap-4 pl-1">
-                        <!-- Vertical line -->
-                        <div class="flex flex-col items-center">
-                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-white shadow-sm {{ $event->is_exception ? 'bg-rose-500 text-white ring-4 ring-rose-100' : ($loop->last ? 'bg-[#00a884] text-white ring-4 ring-teal-100' : 'bg-cyan-600 text-white ring-2 ring-cyan-100') }}">
-                                @if($event->is_exception)
-                                    !
-                                @elseif($loop->last)
-                                    ✓
-                                @else
-                                    •
+            <div class="mt-6">
+                @forelse($shipment->trackingEvents->sortByDesc('event_time')->values() as $event)
+                    @php $isLatest = $loop->first; @endphp
+                    <article class="grid grid-cols-[64px_24px_1fr] gap-2 sm:gap-3">
+                        <!-- Left Column: Date & Time -->
+                        <div class="pb-6 pt-0.5 text-right leading-tight">
+                            <div class="text-xs font-semibold {{ $isLatest ? 'text-emerald-700' : 'text-slate-500' }}">
+                                {{ $event->event_time?->format('d M') ?? '—' }}
+                            </div>
+                            <div class="text-[11px] font-mono {{ $isLatest ? 'text-emerald-600 font-bold' : 'text-slate-400' }}">
+                                {{ $event->event_time?->format('H:i') ?? '—' }}
+                            </div>
+                        </div>
+
+                        <!-- Center Column: Vertical line & dot -->
+                        <div class="relative flex flex-col items-center">
+                            <span class="relative z-10 mt-1.5 flex h-3 w-3 shrink-0 items-center justify-center rounded-full {{ $event->is_exception ? 'bg-rose-500 ring-4 ring-rose-100' : ($isLatest ? 'bg-emerald-500 ring-4 ring-emerald-100' : 'bg-slate-300') }}">
+                                @if($isLatest && !$event->is_exception)
+                                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
                                 @endif
                             </span>
                             @if(! $loop->last)
-                                <div class="w-0.5 grow bg-slate-200"></div>
+                                <div class="w-px flex-1 bg-slate-200"></div>
                             @endif
                         </div>
 
                         <!-- Content -->
-                        <div class="flex-1 pb-6 last:pb-0">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h4 class="font-bold text-slate-900">
-                                    {{ str_replace('_', ' ', $event->event_type) }}
-                                </h4>
-                                <time class="rounded bg-slate-100 px-2 py-0.5 text-xs font-mono font-medium text-slate-600">
-                                    {{ $event->event_time?->format('d M Y, H:i') }}
-                                </time>
-                            </div>
+                        <div class="pb-6 pt-0.5">
+                            <p class="text-sm leading-relaxed {{ $isLatest ? 'font-bold text-emerald-700' : 'text-slate-600' }}">{{ $event->description }}</p>
 
-                            <p class="mt-1 text-sm text-slate-700 leading-relaxed">{{ $event->description }}</p>
-
-                            <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                                <span class="font-semibold text-slate-600">📍 {{ $event->location_name ?? $event->location?->name ?? 'Maritime Location' }}</span>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                                <span>📍 {{ $event->location_name ?? $event->location?->name ?? 'Maritime Location' }}</span>
                                 @if($event->latitude && $event->longitude)
                                     <button type="button"
                                             onclick="focusWaypoint({{ (float)$event->latitude }}, {{ (float)$event->longitude }}, '{{ addslashes($event->location_name ?? $event->event_type) }}')"
-                                            class="inline-flex items-center gap-1 font-semibold text-teal-700 hover:text-teal-900 hover:underline">
-                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
+                                            class="inline-flex items-center gap-1 font-semibold text-teal-700 hover:text-teal-900 hover:underline cursor-pointer">
                                         Lihat Titik di Peta
                                     </button>
                                 @endif
-                                <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                                    Status: {{ str_replace('_', ' ', $event->status) }}
-                                </span>
                             </div>
                         </div>
                     </article>
                 @empty
                     <p class="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">
-                        Belum ada riwayat tracking event yang tercatat untuk shipment ini.
+                        {{ __('messages.timeline_page.no_events') }}
                     </p>
                 @endforelse
             </div>

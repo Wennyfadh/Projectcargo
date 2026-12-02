@@ -51,6 +51,10 @@ class DatabaseSeeder extends Seeder
             // 9. Immutable Audit Trail
             $this->call(AuditLogSeeder::class);
             $this->command?->info('✓ Audit Logs seeded.');
+
+            // 10. Customer Orders & Screening Queue
+            $this->call(CustomerOrderSeeder::class);
+            $this->command?->info('✓ Customer Orders (Pending Review, Approved, Rejected) seeded.');
         });
 
         $this->command?->info('========================================================================');

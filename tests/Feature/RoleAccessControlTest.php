@@ -83,7 +83,7 @@ class RoleAccessControlTest extends TestCase
         $this->post('/logout');
 
         $this->post('/login', ['email' => 'buyer.a@mayora.test', 'password' => 'password'])
-            ->assertRedirect(route('tracking.index'));
+            ->assertRedirect(route('customer.portal'));
     }
 
     public function test_admin_has_full_access_including_oversight_and_delete(): void
@@ -116,5 +116,92 @@ class RoleAccessControlTest extends TestCase
         $this->actingAs($this->customerA)->delete(route('shipments.destroy', $this->shipmentA))->assertForbidden();
         $this->actingAs($this->customerA)->get(route('reports.index'))->assertForbidden();
         $this->actingAs($this->customerA)->get(route('admin.oversight'))->assertForbidden();
+    }
+
+    public function test_timeline_is_scoped_by_role_and_supports_realtime_operator_updates(): void
+    {
+        // Customer A can view own timeline & JSON events, but gets 403 on Customer B's timeline or posting events
+        $this->actingAs($this->customerA)->get(route('timeline.show', $this->shipmentA))->assertOk();
+        $this->actingAs($this->customerA)->getJson(route('timeline.events', $this->shipmentA))->assertOk();
+        $this->actingAs($this->customerA)->get(route('timeline.show', $this->shipmentB))->assertForbidden();
+        $this->actingAs($this->customerA)->postJson(route('timeline.events.store', $this->shipmentA), [
+            'event_type' => 'SORTING_PROCESS',
+            'description' => 'Unauthorized update',
+        ])->assertForbidden();
+
+        // Operator can view & add real-time chronological events
+        $this->actingAs($this->operator)->postJson(route('timeline.events.store', $this->shipmentA), [
+            'event_type' => 'SORTING_PROCESS',
+            'description' => 'Pesanan Kopiko diproses di lokasi sortir Hub Tangerang.',
+        ])->assertOk()->assertJsonFragment([
+            'description' => 'Pesanan Kopiko diproses di lokasi sortir Hub Tangerang.',
+        ]);
+
+        // Admin can view all timelines and events
+        $this->actingAs($this->admin)->get(route('timeline.show', $this->shipmentB))->assertOk();
+    }
+
+    public function test_customer_order_creation_and_operator_screening_workflow(): void
+    {
+        $destId = $this->shipmentA->destination_location_id;
+        $origId = $this->shipmentA->origin_location_id;
+        $carrierId = $this->shipmentA->carrier_id;
+
+        // Customer accesses dedicated portal and submits an order (enters pending_review, NOT active shipment)
+        $this->actingAs($this->customerA)->get(route('customer.portal'))->assertOk();
+        $this->actingAs($this->customerA)->post(route('customer.orders.store'), [
+            'destination_location_id' => $destId,
+            'product_sku' => 'KPK-100-POUCH',
+            'product_name' => 'Kopiko Real Coffee Candy 100g Pouch',
+            'quantity' => 500,
+            'gross_weight_kg' => 2500,
+            'preferred_transport_mode' => 'SEA',
+            'customer_notes' => 'Test order Kopiko',
+        ])->assertRedirect(route('customer.orders.index'));
+
+        $this->assertDatabaseHas('customer_orders', [
+            'customer_id' => $this->customerA->id,
+            'product_sku' => 'KPK-100-POUCH',
+            'status' => 'pending_review',
+            'shipment_id' => null,
+        ]);
+
+        // Customer cannot access screening queue, Operator cannot access customer portal
+        $this->actingAs($this->customerA)->get(route('orders.screening.index'))->assertForbidden();
+        $this->actingAs($this->operator)->get(route('customer.portal'))->assertForbidden();
+
+        // Operator screens and approves the order -> creates active Shipment
+        $order = \App\Models\CustomerOrder::where('customer_id', $this->customerA->id)->latest('id')->first();
+        $this->actingAs($this->operator)->post(route('orders.screening.approve', $order), [
+            'origin_location_id' => $origId,
+            'carrier_id' => $carrierId,
+            'transport_mode' => 'SEA',
+            'review_notes' => 'Verified & dispatched.',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame('approved', $order->status);
+        $this->assertSame($this->operator->id, $order->reviewed_by);
+        $this->assertNotNull($order->shipment_id);
+        $this->assertDatabaseHas('shipments', ['id' => $order->shipment_id, 'customer_id' => $this->customerA->id]);
+
+        // Test rejection flow on a second order
+        $this->actingAs($this->customerA)->post(route('customer.orders.store'), [
+            'destination_location_id' => $destId,
+            'product_sku' => 'BNG-20-BOX',
+            'product_name' => 'Beng-Beng Wafer 20g',
+            'quantity' => 20,
+            'gross_weight_kg' => 100,
+            'preferred_transport_mode' => 'AIR',
+        ])->assertRedirect(route('customer.orders.index'));
+
+        $order2 = \App\Models\CustomerOrder::where('customer_id', $this->customerA->id)->latest('id')->first();
+        $this->actingAs($this->admin)->post(route('orders.screening.reject', $order2), [
+            'review_notes' => 'Minimum air cargo order is 200 cartons.',
+        ])->assertRedirect();
+
+        $order2->refresh();
+        $this->assertSame('rejected', $order2->status);
+        $this->assertNull($order2->shipment_id);
     }
 }

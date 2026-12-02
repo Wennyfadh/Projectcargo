@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class CustomerOrder extends Model
+{
+    use HasFactory;
+
+    public const STATUS_PENDING_REVIEW = 'pending_review';
+    public const STATUS_APPROVED = 'approved';
+    public const STATUS_REJECTED = 'rejected';
+
+    protected $fillable = [
+        'order_number',
+        'customer_id',
+        'destination_location_id',
+        'product_sku',
+        'product_name',
+        'quantity',
+        'gross_weight_kg',
+        'preferred_transport_mode',
+        'customer_notes',
+        'status',
+        'reviewed_by',
+        'reviewed_at',
+        'review_notes',
+        'shipment_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'quantity' => 'integer',
+            'gross_weight_kg' => 'float',
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(User::class, 'customer_id');
+    }
+
+    public function destination()
+    {
+        return $this->belongsTo(Location::class, 'destination_location_id');
+    }
+
+    public function reviewer()
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function shipment()
+    {
+        return $this->belongsTo(Shipment::class, 'shipment_id');
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin() || $user->isOperator()) {
+            return $query;
+        }
+
+        if ($user->isCustomer()) {
+            return $query->where('customer_id', $user->id);
+        }
+
+        return $query->whereRaw('0 = 1');
+    }
+
+    public function isPendingReview(): bool
+    {
+        return $this->status === self::STATUS_PENDING_REVIEW;
+    }
+}

@@ -3,9 +3,12 @@
 use App\Http\Controllers\Web\AdminOversightController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CurrencyController;
+use App\Http\Controllers\Web\CustomerPortalController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\LocaleController;
+use App\Http\Controllers\Web\OrderScreeningController;
 use App\Http\Controllers\Web\ShipmentController;
+use App\Http\Controllers\Web\TimelineController;
 use Illuminate\Support\Facades\Route;
 
 // Public Locale Switcher for 7 World Languages
@@ -30,16 +33,33 @@ Route::middleware('auth')->group(function () {
     Route::get('/tracking', [DashboardController::class, 'tracking'])->name('tracking.index');
     Route::get('/tracking/{shipment}', [DashboardController::class, 'trackingShow'])->name('tracking.show');
     Route::get('/tracking/{shipment}/data', [DashboardController::class, 'trackingData'])->name('tracking.data');
+    Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.index');
+    Route::get('/timeline/{shipment}', [TimelineController::class, 'index'])->name('timeline.show');
+    Route::get('/timeline/{shipment}/events', [TimelineController::class, 'events'])->name('timeline.events');
     Route::get('/exceptions', [DashboardController::class, 'exceptions'])->name('exceptions.index');
     Route::get('/carriers', [DashboardController::class, 'carriers'])->name('carriers.index');
 
-    // Admin & Operator operational routes (create & update shipments + reports)
+    // Customer-dedicated portal, order creation, and profile routes
+    Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
+        Route::get('/portal', [CustomerPortalController::class, 'portal'])->name('portal');
+        Route::get('/orders', [CustomerPortalController::class, 'ordersIndex'])->name('orders.index');
+        Route::get('/orders/create', [CustomerPortalController::class, 'ordersCreate'])->name('orders.create');
+        Route::post('/orders', [CustomerPortalController::class, 'ordersStore'])->name('orders.store');
+        Route::get('/profile', [CustomerPortalController::class, 'profile'])->name('profile');
+        Route::put('/profile', [CustomerPortalController::class, 'profileUpdate'])->name('profile.update');
+    });
+
+    // Admin & Operator operational routes (create & update shipments, order screening + reports)
     Route::middleware('role:admin,operator')->group(function () {
         Route::get('/reports', [DashboardController::class, 'reports'])->name('reports.index');
+        Route::get('/orders/screening', [OrderScreeningController::class, 'index'])->name('orders.screening.index');
+        Route::post('/orders/screening/{order}/approve', [OrderScreeningController::class, 'approve'])->name('orders.screening.approve');
+        Route::post('/orders/screening/{order}/reject', [OrderScreeningController::class, 'reject'])->name('orders.screening.reject');
         Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
         Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
         Route::get('/shipments/{shipment}/edit', [ShipmentController::class, 'edit'])->name('shipments.edit');
         Route::put('/shipments/{shipment}', [ShipmentController::class, 'update'])->name('shipments.update');
+        Route::post('/timeline/{shipment}/events', [TimelineController::class, 'storeEvent'])->name('timeline.events.store');
     });
 
     // Admin-only routes (delete shipments + operator oversight & user management)

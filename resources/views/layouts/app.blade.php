@@ -54,31 +54,51 @@
     <div class="min-h-screen lg:flex">
         <!-- Sidebar Navigation -->
         <aside class="flex w-full flex-col bg-navy-900 text-slate-300 lg:fixed lg:inset-y-0 lg:w-56 z-30">
-            <a href="{{ route('dashboard') }}" class="flex h-16 items-center gap-3 border-b border-white/10 px-5 text-lg font-bold text-white">
+            <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-white/10 px-5 text-lg font-bold text-white">
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-ocean-600 font-black text-navy-950 shadow-md">CT</span>
                 <span class="tracking-tight">CargoTrace</span>
             </a>
             <nav class="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-y-auto">
                 @php
-                    $navigation = [
-                        ['route' => 'dashboard', 'label' => __('messages.nav.dashboard'), 'icon' => '▦', 'roles' => ['admin', 'operator', 'customer']],
-                        ['route' => 'shipments.index', 'label' => __('messages.nav.shipments'), 'icon' => '◇', 'roles' => ['admin', 'operator', 'customer']],
-                        ['route' => 'currency.index', 'label' => __('messages.nav.currency'), 'icon' => '💱', 'roles' => ['admin', 'operator', 'customer']],
-                        ['route' => 'tracking.index', 'label' => __('messages.nav.tracking'), 'icon' => '⌖', 'roles' => ['admin', 'operator', 'customer']],
-                        ['route' => 'exceptions.index', 'label' => __('messages.nav.exceptions'), 'icon' => '△', 'roles' => ['admin', 'operator', 'customer']],
-                        ['route' => 'carriers.index', 'label' => __('messages.nav.carriers'), 'icon' => '▱', 'roles' => ['admin', 'operator', 'customer']],
-                        ['route' => 'reports.index', 'label' => __('messages.nav.reports'), 'icon' => '▤', 'roles' => ['admin', 'operator']],
-                        ['route' => 'admin.oversight', 'label' => __('messages.nav.admin_oversight'), 'icon' => '🛡️', 'roles' => ['admin']],
-                    ];
+                    $pendingOrderCount = (auth()->user()->isAdmin() || auth()->user()->isOperator())
+                        ? \App\Models\CustomerOrder::where('status', \App\Models\CustomerOrder::STATUS_PENDING_REVIEW)->count()
+                        : 0;
+
+                    if (auth()->user()->isCustomer()) {
+                        $navigation = [
+                            ['route' => 'customer.portal', 'label' => __('messages.nav.customer_portal'), 'icon' => '🏠', 'badge' => 0],
+                            ['route' => 'customer.orders.create', 'label' => __('messages.nav.customer_create_order'), 'icon' => '🛒', 'badge' => 0],
+                            ['route' => 'customer.orders.index', 'label' => __('messages.nav.customer_orders'), 'icon' => '📦', 'badge' => 0],
+                            ['route' => 'timeline.index', 'label' => __('messages.nav.customer_timeline'), 'icon' => '⏱️', 'badge' => 0],
+                            ['route' => 'customer.profile', 'label' => __('messages.nav.customer_profile'), 'icon' => '👤', 'badge' => 0],
+                        ];
+                    } else {
+                        $allInternalNav = [
+                            ['route' => 'dashboard', 'label' => __('messages.nav.dashboard'), 'icon' => '▦', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'orders.screening.index', 'label' => __('messages.nav.order_screening'), 'icon' => '✅', 'roles' => ['admin', 'operator'], 'badge' => $pendingOrderCount],
+                            ['route' => 'shipments.index', 'label' => __('messages.nav.shipments'), 'icon' => '◇', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'currency.index', 'label' => __('messages.nav.currency'), 'icon' => '💱', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'tracking.index', 'label' => __('messages.nav.tracking'), 'icon' => '⌖', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'timeline.index', 'label' => __('messages.nav.timeline'), 'icon' => '⏱️', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'exceptions.index', 'label' => __('messages.nav.exceptions'), 'icon' => '△', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'carriers.index', 'label' => __('messages.nav.carriers'), 'icon' => '▱', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'reports.index', 'label' => __('messages.nav.reports'), 'icon' => '▤', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'admin.oversight', 'label' => __('messages.nav.admin_oversight'), 'icon' => '🛡️', 'roles' => ['admin'], 'badge' => 0],
+                        ];
+                        $navigation = array_filter($allInternalNav, fn ($item) => in_array(auth()->user()->role, $item['roles'], true));
+                    }
                 @endphp
                 @foreach($navigation as $item)
-                    @if(in_array(auth()->user()->role, $item['roles'], true))
-                        <a href="{{ route($item['route']) }}"
-                           class="nav-link flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs($item['route']) || ($item['route'] === 'tracking.index' && request()->routeIs('tracking.show')) ? 'active' : '' }}">
+                    <a href="{{ route($item['route']) }}"
+                       class="nav-link flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs($item['route']) || ($item['route'] === 'tracking.index' && request()->routeIs('tracking.show')) || ($item['route'] === 'timeline.index' && request()->routeIs('timeline.show')) ? 'active' : '' }}">
+                        <span class="flex items-center gap-3">
                             <span class="w-5 text-center text-lg">{{ $item['icon'] }}</span>
-                            {{ $item['label'] }}
-                        </a>
-                    @endif
+                            <span>{{ $item['label'] }}</span>
+                        </span>
+                        @if(($item['badge'] ?? 0) > 0)
+                            <span class="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-navy-950">{{ $item['badge'] }}</span>
+                        @endif
+                    </a>
                 @endforeach
             </nav>
             <div class="hidden border-t border-white/10 p-4 lg:block">

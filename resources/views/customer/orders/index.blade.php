@@ -1,0 +1,93 @@
+@extends('layouts.app')
+
+@section('title', __('messages.page_titles.customer_orders'))
+@section('page-title', __('messages.nav.customer_orders'))
+
+@section('content')
+<div class="space-y-6 p-5 md:p-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900">{{ __('messages.nav.customer_orders') }}</h2>
+            <p class="text-sm text-slate-500">Pantau status penyaringan pesanan dan pengiriman aktif milik {{ auth()->user()->company_name ?? auth()->user()->name }}.</p>
+        </div>
+        <a href="{{ route('customer.orders.create') }}" class="rounded-xl bg-ocean-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-ocean-700">
+            🛒 {{ __('messages.nav.customer_create_order') }}
+        </a>
+    </div>
+
+    @if(session('status'))
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            ✓ {{ session('status') }}
+        </div>
+    @endif
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3.5">No. Pesanan</th>
+                        <th class="px-5 py-3.5">Produk & Kuantitas</th>
+                        <th class="px-5 py-3.5">Tujuan & Moda</th>
+                        <th class="px-5 py-3.5">Status Penyaringan</th>
+                        <th class="px-5 py-3.5">Catatan Tim Mayora</th>
+                        <th class="px-5 py-3.5 text-right">Lacak Paket</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($orders as $order)
+                        <tr class="hover:bg-slate-50">
+                            <td class="whitespace-nowrap px-5 py-4 font-mono font-bold text-slate-900">
+                                {{ $order->order_number }}
+                                <div class="text-[11px] font-normal text-slate-400">{{ $order->created_at?->format('d M Y H:i') }}</div>
+                            </td>
+                            <td class="px-5 py-4">
+                                <div class="font-semibold text-slate-900">{{ $order->product_name }}</div>
+                                <div class="text-xs text-slate-500">{{ $order->product_sku }} · {{ number_format($order->quantity) }} Karton ({{ number_format($order->gross_weight_kg) }} Kg)</div>
+                            </td>
+                            <td class="px-5 py-4 text-xs">
+                                <div class="font-semibold text-slate-800">{{ $order->destination?->name }}</div>
+                                <div class="text-slate-500">{{ $order->preferred_transport_mode }}</div>
+                            </td>
+                            <td class="whitespace-nowrap px-5 py-4">
+                                @if($order->status === 'pending_review')
+                                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">⏳ {{ __('messages.orders_page.status_pending_review') }}</span>
+                                @elseif($order->status === 'approved')
+                                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">✅ {{ __('messages.orders_page.status_approved') }}</span>
+                                @else
+                                    <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800">✕ {{ __('messages.orders_page.status_rejected') }}</span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-4 text-xs text-slate-600 max-w-xs">
+                                {{ $order->review_notes ?? 'Menunggu verifikasi operator/admin.' }}
+                                @if($order->reviewed_at)
+                                    <div class="mt-0.5 text-[10px] text-slate-400">{{ $order->reviewer?->name }} · {{ $order->reviewed_at->format('d M Y H:i') }}</div>
+                                @endif
+                            </td>
+                            <td class="whitespace-nowrap px-5 py-4 text-right">
+                                @if($order->shipment)
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('timeline.show', $order->shipment) }}" class="rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
+                                            ⏱️ Timeline
+                                        </a>
+                                        <a href="{{ route('tracking.show', $order->shipment) }}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
+                                            ⌖ Peta
+                                        </a>
+                                    </div>
+                                @else
+                                    <span class="text-xs text-slate-400">Belum aktif</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">{{ __('messages.orders_page.no_orders') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if($orders->hasPages())
+            <div class="border-t border-slate-100 bg-slate-50 px-6 py-4">{{ $orders->links() }}</div>
+        @endif
+    </section>
+</div>
+@endsection

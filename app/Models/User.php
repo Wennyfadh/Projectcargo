@@ -56,9 +56,14 @@ class User extends Authenticatable
         return match ($this->role) {
             'admin' => 'dashboard',
             'operator' => 'shipments.index',
-            'customer' => 'tracking.index',
+            'customer' => 'customer.portal',
             default => 'dashboard',
         };
+    }
+
+    public function customerOrders()
+    {
+        return $this->hasMany(CustomerOrder::class, 'customer_id');
     }
 
     public function canAccessShipment(Shipment $shipment): bool
