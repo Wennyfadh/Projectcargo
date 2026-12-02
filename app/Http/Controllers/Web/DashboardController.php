@@ -21,8 +21,12 @@ class DashboardController extends Controller
     ) {
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|\Illuminate\Http\RedirectResponse
     {
+        if ($request->user()->isCustomer()) {
+            return redirect()->route('customer.portal');
+        }
+
         $query = Shipment::query()->visibleTo($request->user());
         $shipments = (clone $query)
             ->with(['carrier', 'customer', 'origin', 'destination', 'currentLocation', 'exceptions'])
