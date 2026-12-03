@@ -267,6 +267,7 @@
 @if($selectedShipment)
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+@include('partials.registered-places-script')
 <script>
     const tlOrigin = [{{ (float) ($selectedShipment->origin?->latitude ?? -6.1018) }}, {{ (float) ($selectedShipment->origin?->longitude ?? 106.8837) }}];
     const tlDest = [{{ (float) ($selectedShipment->destination?->latitude ?? -6.1018) }}, {{ (float) ($selectedShipment->destination?->longitude ?? 106.8837) }}];
@@ -302,8 +303,9 @@
         noWrap: true
     });
     const tlSatelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
-        attribution: '',
-        maxNativeZoom: 18,
+        attribution: '&copy; CARTO',
+        subdomains: 'abcd',
+        maxNativeZoom: 19,
         maxZoom: tlMaxZoom,
         noWrap: true
     });
@@ -319,12 +321,13 @@
         }
     });
 
+    const tlPlacesLayer = renderCargoTracePlaces2D(tlMap);
     const tlSatLabel = @json(__('messages.dashboard.map.satellite_hybrid'));
     L.control.layers({
         'World Street Map': tlStreetTiles,
         'OpenStreetMap': tlOsmTiles,
         [tlSatLabel]: tlSatelliteTiles
-    }, null, { position: 'topleft' }).addTo(tlMap);
+    }, tlPlacesLayer ? { '🏪 Tempat & Toko Terdaftar': tlPlacesLayer } : null, { position: 'topleft' }).addTo(tlMap);
 
     tlMap.on('baselayerchange', (e) => {
         if (e.layer === tlSatelliteTiles) {
@@ -413,6 +416,12 @@
                     lng: (tlOrigin[1] + tlDest[1]) / 2,
                     altitude: 2.0
                 }, 0);
+                if (tlGlobe.controls) {
+                    tlGlobe.controls().minDistance = 104;
+                    tlGlobe.controls().maxDistance = 520;
+                    tlGlobe.controls().zoomSpeed = 1.25;
+                }
+                applyCargoTraceGlobeLabels(tlGlobe);
             }
         } else {
             const isSat = mode === 'SATELLITE';

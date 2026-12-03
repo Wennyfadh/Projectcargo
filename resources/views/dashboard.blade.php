@@ -441,6 +441,7 @@
 
 @push('scripts')
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    @include('partials.registered-places-script')
     <script>
         const statusData = @json($statusBreakdown);
         const carrierData = @json($carrierBreakdown);
@@ -506,8 +507,9 @@
         });
 
         const satelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
-            attribution: '',
-            maxNativeZoom: 18,
+            attribution: '&copy; CARTO',
+            subdomains: 'abcd',
+            maxNativeZoom: 19,
             maxZoom: mapMaxZoom,
             noWrap: true
         });
@@ -523,13 +525,14 @@
             }
         });
 
+        const places2DLayer = renderCargoTracePlaces2D(map);
         const satLayerLabel = @json(__('messages.dashboard.map.satellite_hybrid'));
         L.control.layers({
             'World Street Map': streetTiles,
             'Voyager (Carto)': voyagerTiles,
             'OpenStreetMap': osmTiles,
             [satLayerLabel]: satelliteTiles
-        }, null, { position: 'topleft' }).addTo(map);
+        }, places2DLayer ? { '🏪 Tempat & Toko Terdaftar': places2DLayer } : null, { position: 'topleft' }).addTo(map);
 
         map.on('baselayerchange', (e) => {
             if (e.layer === satelliteTiles) {
@@ -1466,12 +1469,16 @@
             // Centered on Indonesia / Southeast Asia global trade hub
             globeInstance.pointOfView({ lat: -2, lng: 118, altitude: 2.2 }, 0);
 
-            // Responsive & fluid controls config
+            // Responsive & fluid controls config (Deep Zoom enabled)
             globeInstance.controls().autoRotate = true;
             globeInstance.controls().autoRotateSpeed = 0.65;
             globeInstance.controls().enableDamping = true;
             globeInstance.controls().dampingFactor = 0.12;
             globeInstance.controls().rotateSpeed = 1.35;
+            globeInstance.controls().minDistance = 104;
+            globeInstance.controls().maxDistance = 520;
+            globeInstance.controls().zoomSpeed = 1.25;
+            applyCargoTraceGlobeLabels(globeInstance);
 
             let autoRotateTimeout = null;
             globeContainer.addEventListener('pointerdown', () => {

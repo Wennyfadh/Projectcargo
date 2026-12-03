@@ -232,6 +232,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+@include('partials.registered-places-script')
 <script>
     const custMapApiUrl = @json(route('customer.map_data'));
     let custRoutes = @json($routePoints);
@@ -363,8 +364,9 @@
     });
 
     const custSatelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
-        attribution: '',
-        maxNativeZoom: 18,
+        attribution: '&copy; CARTO',
+        subdomains: 'abcd',
+        maxNativeZoom: 19,
         maxZoom: custMaxZoom,
         noWrap: true
     });
@@ -380,12 +382,13 @@
         }
     });
 
+    const custPlacesLayer = renderCargoTracePlaces2D(custMap);
     const custSatLabel = @json(__('messages.dashboard.map.satellite_hybrid'));
     L.control.layers({
         'World Street Map': custStreetTiles,
         'OpenStreetMap': custOsmTiles,
         [custSatLabel]: custSatelliteTiles
-    }, null, { position: 'topleft' }).addTo(custMap);
+    }, custPlacesLayer ? { '🏪 Tempat & Toko Terdaftar': custPlacesLayer } : null, { position: 'topleft' }).addTo(custMap);
 
     custMap.on('baselayerchange', (e) => {
         if (e.layer === custSatelliteTiles) {
@@ -688,7 +691,11 @@
                 custGlobe.controls().autoRotate = true;
                 custGlobe.controls().autoRotateSpeed = 0.6;
                 custGlobe.controls().rotateSpeed = 1.25;
+                custGlobe.controls().minDistance = 104;
+                custGlobe.controls().maxDistance = 520;
+                custGlobe.controls().zoomSpeed = 1.25;
                 custGlobe.pointOfView({ lat: 5, lng: 112, altitude: 2.1 }, 0);
+                applyCargoTraceGlobeLabels(custGlobe);
             }
             renderCustomer3DGlobe();
         } else {

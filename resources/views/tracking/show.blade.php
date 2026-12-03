@@ -683,6 +683,7 @@
 @push('scripts')
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    @include('partials.registered-places-script')
     <script>
         // 3D Globe Global State (Hoisted to top of script)
         var detailGlobeInstance = null;
@@ -758,8 +759,9 @@
         });
 
         const satelliteLabelsLayer = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
-            attribution: '',
-            maxNativeZoom: 18,
+            attribution: '&copy; CARTO',
+            subdomains: 'abcd',
+            maxNativeZoom: 19,
             maxZoom: detailMaxZoom,
             noWrap: true
         });
@@ -776,13 +778,14 @@
         });
 
         // Layer control
+        const detailPlacesLayer = renderCargoTracePlaces2D(map);
         const detailSatLabel = @json(__('messages.dashboard.map.satellite_hybrid'));
         L.control.layers({
             'Street Map (Clean)': streetLayer,
             'OpenStreetMap': osmLayer,
             'Voyager (Carto)': voyagerLayer,
             [detailSatLabel]: satelliteLayer
-        }, null, { position: 'topleft' }).addTo(map);
+        }, detailPlacesLayer ? { '🏪 Tempat & Toko Terdaftar': detailPlacesLayer } : null, { position: 'topleft' }).addTo(map);
 
         map.on('baselayerchange', (e) => {
             if (e.layer === satelliteLayer) {
@@ -1411,6 +1414,10 @@
             detailGlobeInstance.controls().autoRotateSpeed = 0.6;
             detailGlobeInstance.controls().enableDamping = true;
             detailGlobeInstance.controls().dampingFactor = 0.08;
+            detailGlobeInstance.controls().minDistance = 104;
+            detailGlobeInstance.controls().maxDistance = 520;
+            detailGlobeInstance.controls().zoomSpeed = 1.25;
+            applyCargoTraceGlobeLabels(detailGlobeInstance);
 
             detailGlobeContainer.addEventListener('pointerdown', () => {
                 if (isDetailGlobeAutoRotating && detailGlobeInstance) {
