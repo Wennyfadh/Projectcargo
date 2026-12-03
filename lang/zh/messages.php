@@ -473,5 +473,9 @@ return array (
     'phone_placeholder' => '例如：+62 812-3456-7890',
     'register_customer_btn' => '注册并进入客户门户',
     'support_note' => '需要登录协助？请联系 Mayora 全球物流支持：logistics@mayora.co.id · +62-21-5655320',
+    'theme_galaxy' => '银河地球模式',
+    'theme_light' => '经典白色模式',
+    'live_network_badge' => '实时网络：全球多式联运覆盖',
+    'network_online' => '网络在线',
   ),
 );

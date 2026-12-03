@@ -464,5 +464,9 @@ return [
         'phone_placeholder' => 'Contoh: +62 812-3456-7890',
         'register_customer_btn' => 'Daftar & Masuk Portal Customer',
         'support_note' => 'Butuh bantuan akses? Hubungi Mayora Global Logistics Support: logistics@mayora.co.id · +62-21-5655320',
+        'theme_galaxy' => 'Mode Globe Galaxy',
+        'theme_light' => 'Mode Putih Biasa',
+        'live_network_badge' => 'Jaringan Aktif: Cakupan Multi-Moda Global',
+        'network_online' => 'JARINGAN ONLINE',
     ],
 ];

@@ -464,5 +464,9 @@ return [
         'phone_placeholder' => 'e.g., +62 812-3456-7890',
         'register_customer_btn' => 'Register & Enter Customer Portal',
         'support_note' => 'Need access assistance? Contact Mayora Global Logistics Support: logistics@mayora.co.id · +62-21-5655320',
+        'theme_galaxy' => 'Galaxy Globe Mode',
+        'theme_light' => 'Classic Light Mode',
+        'live_network_badge' => 'Live Network: Worldwide Multi-Modal Coverage',
+        'network_online' => 'NETWORK ONLINE',
     ],
 ];

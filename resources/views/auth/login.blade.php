@@ -1,35 +1,247 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign in · CargoTrace</title>
+    <title>{{ __('messages.rbac.login_title') }} · CargoTrace</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style>
+    <script src="{{ asset('vendor/globe/globe.gl.min.js') }}"></script>
+    <script>
+        if (typeof Globe === 'undefined') {
+            document.write('<script src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js"><\/script>');
+        }
+    </script>
+    <style>
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* Galaxy & 3D Globe Mode */
+        body.theme-galaxy {
+            background-color: #020611;
+            color: #e2e8f0;
+        }
+
+        #galaxy-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+            background:
+                radial-gradient(circle at 36% 48%, rgba(14, 165, 233, 0.22) 0%, rgba(15, 23, 42, 0.45) 38%, rgba(2, 6, 17, 0.96) 76%),
+                radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+                #020611;
+            overflow: hidden;
+        }
+
+        body.theme-galaxy #galaxy-bg-layer {
+            opacity: 1;
+        }
+
+        body.theme-galaxy .hero-panel {
+            background: transparent !important;
+        }
+
+        body.theme-galaxy .hero-decor-ring {
+            display: none;
+        }
+
+        body.theme-galaxy .auth-card {
+            background: rgba(7, 15, 30, 0.78) !important;
+            border-color: rgba(56, 189, 248, 0.26) !important;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 32px rgba(14, 165, 233, 0.12) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            color: #f1f5f9 !important;
+        }
+
+        body.theme-galaxy .auth-card h2 {
+            color: #ffffff !important;
+        }
+
+        body.theme-galaxy .auth-card p.text-slate-500,
+        body.theme-galaxy .auth-card .support-note {
+            color: #94a3b8 !important;
+        }
+
+        body.theme-galaxy .auth-card label {
+            color: #cbd5e1 !important;
+        }
+
+        body.theme-galaxy .auth-card input:not([type="checkbox"]) {
+            background-color: rgba(15, 23, 42, 0.78) !important;
+            border-color: rgba(56, 189, 248, 0.25) !important;
+            color: #f8fafc !important;
+        }
+
+        body.theme-galaxy .auth-card input::placeholder {
+            color: #64748b !important;
+        }
+
+        body.theme-galaxy .auth-tabs-wrap {
+            background-color: rgba(15, 23, 42, 0.85) !important;
+            border: 1px solid rgba(56, 189, 248, 0.18);
+        }
+
+        body.theme-galaxy .auth-tab-active {
+            background-color: rgba(14, 116, 144, 0.45) !important;
+            color: #e0f2fe !important;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        body.theme-galaxy .auth-tab-idle {
+            color: #94a3b8 !important;
+        }
+
+        body.theme-galaxy .register-hint-box {
+            background-color: rgba(8, 51, 68, 0.45) !important;
+            border-color: rgba(34, 211, 238, 0.28) !important;
+            color: #cffafe !important;
+        }
+
+        body.theme-galaxy .demo-card {
+            background: rgba(7, 15, 30, 0.74) !important;
+            border-color: rgba(56, 189, 248, 0.22) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #cbd5e1 !important;
+        }
+
+        body.theme-galaxy .demo-card .demo-title {
+            color: #f1f5f9 !important;
+        }
+
+        body.theme-galaxy .demo-card .demo-row {
+            background-color: rgba(15, 23, 42, 0.7) !important;
+            border-color: rgba(51, 65, 85, 0.65) !important;
+        }
+
+        body.theme-galaxy .demo-card .demo-email {
+            color: #e2e8f0 !important;
+        }
+
+        body.theme-galaxy .demo-card .demo-fill-btn {
+            background-color: rgba(14, 116, 144, 0.35) !important;
+            border-color: rgba(34, 211, 238, 0.35) !important;
+            color: #a5f3fc !important;
+        }
+
+        body.theme-galaxy .mobile-brand {
+            color: #ffffff !important;
+        }
+
+        body.theme-galaxy .locale-pill-idle {
+            background-color: rgba(15, 23, 42, 0.8) !important;
+            color: #cbd5e1 !important;
+        }
+
+        body.theme-galaxy .galaxy-telemetry-card {
+            display: block !important;
+        }
+
+        body:not(.theme-galaxy) .galaxy-telemetry-card {
+            display: none !important;
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800">
-    <main class="grid min-h-screen lg:grid-cols-2">
-        <section class="relative hidden overflow-hidden bg-[#0b2036] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-            <div class="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-cyan-300/20"></div>
-            <div class="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-cyan-300/20"></div>
-            <a href="{{ route('login') }}" class="relative flex items-center gap-3 text-xl font-bold"><span class="grid h-11 w-11 place-items-center rounded-xl bg-cyan-600">CT</span> CargoTrace</a>
-            <div class="relative max-w-xl">
-                <p class="mb-4 text-xs font-bold uppercase tracking-[.25em] text-cyan-300">Mayora global logistics</p>
-                <h1 class="text-5xl font-bold leading-tight">Visibility for every shipment, from origin to destination.</h1>
-                <p class="mt-5 max-w-lg text-lg leading-8 text-slate-300">Track ocean freight, monitor delivery performance, and keep your logistics team aligned in one place.</p>
-                <div class="mt-9 flex gap-3 text-sm text-slate-300"><span class="rounded-full border border-white/15 px-4 py-2">Shipment tracking</span><span class="rounded-full border border-white/15 px-4 py-2">Exception management</span></div>
+<body class="theme-light min-h-screen bg-slate-100 text-slate-800">
+
+    <!-- Fullscreen 3D Globe & Galaxy Background Layer (Active in Galaxy Mode) -->
+    <div id="galaxy-bg-layer" aria-hidden="true">
+        <canvas id="galaxy-stars-canvas" class="absolute inset-0 h-full w-full"></canvas>
+        <div id="login-globe-container" class="absolute inset-0 h-full w-full opacity-95"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020611]/80 via-transparent to-[#020611]/70"></div>
+    </div>
+
+    <!-- Top Floating Theme Switcher Bar (Always Accessible on Desktop & Mobile) -->
+    <div class="fixed right-4 top-4 z-30 flex items-center gap-2 sm:right-6 sm:top-5">
+        <button type="button" id="btn-theme-toggle" onclick="toggleLoginTheme()"
+                class="inline-flex items-center gap-2 rounded-full border border-slate-300/80 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-lg backdrop-blur transition hover:scale-[1.02] hover:border-cyan-500 cursor-pointer">
+            <span id="theme-toggle-icon">🌌</span>
+            <span id="theme-toggle-label">{{ __('messages.auth.theme_galaxy') }}</span>
+        </button>
+    </div>
+
+    <main class="relative z-10 grid min-h-screen lg:grid-cols-2">
+        <!-- Left Hero Section -->
+        <section class="hero-panel relative hidden overflow-hidden bg-[#0b2036] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+            <div class="hero-decor-ring absolute -right-32 -top-32 h-96 w-96 rounded-full border border-cyan-300/20"></div>
+            <div class="hero-decor-ring absolute -right-16 -top-16 h-64 w-64 rounded-full border border-cyan-300/20"></div>
+
+            <div class="relative flex items-center justify-between">
+                <a href="{{ route('login') }}" class="flex items-center gap-3 text-xl font-bold">
+                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-cyan-600 shadow-lg shadow-cyan-500/30">CT</span>
+                    <span>CargoTrace</span>
+                </a>
             </div>
-            <p class="relative text-xs text-slate-400">CargoTrace · Shipment visibility platform</p>
+
+            <div class="relative max-w-xl">
+                <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-950/50 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-cyan-300 backdrop-blur">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>{{ __('messages.auth.live_network_badge') }}</span>
+                </div>
+                <h1 class="text-5xl font-bold leading-tight tracking-tight">Visibility for every shipment, from origin to destination.</h1>
+                <p class="mt-5 max-w-lg text-lg leading-8 text-slate-300">Track ocean freight, air express, and cross-border road fleets for PT Mayora Indah Tbk in one unified cockpit.</p>
+
+                <!-- Galaxy Mode World Network Telemetry Card (Matches Reference Style) -->
+                <div class="galaxy-telemetry-card mt-7 rounded-2xl border border-cyan-400/25 bg-slate-950/65 p-5 shadow-2xl backdrop-blur-xl">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2 text-sm font-bold text-white">
+                            <span class="text-cyan-400">🌐</span>
+                            <span>Mayora World Network Map</span>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            {{ __('messages.auth.network_online') }}
+                        </span>
+                    </div>
+                    <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+                        <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                            <div class="text-xl font-extrabold text-cyan-300">12+</div>
+                            <div class="text-[11px] text-slate-300">Global Hubs</div>
+                        </div>
+                        <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                            <div class="text-xl font-extrabold text-sky-300">3</div>
+                            <div class="text-[11px] text-slate-300">Cargo Modes</div>
+                        </div>
+                        <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                            <div class="text-xl font-extrabold text-emerald-300">24/7</div>
+                            <div class="text-[11px] text-slate-300">Live Tracking</div>
+                        </div>
+                    </div>
+                    <div class="mt-3.5 flex flex-wrap items-center gap-5 text-[11px] text-slate-300">
+                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-cyan-400"></span> Sea Corridor</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-indigo-400"></span> Air Express</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span> Road Fleet</span>
+                    </div>
+                </div>
+
+                <div class="mt-7 flex gap-3 text-sm text-slate-300">
+                    <span class="rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur">Shipment tracking</span>
+                    <span class="rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur">Exception management</span>
+                </div>
+            </div>
+
+            <p class="relative text-xs text-slate-400">CargoTrace · PT Mayora Indah Tbk Global Logistics Platform</p>
         </section>
-        <section class="flex items-center justify-center p-5 sm:p-10">
+
+        <!-- Right Login / Customer Register Section -->
+        <section class="flex items-center justify-center p-5 pt-16 sm:p-10 lg:pt-10">
             <div class="w-full max-w-lg">
-                <a href="{{ route('login') }}" class="mb-8 flex items-center gap-3 text-lg font-bold text-[#0b2036] lg:hidden"><span class="grid h-10 w-10 place-items-center rounded-xl bg-cyan-700 text-white">CT</span> CargoTrace</a>
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
+                <a href="{{ route('login') }}" class="mobile-brand mb-6 flex items-center gap-3 text-lg font-bold text-[#0b2036] lg:hidden">
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-cyan-700 text-white">CT</span>
+                    <span>CargoTrace</span>
+                </a>
+
+                <div class="auth-card rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 transition-all duration-300">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs font-semibold uppercase tracking-widest text-cyan-700">{{ __('messages.rbac.login_welcome') }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-widest text-cyan-600">{{ __('messages.rbac.login_welcome') }}</p>
                         <div class="flex flex-wrap items-center gap-1 text-[10px] font-bold">
                             @foreach(['id' => 'ID', 'en' => 'EN', 'zh' => 'ZH', 'es' => 'ES', 'ar' => 'AR', 'fr' => 'FR', 'ru' => 'RU'] as $locCode => $locLabel)
-                                <a href="{{ route('locale.switch', $locCode) }}" class="rounded px-1.5 py-0.5 {{ app()->getLocale() === $locCode ? 'bg-cyan-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">{{ $locLabel }}</a>
+                                <a href="{{ route('locale.switch', $locCode) }}" class="rounded px-1.5 py-0.5 transition {{ app()->getLocale() === $locCode ? 'bg-cyan-700 text-white' : 'locale-pill-idle bg-slate-100 text-slate-600 hover:bg-slate-200' }}">{{ $locLabel }}</a>
                             @endforeach
                         </div>
                     </div>
@@ -39,13 +251,13 @@
 
                     <!-- Auth Mode Tabs: Sign In vs Customer Register -->
                     @php $activeTab = old('_auth_tab', request('tab') === 'register' ? 'register' : 'login'); @endphp
-                    <div class="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                    <div class="auth-tabs-wrap mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-bold">
                         <button type="button" id="btn-tab-login" onclick="switchAuthTab('login')"
-                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'login' ? 'bg-white text-cyan-800 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'login' ? 'auth-tab-active bg-white text-cyan-800 shadow-sm' : 'auth-tab-idle text-slate-600 hover:text-slate-900' }}">
                             🔐 {{ __('messages.auth.tab_login') }}
                         </button>
                         <button type="button" id="btn-tab-register" onclick="switchAuthTab('register')"
-                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'register' ? 'bg-white text-cyan-800 shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'register' ? 'auth-tab-active bg-white text-cyan-800 shadow-sm' : 'auth-tab-idle text-slate-600 hover:text-slate-900' }}">
                             🏢 {{ __('messages.auth.tab_customer_register') }}
                         </button>
                     </div>
@@ -67,28 +279,28 @@
                         <div>
                             <label for="email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.email') }}</label>
                             <input id="email" name="email" type="email" value="{{ old('_auth_tab') !== 'register' ? old('email', 'admin@admin.com') : '' }}" autocomplete="username" required autofocus
-                                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10" placeholder="you@company.com">
+                                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15" placeholder="you@company.com">
                         </div>
                         <div>
                             <label for="password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.password') }}</label>
                             <div class="relative">
                                 <input id="password" name="password" type="password" value="password" autocomplete="current-password" required
-                                       class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-16 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10" placeholder="{{ __('messages.auth.password_placeholder') }}">
-                                <button type="button" onclick="togglePwd('password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[11px] font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer">
+                                       class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-16 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15" placeholder="{{ __('messages.auth.password_placeholder') }}">
+                                <button type="button" onclick="togglePwd('password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[11px] font-bold text-slate-400 hover:bg-slate-100/20 hover:text-cyan-500 cursor-pointer">
                                     {{ __('messages.auth.show') }}
                                 </button>
                             </div>
                         </div>
                         <div class="flex items-center justify-between text-xs">
-                            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
-                                <input type="checkbox" name="remember" value="1" checked class="rounded border-slate-300 text-cyan-700 focus:ring-cyan-600">
-                                {{ __('messages.auth.remember_me') }}
+                            <label class="flex items-center gap-2 text-slate-500 cursor-pointer">
+                                <input type="checkbox" name="remember" value="1" checked class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
+                                <span>{{ __('messages.auth.remember_me') }}</span>
                             </label>
-                            <button type="button" onclick="switchAuthTab('register')" class="font-semibold text-cyan-700 hover:underline cursor-pointer">
+                            <button type="button" onclick="switchAuthTab('register')" class="font-semibold text-cyan-500 hover:underline cursor-pointer">
                                 {{ __('messages.auth.new_customer_cta') }}
                             </button>
                         </div>
-                        <button type="submit" class="w-full rounded-lg bg-cyan-700 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-cyan-900/15 hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-700/20 transition cursor-pointer">
+                        <button type="submit" class="w-full rounded-lg bg-cyan-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-cyan-900/20 hover:bg-cyan-500 focus:outline-none focus:ring-4 focus:ring-cyan-500/25 transition cursor-pointer">
                             {{ __('messages.auth.sign_in_btn') }}
                         </button>
                     </form>
@@ -98,7 +310,7 @@
                         @csrf
                         <input type="hidden" name="_auth_tab" value="register">
 
-                        <div class="rounded-lg border border-cyan-100 bg-cyan-50/70 px-3.5 py-2.5 text-xs text-cyan-900">
+                        <div class="register-hint-box rounded-lg border border-cyan-100 bg-cyan-50/70 px-3.5 py-2.5 text-xs text-cyan-900">
                             {{ __('messages.auth.customer_register_hint') }}
                         </div>
 
@@ -106,35 +318,35 @@
                             <div class="sm:col-span-2">
                                 <label for="reg_company_name" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.company_name') }}</label>
                                 <input id="reg_company_name" name="company_name" type="text" value="{{ old('company_name') }}" required
-                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                        placeholder="{{ __('messages.auth.company_placeholder') }}">
                             </div>
 
                             <div>
                                 <label for="reg_name" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.orderer_name') }}</label>
                                 <input id="reg_name" name="name" type="text" value="{{ old('name') }}" required
-                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                        placeholder="{{ __('messages.auth.orderer_placeholder') }}">
                             </div>
 
                             <div>
                                 <label for="reg_job_title" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.job_title') }}</label>
                                 <input id="reg_job_title" name="job_title" type="text" value="{{ old('job_title') }}" required
-                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                        placeholder="{{ __('messages.auth.job_title_placeholder') }}">
                             </div>
 
                             <div>
                                 <label for="reg_phone" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.phone') }}</label>
                                 <input id="reg_phone" name="phone" type="tel" value="{{ old('phone') }}" required
-                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                        placeholder="{{ __('messages.auth.phone_placeholder') }}">
                             </div>
 
                             <div>
                                 <label for="reg_email" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.email') }}</label>
                                 <input id="reg_email" name="email" type="email" value="{{ old('_auth_tab') === 'register' ? old('email') : '' }}" required
-                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                        placeholder="buyer@company.com">
                             </div>
 
@@ -142,9 +354,9 @@
                                 <label for="reg_password" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.password') }}</label>
                                 <div class="relative">
                                     <input id="reg_password" name="password" type="password" required minlength="8"
-                                           class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-14 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                           class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-14 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                            placeholder="Min. 8 char">
-                                    <button type="button" onclick="togglePwd('reg_password', this)" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:bg-slate-100 cursor-pointer">
+                                    <button type="button" onclick="togglePwd('reg_password', this)" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-400 hover:text-cyan-500 cursor-pointer">
                                         {{ __('messages.auth.show') }}
                                     </button>
                                 </div>
@@ -153,46 +365,48 @@
                             <div>
                                 <label for="reg_password_confirmation" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('messages.auth.confirm_password') }}</label>
                                 <input id="reg_password_confirmation" name="password_confirmation" type="password" required minlength="8"
-                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-600 focus:ring-4 focus:ring-cyan-600/10"
+                                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15"
                                        placeholder="••••••••">
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-700/20 transition cursor-pointer">
+                        <button type="submit" class="w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 hover:bg-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition cursor-pointer">
                             {{ __('messages.auth.register_customer_btn') }}
                         </button>
                     </form>
 
-                    <div class="mt-5 border-t border-slate-100 pt-3 text-center text-[11px] text-slate-500">
+                    <div class="support-note mt-5 border-t border-slate-100/20 pt-3 text-center text-[11px] text-slate-500">
                         {{ __('messages.auth.support_note') }}
                     </div>
                 </div>
-                <div class="mt-5 rounded-xl border border-slate-200 bg-white/90 p-4 text-xs leading-5 text-slate-600 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
-                        <span class="font-bold text-slate-800">{{ __('messages.rbac.login_demo_title') }} <code class="rounded bg-slate-100 px-1.5 py-0.5 font-bold text-cyan-800">password</code></span>
-                        <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">3 Roles</span>
+
+                <!-- 3-Role Demo Quick-Fill Card -->
+                <div class="demo-card mt-5 rounded-xl border border-slate-200 bg-white/90 p-4 text-xs leading-5 text-slate-600 shadow-sm transition-all duration-300">
+                    <div class="flex items-center justify-between border-b border-slate-100/20 pb-2 mb-2.5">
+                        <span class="demo-title font-bold text-slate-800">{{ __('messages.rbac.login_demo_title') }} <code class="rounded bg-slate-100/20 px-1.5 py-0.5 font-bold text-cyan-500">password</code></span>
+                        <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-500">3 Roles</span>
                     </div>
                     <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
                             <div class="min-w-0">
-                                <span class="inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800 uppercase">Admin</span>
-                                <span class="ml-1 font-medium text-slate-700 truncate"><code>admin@cargotrace.mayora.co.id</code></span>
+                                <span class="inline-block rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-400 uppercase">Admin</span>
+                                <span class="demo-email ml-1 font-medium text-slate-700 truncate"><code>admin@cargotrace.mayora.co.id</code></span>
                             </div>
-                            <button type="button" onclick="fillCreds('admin@cargotrace.mayora.co.id', 'password')" class="shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
+                            <button type="button" onclick="fillCreds('admin@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
                             <div class="min-w-0">
-                                <span class="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">Operator</span>
-                                <span class="ml-1 font-medium text-slate-700 truncate"><code>operator@cargotrace.mayora.co.id</code></span>
+                                <span class="inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-400 uppercase">Operator</span>
+                                <span class="demo-email ml-1 font-medium text-slate-700 truncate"><code>operator@cargotrace.mayora.co.id</code></span>
                             </div>
-                            <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
+                            <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
                             <div class="min-w-0">
-                                <span class="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 uppercase">Customer</span>
-                                <span class="ml-1 font-medium text-slate-700 truncate"><code>buyer.philippines@puregold.com.ph</code></span>
+                                <span class="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400 uppercase">Customer</span>
+                                <span class="demo-email ml-1 font-medium text-slate-700 truncate"><code>buyer.philippines@puregold.com.ph</code></span>
                             </div>
-                            <button type="button" onclick="fillCreds('buyer.philippines@puregold.com.ph', 'password')" class="shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
+                            <button type="button" onclick="fillCreds('buyer.philippines@puregold.com.ph', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
                     </div>
                 </div>
@@ -201,6 +415,145 @@
     </main>
 
     <script>
+        const LOGIN_THEME_KEY = 'cargotrace_login_theme';
+        const LABEL_GALAXY = @json(__('messages.auth.theme_galaxy'));
+        const LABEL_LIGHT = @json(__('messages.auth.theme_light'));
+
+        let loginGlobeInstance = null;
+        let starfieldStarted = false;
+
+        function initStarfield() {
+            if (starfieldStarted) return;
+            const canvas = document.getElementById('galaxy-stars-canvas');
+            if (!canvas) return;
+            starfieldStarted = true;
+
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = Array.from({ length: 160 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.6 + 0.3,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    speed: Math.random() * 0.015 + 0.004,
+                    phase: Math.random() * Math.PI * 2,
+                }));
+            }
+
+            function draw(t) {
+                if (document.body.classList.contains('theme-galaxy')) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (const s of stars) {
+                        const a = s.alpha * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
+                        ctx.fillStyle = `rgba(224, 242, 254, ${a.toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            requestAnimationFrame(draw);
+        }
+
+        function initLoginGlobe() {
+            if (loginGlobeInstance || typeof Globe === 'undefined') return;
+            const container = document.getElementById('login-globe-container');
+            if (!container) return;
+
+            const routes = [
+                { startLat: -6.17, startLng: 106.82, endLat: 1.29, endLng: 103.85, color: ['#22d3ee', '#38bdf8'] },   // Jakarta -> Singapore (Sea)
+                { startLat: -6.17, startLng: 106.82, endLat: 14.59, endLng: 120.98, color: ['#38bdf8', '#818cf8'] },  // Jakarta -> Manila (Air)
+                { startLat: -6.17, startLng: 106.82, endLat: 35.67, endLng: 139.65, color: ['#22d3ee', '#6366f1'] },  // Jakarta -> Tokyo
+                { startLat: -6.17, startLng: 106.82, endLat: 25.20, endLng: 55.27, color: ['#38bdf8', '#f59e0b'] },   // Jakarta -> Dubai
+                { startLat: -6.17, startLng: 106.82, endLat: 51.92, endLng: 4.47, color: ['#22d3ee', '#34d399'] },    // Jakarta -> Rotterdam
+                { startLat: -6.17, startLng: 106.82, endLat: 34.05, endLng: -118.24, color: ['#818cf8', '#22d3ee'] }, // Jakarta -> Los Angeles
+            ];
+
+            const hubs = [
+                { lat: -6.17, lng: 106.82, size: 0.7, color: '#22d3ee' },
+                { lat: 1.29, lng: 103.85, size: 0.5, color: '#38bdf8' },
+                { lat: 14.59, lng: 120.98, size: 0.5, color: '#818cf8' },
+                { lat: 35.67, lng: 139.65, size: 0.5, color: '#38bdf8' },
+                { lat: 25.20, lng: 55.27, size: 0.5, color: '#f59e0b' },
+                { lat: 51.92, lng: 4.47, size: 0.5, color: '#34d399' },
+                { lat: 34.05, lng: -118.24, size: 0.5, color: '#22d3ee' },
+            ];
+
+            loginGlobeInstance = Globe()(container)
+                .width(window.innerWidth)
+                .height(window.innerHeight)
+                .backgroundColor('rgba(0,0,0,0)')
+                .globeImageUrl('{{ asset('vendor/globe/earth-blue-marble.jpg') }}')
+                .backgroundImageUrl('{{ asset('vendor/globe/night-sky.png') }}')
+                .showAtmosphere(true)
+                .atmosphereColor('#38bdf8')
+                .atmosphereAltitude(0.22)
+                .arcsData(routes)
+                .arcColor('color')
+                .arcDashLength(0.45)
+                .arcDashGap(0.25)
+                .arcDashAnimateTime(2600)
+                .arcStroke(0.65)
+                .pointsData(hubs)
+                .pointAltitude(0.02)
+                .pointRadius('size')
+                .pointColor('color');
+
+            loginGlobeInstance.pointOfView({ lat: 5, lng: 112, altitude: 2.05 });
+
+            const controls = loginGlobeInstance.controls();
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.55;
+            controls.enableZoom = false;
+
+            window.addEventListener('resize', () => {
+                if (loginGlobeInstance) {
+                    loginGlobeInstance.width(window.innerWidth).height(window.innerHeight);
+                }
+            });
+        }
+
+        function applyLoginTheme(theme) {
+            const isGalaxy = theme === 'galaxy';
+            document.body.classList.toggle('theme-galaxy', isGalaxy);
+            document.body.classList.toggle('theme-light', !isGalaxy);
+
+            const toggleBtn = document.getElementById('btn-theme-toggle');
+            const icon = document.getElementById('theme-toggle-icon');
+            const label = document.getElementById('theme-toggle-label');
+
+            if (isGalaxy) {
+                icon.textContent = '☀️';
+                label.textContent = LABEL_LIGHT;
+                toggleBtn.classList.remove('bg-white/95', 'text-slate-800', 'border-slate-300/80');
+                toggleBtn.classList.add('bg-slate-900/85', 'text-cyan-200', 'border-cyan-400/40');
+                initStarfield();
+                initLoginGlobe();
+            } else {
+                icon.textContent = '🌌';
+                label.textContent = LABEL_GALAXY;
+                toggleBtn.classList.add('bg-white/95', 'text-slate-800', 'border-slate-300/80');
+                toggleBtn.classList.remove('bg-slate-900/85', 'text-cyan-200', 'border-cyan-400/40');
+            }
+
+            try {
+                localStorage.setItem(LOGIN_THEME_KEY, isGalaxy ? 'galaxy' : 'light');
+            } catch (e) {}
+        }
+
+        function toggleLoginTheme() {
+            const isCurrentlyGalaxy = document.body.classList.contains('theme-galaxy');
+            applyLoginTheme(isCurrentlyGalaxy ? 'light' : 'galaxy');
+        }
+
         function switchAuthTab(tab) {
             const loginPanel = document.getElementById('panel-login');
             const regPanel = document.getElementById('panel-register');
@@ -210,17 +563,17 @@
             if (tab === 'register') {
                 loginPanel.classList.add('hidden');
                 regPanel.classList.remove('hidden');
-                regBtn.classList.add('bg-white', 'text-cyan-800', 'shadow-sm');
-                regBtn.classList.remove('text-slate-600');
-                loginBtn.classList.remove('bg-white', 'text-cyan-800', 'shadow-sm');
-                loginBtn.classList.add('text-slate-600');
+                regBtn.classList.add('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
+                regBtn.classList.remove('auth-tab-idle', 'text-slate-600');
+                loginBtn.classList.remove('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
+                loginBtn.classList.add('auth-tab-idle', 'text-slate-600');
             } else {
                 regPanel.classList.add('hidden');
                 loginPanel.classList.remove('hidden');
-                loginBtn.classList.add('bg-white', 'text-cyan-800', 'shadow-sm');
-                loginBtn.classList.remove('text-slate-600');
-                regBtn.classList.remove('bg-white', 'text-cyan-800', 'shadow-sm');
-                regBtn.classList.add('text-slate-600');
+                loginBtn.classList.add('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
+                loginBtn.classList.remove('auth-tab-idle', 'text-slate-600');
+                regBtn.classList.remove('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
+                regBtn.classList.add('auth-tab-idle', 'text-slate-600');
             }
         }
 
@@ -237,6 +590,14 @@
             document.getElementById('email').value = email;
             document.getElementById('password').value = password;
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let saved = 'light';
+            try {
+                saved = localStorage.getItem(LOGIN_THEME_KEY) || 'light';
+            } catch (e) {}
+            applyLoginTheme(saved);
+        });
     </script>
 </body>
 </html>

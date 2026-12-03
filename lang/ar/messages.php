@@ -473,5 +473,9 @@ return array (
     'phone_placeholder' => 'مثال: +62 812-3456-7890',
     'register_customer_btn' => 'تسجيل والدخول إلى بوابة العميل',
     'support_note' => 'هل تحتاج مساعدة؟ تواصل مع دعم مايورا اللوجستي: logistics@mayora.co.id · +62-21-5655320',
+    'theme_galaxy' => 'وضع المجرة والكرة الأرضية',
+    'theme_light' => 'الوضع الأبيض الكلاسيكي',
+    'live_network_badge' => 'الشبكة الحية: تغطية عالمية متعددة الوسائط',
+    'network_online' => 'الشبكة متصلة',
   ),
 );

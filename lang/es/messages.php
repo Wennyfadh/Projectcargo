@@ -473,5 +473,9 @@ return array (
     'phone_placeholder' => 'Ej.: +62 812-3456-7890',
     'register_customer_btn' => 'Registrarse e Ingresar al Portal',
     'support_note' => '¿Necesita ayuda? Soporte Mayora Global Logistics: logistics@mayora.co.id · +62-21-5655320',
+    'theme_galaxy' => 'Modo Globo Galaxia',
+    'theme_light' => 'Modo Claro Clásico',
+    'live_network_badge' => 'Red en Vivo: Cobertura Multimodal Global',
+    'network_online' => 'RED EN LÍNEA',
   ),
 );
