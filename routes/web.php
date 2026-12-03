@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/timeline', [TimelineController::class, 'index'])->name('timeline.index');
     Route::get('/timeline/{shipment}', [TimelineController::class, 'index'])->name('timeline.show');
     Route::get('/timeline/{shipment}/events', [TimelineController::class, 'events'])->name('timeline.events');
+    Route::get('/places/nearby', [\App\Http\Controllers\Web\NearbyPlacesController::class, 'index'])->name('places.nearby');
     Route::get('/exceptions', [DashboardController::class, 'exceptions'])->name('exceptions.index');
     Route::get('/carriers', [DashboardController::class, 'carriers'])->name('carriers.index');
 

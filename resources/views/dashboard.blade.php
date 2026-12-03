@@ -1152,12 +1152,14 @@
             const trajectory = getShipmentTrajectory(point, origin[0], origin[1], destination[0], destination[1], arcAlt, mode);
             const gcPoints = trajectory.get2DPoints(60);
 
-            const baseWeight = mode === 'ROAD' ? 4.0 : (mode === 'AIR' ? 2.8 : 3.5);
+            const routePane = ensureCargoTraceRoutePane(map);
+            const baseWeight = mode === 'ROAD' ? 4.2 : (mode === 'AIR' ? 3.2 : 3.8);
             const routeCasing = L.polyline(gcPoints, {
-                color: '#0f172a',
-                weight: baseWeight + 2.6,
+                pane: routePane,
+                color: '#ffffff',
+                weight: baseWeight + 3.2,
                 dashArray: mode === 'AIR' ? '6, 6' : null,
-                opacity: 0.45,
+                opacity: 0.85,
                 lineCap: 'round',
                 lineJoin: 'round',
                 interactive: false
@@ -1165,10 +1167,11 @@
             pointLayers.push(routeCasing);
 
             const polylineOptions = {
+                pane: routePane,
                 color: theme.base,
                 weight: baseWeight,
                 dashArray: mode === 'AIR' ? '6, 6' : null,
-                opacity: 0.92,
+                opacity: 0.96,
                 lineCap: 'round',
                 lineJoin: 'round'
             };

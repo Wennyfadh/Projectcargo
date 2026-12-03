@@ -341,19 +341,26 @@
     if (tlOrigin[1] > 90 && destLng2D < -100) destLng2D += 360;
     const tlDest2D = [tlDest[0], destLng2D];
 
+    const tlRoutePane = ensureCargoTraceRoutePane(tlMap);
     L.polyline([tlOrigin, tlDest2D], {
-        color: '#0f172a',
-        weight: 6.0,
+        pane: tlRoutePane,
+        color: '#ffffff',
+        weight: 6.8,
         dashArray: tlMode === 'AIR' ? '6, 6' : null,
-        opacity: 0.45,
+        opacity: 0.85,
+        lineCap: 'round',
+        lineJoin: 'round',
         interactive: false
     }).addTo(tlMap);
 
     L.polyline([tlOrigin, tlDest2D], {
+        pane: tlRoutePane,
         color: tlModeColor,
-        weight: 3.5,
+        weight: 3.8,
         dashArray: tlMode === 'AIR' ? '6, 6' : null,
-        opacity: 0.92
+        opacity: 0.96,
+        lineCap: 'round',
+        lineJoin: 'round'
     }).addTo(tlMap);
 
     L.circleMarker(tlOrigin, { radius: 6, color: '#10b981', fillColor: '#10b981', fillOpacity: 1 })

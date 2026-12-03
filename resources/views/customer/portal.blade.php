@@ -437,20 +437,27 @@
             const pts = traj.get2DPoints(50);
             pts.forEach(p => bounds.push(p));
 
-            const custWeight = r.transport_mode === 'ROAD' ? 4 : (r.transport_mode === 'AIR' ? 2.8 : 3.5);
+            const custRoutePane = ensureCargoTraceRoutePane(custMap);
+            const custWeight = r.transport_mode === 'ROAD' ? 4.2 : (r.transport_mode === 'AIR' ? 3.2 : 3.8);
             L.polyline(pts, {
-                color: '#0f172a',
-                weight: custWeight + 2.6,
+                pane: custRoutePane,
+                color: '#ffffff',
+                weight: custWeight + 3.2,
                 dashArray: r.transport_mode === 'AIR' ? '6, 6' : null,
-                opacity: 0.45,
+                opacity: 0.85,
+                lineCap: 'round',
+                lineJoin: 'round',
                 interactive: false
             }).addTo(custLayerGroup);
 
             L.polyline(pts, {
+                pane: custRoutePane,
                 color: pal.base,
                 weight: custWeight,
                 dashArray: r.transport_mode === 'AIR' ? '6, 6' : null,
-                opacity: 0.92
+                opacity: 0.96,
+                lineCap: 'round',
+                lineJoin: 'round'
             }).addTo(custLayerGroup);
 
             const destPt = pts[pts.length - 1];

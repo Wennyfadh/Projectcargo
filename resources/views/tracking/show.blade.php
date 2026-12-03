@@ -795,29 +795,50 @@
             }
         });
 
-        // 1. Two-Tone Polylines (Matching user reference)
-        // Traversed Route (Grey Line)
+        // 1. Two-Tone Polylines (Matching user reference, high-contrast over Satellite)
+        const detailRoutePane = ensureCargoTraceRoutePane(map);
+        // Traversed Route (Grey Line + White Halo)
         const traversedCoords = telemetryData.route.traversed_points.map(p => [Number(p[0]), Number(p[1])]);
         let traversedPolyline = null;
         if (traversedCoords.length >= 2) {
+            L.polyline(traversedCoords, {
+                pane: detailRoutePane,
+                color: '#ffffff',
+                weight: 7.5,
+                opacity: 0.8,
+                lineCap: 'round',
+                lineJoin: 'round',
+                interactive: false
+            }).addTo(map);
             traversedPolyline = L.polyline(traversedCoords, {
+                pane: detailRoutePane,
                 color: '#94a3b8', // slate 400
                 weight: 4.5,
-                opacity: 0.9,
+                opacity: 0.95,
                 lineCap: 'round',
                 lineJoin: 'round',
                 dashArray: null
             }).addTo(map);
         }
 
-        // Remaining Route (Bold Vivid Teal Line #00a884 matching screenshot!)
+        // Remaining Route (Bold Vivid Teal Line #00a884 + White Halo)
         const remainingCoords = telemetryData.route.remaining_points.map(p => [Number(p[0]), Number(p[1])]);
         let remainingPolyline = null;
         if (remainingCoords.length >= 2) {
+            L.polyline(remainingCoords, {
+                pane: detailRoutePane,
+                color: '#ffffff',
+                weight: 8.5,
+                opacity: 0.85,
+                lineCap: 'round',
+                lineJoin: 'round',
+                interactive: false
+            }).addTo(map);
             remainingPolyline = L.polyline(remainingCoords, {
+                pane: detailRoutePane,
                 color: '#00a884', // bright cyan / teal matching screenshot!
                 weight: 5.5,
-                opacity: 0.95,
+                opacity: 0.98,
                 lineCap: 'round',
                 lineJoin: 'round'
             }).addTo(map);

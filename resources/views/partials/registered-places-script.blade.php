@@ -9,6 +9,9 @@
         [
             'name' => 'Pabrik Utama PT Mayora Indah Tbk (Jatake)',
             'category' => 'factory',
+            'category_label' => 'Pabrik Manufaktur Mayora',
+            'rating' => 4.9,
+            'snippet' => '"Pusat produksi utama Kopiko, Astor & Beng-Beng"',
             'city' => 'Tangerang, Banten',
             'country' => 'ID',
             'address' => 'Jl. Telesonik No.1, Jatake, Jatiuwung, Tangerang',
@@ -18,6 +21,9 @@
         [
             'name' => 'Pabrik PT Mayora Indah Tbk (Cikupa)',
             'category' => 'factory',
+            'category_label' => 'Pabrik Manufaktur Mayora',
+            'rating' => 4.8,
+            'snippet' => '"Fasilitas ekspor biskuit & wafer Cikupa"',
             'city' => 'Kab. Tangerang, Banten',
             'country' => 'ID',
             'address' => 'Jl. Raya Serang Km. 31, Cikupa, Tangerang',
@@ -27,6 +33,9 @@
         [
             'name' => 'Depo & Toko Mitra Mayora Jakarta Barat',
             'category' => 'store',
+            'category_label' => 'Toko & Distributor Resmi',
+            'rating' => 4.7,
+            'snippet' => '"Stok lengkap produk Mayora, pengiriman cepat"',
             'city' => 'Jakarta Barat, DKI Jakarta',
             'country' => 'ID',
             'address' => 'Jl. Tomang Raya No. 21-23, Palmerah, Jakarta Barat',
@@ -36,6 +45,9 @@
         [
             'name' => 'Toko & Distributor Resmi Mayora Surabaya',
             'category' => 'store',
+            'category_label' => 'Toko & Distributor Resmi',
+            'rating' => 4.8,
+            'snippet' => '"Pusat distribusi resmi area Jawa Timur"',
             'city' => 'Surabaya, Jawa Timur',
             'country' => 'ID',
             'address' => 'Kawasan Pergudangan Margomulyo, Surabaya',
@@ -45,6 +57,9 @@
         [
             'name' => 'Puregold Price Club Store (Mitra Resmi)',
             'category' => 'store',
+            'category_label' => 'Mitra Ritel Internasional',
+            'rating' => 4.6,
+            'snippet' => '"Mitra ritel resmi Kopiko & Torabika Filipina"',
             'city' => 'Manila',
             'country' => 'PH',
             'address' => '900 Romualdez St, Paco, Manila, Philippines',
@@ -54,6 +69,9 @@
         [
             'name' => 'FairPrice Hub & Toko Mitra Singapore',
             'category' => 'store',
+            'category_label' => 'Mitra Ritel Internasional',
+            'rating' => 4.7,
+            'snippet' => '"Hub distribusi & ritel produk ekspor Singapura"',
             'city' => 'Jurong, Singapore',
             'country' => 'SG',
             'address' => '1 Joo Koon Circle, Singapore',
@@ -67,6 +85,9 @@
         $placesPayload[] = [
             'name' => $loc->name,
             'category' => $loc->facility_type === 'WAREHOUSE' ? 'factory' : 'hub',
+            'category_label' => $loc->facility_type === 'WAREHOUSE' ? 'Gudang Logistik Mayora' : 'Hub Pelabuhan / Bandara',
+            'rating' => null,
+            'snippet' => $loc->unlocode ? ($loc->unlocode . ' · ' . ($loc->city ?? '')) : ($loc->city ?? ''),
             'city' => $loc->city ?: $loc->name,
             'country' => $loc->country_code ?: '',
             'address' => $loc->address ?: ($loc->unlocode . ' · ' . ($loc->city ?? '')),
@@ -96,44 +117,156 @@
 <script>
     window.CARGOTRACE_REGISTERED_PLACES = @json($placesPayload);
     window.CARGOTRACE_REGION_LABELS = @json($regionLabelsPayload);
+    window.CARGOTRACE_NEARBY_PLACES_URL = @json(route('places.nearby'));
+
+    window.ensureCargoTraceRoutePane = function(leafletMap) {
+        if (!leafletMap || typeof leafletMap.getPane !== 'function') return undefined;
+        let pane = leafletMap.getPane('ctRoutePane');
+        if (!pane) {
+            pane = leafletMap.createPane('ctRoutePane');
+            pane.style.zIndex = 435;
+            pane.style.pointerEvents = 'auto';
+        }
+        return 'ctRoutePane';
+    };
 
     window.renderCargoTracePlaces2D = function(leafletMap, targetGroup) {
         if (!leafletMap || typeof L === 'undefined') return null;
         const group = targetGroup || L.layerGroup().addTo(leafletMap);
+        let dynamicPlaces = [];
+        let fetchTimer = null;
+        let lastFetchKey = '';
 
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 
-        (window.CARGOTRACE_REGISTERED_PLACES || []).forEach(place => {
-            if (!Number.isFinite(place.lat) || !Number.isFinite(place.lng)) return;
-            const isStore = place.category === 'store';
-            const isFactory = place.category === 'factory';
-            const iconChar = isStore ? '🏪' : (isFactory ? '🏭' : '⚓');
-            const bg = isStore ? '#ea580c' : (isFactory ? '#059669' : '#0f172a');
-            const border = isStore ? '#fdba74' : (isFactory ? '#6ee7b7' : '#38bdf8');
-            const catLabel = isStore ? 'Toko / Mitra Terdaftar' : (isFactory ? 'Pabrik / Gudang Mayora' : 'Hub / Pelabuhan');
+        function getCategoryMeta(cat) {
+            switch (cat) {
+                case 'cafe':     return { icon: '☕', bg: '#dc2626', border: '#fca5a5', label: 'Kafe & Kuliner' };
+                case 'food':     return { icon: '🍽️', bg: '#d97706', border: '#fcd34d', label: 'Restoran & Kuliner' };
+                case 'store':    return { icon: '🏪', bg: '#ea580c', border: '#fdba74', label: 'Toko / Mitra Terdaftar' };
+                case 'factory':  return { icon: '🏭', bg: '#059669', border: '#6ee7b7', label: 'Pabrik / Gudang Mayora' };
+                case 'business': return { icon: '🏢', bg: '#2563eb', border: '#93c5fd', label: 'Usaha / Tempat Terdaftar' };
+                default:         return { icon: '⚓', bg: '#0f172a', border: '#38bdf8', label: 'Hub / Pelabuhan' };
+            }
+        }
 
-            const marker = L.marker([place.lat, place.lng], {
-                icon: L.divIcon({
-                    html: `<div title="${esc(place.name)}" style="display:flex;align-items:center;gap:3px;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:auto;cursor:pointer;">
-                        <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:${bg};border:1.5px solid ${border};font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,0.55);">${iconChar}</span>
-                        <span style="background:rgba(15,23,42,0.88);color:#f8fafc;border:1px solid ${border};border-radius:6px;padding:1px 5px;font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.45);max-width:140px;overflow:hidden;text-overflow:ellipsis;">${esc(place.name)}</span>
-                    </div>`,
-                    className: 'ct-registered-place-pin',
-                    iconSize: [0, 0],
-                    iconAnchor: [0, 0]
-                }),
-                zIndexOffset: 150
+        function redrawPlaces() {
+            const zoom = leafletMap.getZoom ? leafletMap.getZoom() : 4;
+            const showFullLabel = zoom >= 12;
+            const showSnippet = zoom >= 15;
+            group.clearLayers();
+
+            const combined = [...(window.CARGOTRACE_REGISTERED_PLACES || []), ...dynamicPlaces];
+            const seen = new Set();
+
+            combined.forEach(place => {
+                if (!Number.isFinite(place.lat) || !Number.isFinite(place.lng)) return;
+                const dedupKey = `${place.name}|${place.lat.toFixed(4)}|${place.lng.toFixed(4)}`;
+                if (seen.has(dedupKey)) return;
+                seen.add(dedupKey);
+
+                const meta = getCategoryMeta(place.category);
+                const ratingStr = (place.rating !== null && place.rating !== undefined)
+                    ? String(Number(place.rating).toFixed(1)).replace('.', ',')
+                    : '';
+
+                let html = '';
+                if (!showFullLabel) {
+                    // Clean compact pin at low zoom (no truncated letters or text overlap)
+                    html = `<div title="${esc(place.name)}" style="transform:translate(-50%,-50%);width:22px;height:22px;border-radius:999px;background:${meta.bg};border:1.5px solid ${meta.border};display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,0.6);cursor:pointer;">${meta.icon}</div>`;
+                } else {
+                    const ratingPill = ratingStr
+                        ? `<span style="background:#ffffff;color:#0f172a;font-weight:800;font-size:10px;padding:1px 6px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,0.45);display:inline-flex;align-items:center;gap:3px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:999px;background:${meta.bg};color:#fff;font-size:9px;">${meta.icon}</span>${esc(ratingStr)}</span>`
+                        : `<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:${meta.bg};border:1.5px solid ${meta.border};font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,0.6);">${meta.icon}</span>`;
+
+                    const snippetHtml = (showSnippet && place.snippet)
+                        ? `<div style="font-size:10px;font-weight:600;color:#f1f5f9;text-shadow:0 1px 3px #000,0 0 6px #000;max-width:210px;white-space:normal;line-height:1.2;margin-top:1px;">${esc(place.snippet)}</div>`
+                        : '';
+
+                    html = `<div title="${esc(place.name)}" style="display:inline-flex;align-items:center;gap:6px;transform:translate(-12px,-50%);width:max-content;pointer-events:auto;cursor:pointer;">
+                        ${ratingPill}
+                        <div style="text-align:left;">
+                            <div style="font-size:12px;font-weight:800;color:#ffffff;text-shadow:-1px -1px 0 #020617,1px -1px 0 #020617,-1px 1px 0 #020617,1px 1px 0 #020617,0 2px 6px rgba(0,0,0,0.95);white-space:nowrap;line-height:1.15;">${esc(place.name)}</div>
+                            ${snippetHtml}
+                        </div>
+                    </div>`;
+                }
+
+                const marker = L.marker([place.lat, place.lng], {
+                    icon: L.divIcon({
+                        html: html,
+                        className: 'ct-registered-place-pin',
+                        iconSize: [0, 0],
+                        iconAnchor: [0, 0]
+                    }),
+                    zIndexOffset: 120
+                });
+
+                const popupRating = ratingStr
+                    ? `<span style="margin-left:6px;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;">★ ${esc(ratingStr)}${place.reviews_count ? ' (' + esc(place.reviews_count) + ')' : ''}</span>`
+                    : '';
+
+                marker.bindPopup(`
+                    <div style="min-width:200px;font-family:sans-serif;">
+                        <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:${meta.bg};">${meta.icon} ${esc(place.category_label || meta.label)}${popupRating}</div>
+                        <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:3px;">${esc(place.name)}</div>
+                        ${place.city ? `<div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${esc(place.city)}${place.country ? ', ' + esc(place.country) : ''}</div>` : ''}
+                        ${place.address ? `<div style="font-size:11px;color:#64748b;margin-top:2px;">${esc(place.address)}</div>` : ''}
+                        ${place.snippet ? `<div style="font-size:11px;color:#334155;font-style:italic;margin-top:4px;">${esc(place.snippet)}</div>` : ''}
+                    </div>
+                `);
+                marker.addTo(group);
             });
+        }
 
-            marker.bindPopup(`
-                <div style="min-width:190px;font-family:sans-serif;">
-                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:${bg};">${iconChar} ${esc(catLabel)}</div>
-                    <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:2px;">${esc(place.name)}</div>
-                    <div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${esc(place.city)}${place.country ? ', ' + esc(place.country) : ''}</div>
-                    <div style="font-size:11px;color:#64748b;margin-top:2px;">${esc(place.address)}</div>
-                </div>
-            `);
-            marker.addTo(group);
+        async function fetchNearbyPlaces() {
+            const zoom = leafletMap.getZoom ? leafletMap.getZoom() : 4;
+            if (zoom < 14) {
+                if (dynamicPlaces.length > 0) {
+                    dynamicPlaces = [];
+                    redrawPlaces();
+                }
+                return;
+            }
+            const center = leafletMap.getCenter();
+            const bounds = leafletMap.getBounds();
+            const key = `${zoom}:${center.lat.toFixed(3)}:${center.lng.toFixed(3)}`;
+            if (key === lastFetchKey) return;
+            lastFetchKey = key;
+
+            try {
+                const params = new URLSearchParams({
+                    lat: center.lat.toFixed(5),
+                    lng: center.lng.toFixed(5),
+                    zoom: String(zoom),
+                    south: bounds.getSouth().toFixed(5),
+                    west: bounds.getWest().toFixed(5),
+                    north: bounds.getNorth().toFixed(5),
+                    east: bounds.getEast().toFixed(5),
+                });
+                const res = await fetch(`${window.CARGOTRACE_NEARBY_PLACES_URL}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data.places)) {
+                    dynamicPlaces = data.places;
+                    redrawPlaces();
+                }
+            } catch (e) {
+                // Silent graceful fallback: keep registered local places without breaking the map
+            }
+        }
+
+        redrawPlaces();
+        leafletMap.on('zoomend', () => {
+            redrawPlaces();
+            clearTimeout(fetchTimer);
+            fetchTimer = setTimeout(fetchNearbyPlaces, 450);
+        });
+        leafletMap.on('moveend', () => {
+            clearTimeout(fetchTimer);
+            fetchTimer = setTimeout(fetchNearbyPlaces, 550);
         });
 
         return group;
