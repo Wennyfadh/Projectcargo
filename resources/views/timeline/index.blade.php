@@ -101,10 +101,13 @@
                         </p>
                     </div>
                     <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
-                        <button type="button" id="btnTlMap2D" onclick="switchTimelineMapView('2D')" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                        <button type="button" id="btnTlMap2D" onclick="switchTimelineMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
                             {{ __('messages.dashboard.map.view_2d') }}
                         </button>
-                        <button type="button" id="btnTlMap3D" onclick="switchTimelineMapView('3D')" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        <button type="button" id="btnTlMapSat" onclick="switchTimelineMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            {{ __('messages.dashboard.map.view_satellite') }}
+                        </button>
+                        <button type="button" id="btnTlMap3D" onclick="switchTimelineMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                             {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
                         </button>
                     </div>
@@ -276,31 +279,78 @@
     let tlCurLng = {{ (float) ($selectedShipment->currentLocation?->longitude ?? $selectedShipment->origin?->longitude ?? 106.8837) }};
 
     // 1. 2D Leaflet Map
-    const tlMap = L.map('tlMap2D', { worldCopyJump: false, minZoom: 2, maxZoom: 18 }).setView(tlOrigin, 3);
+    const tlMaxZoom = {{ (int) config('services.maps.max_zoom', 20) }};
+    const tlSatNativeZoom = {{ (int) config('services.maps.satellite_native_max_zoom', 19) }};
+
+    const tlMap = L.map('tlMap2D', { worldCopyJump: false, minZoom: 2, maxZoom: tlMaxZoom }).setView(tlOrigin, 3);
     const tlStreetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
-        maxZoom: 18,
+        maxNativeZoom: 18,
+        maxZoom: tlMaxZoom,
         noWrap: true
     }).addTo(tlMap);
     const tlOsmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
+        maxNativeZoom: 19,
+        maxZoom: tlMaxZoom,
         noWrap: true
     });
+    const tlSatelliteTiles = L.tileLayer(@json(config('services.maps.satellite_tile_url')), {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+        maxNativeZoom: tlSatNativeZoom,
+        maxZoom: tlMaxZoom,
+        noWrap: true
+    });
+    const tlSatelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
+        attribution: '',
+        maxNativeZoom: 18,
+        maxZoom: tlMaxZoom,
+        noWrap: true
+    });
+
+    let tlSatErrCount = 0;
+    tlSatelliteTiles.on('tileerror', () => {
+        tlSatErrCount++;
+        if (tlSatErrCount >= 6 && tlMap.hasLayer(tlSatelliteTiles)) {
+            tlMap.removeLayer(tlSatelliteTiles);
+            if (tlMap.hasLayer(tlSatelliteLabels)) tlMap.removeLayer(tlSatelliteLabels);
+            if (!tlMap.hasLayer(tlStreetTiles)) tlStreetTiles.addTo(tlMap);
+            tlSatErrCount = 0;
+        }
+    });
+
+    const tlSatLabel = @json(__('messages.dashboard.map.satellite_hybrid'));
     L.control.layers({
         'World Street Map': tlStreetTiles,
-        'OpenStreetMap': tlOsmTiles
+        'OpenStreetMap': tlOsmTiles,
+        [tlSatLabel]: tlSatelliteTiles
     }, null, { position: 'topleft' }).addTo(tlMap);
+
+    tlMap.on('baselayerchange', (e) => {
+        if (e.layer === tlSatelliteTiles) {
+            if (!tlMap.hasLayer(tlSatelliteLabels)) tlSatelliteLabels.addTo(tlMap);
+        } else if (tlMap.hasLayer(tlSatelliteLabels)) {
+            tlMap.removeLayer(tlSatelliteLabels);
+        }
+    });
 
     let destLng2D = tlDest[1];
     if (tlOrigin[1] > 90 && destLng2D < -100) destLng2D += 360;
     const tlDest2D = [tlDest[0], destLng2D];
 
     L.polyline([tlOrigin, tlDest2D], {
+        color: '#0f172a',
+        weight: 6.0,
+        dashArray: tlMode === 'AIR' ? '6, 6' : null,
+        opacity: 0.45,
+        interactive: false
+    }).addTo(tlMap);
+
+    L.polyline([tlOrigin, tlDest2D], {
         color: tlModeColor,
         weight: 3.5,
         dashArray: tlMode === 'AIR' ? '6, 6' : null,
-        opacity: 0.9
+        opacity: 0.92
     }).addTo(tlMap);
 
     L.circleMarker(tlOrigin, { radius: 6, color: '#10b981', fillColor: '#10b981', fillOpacity: 1 })
@@ -325,6 +375,7 @@
         const el2d = document.getElementById('tlMap2D');
         const el3d = document.getElementById('tlGlobe3D');
         const b2d = document.getElementById('btnTlMap2D');
+        const bSat = document.getElementById('btnTlMapSat');
         const b3d = document.getElementById('btnTlMap3D');
 
         if (mode === '3D') {
@@ -332,6 +383,7 @@
             el3d.classList.remove('hidden');
             b3d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
             b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
 
             if (!tlGlobe && typeof Globe !== 'undefined') {
                 const mount = document.getElementById('tlGlobeMount');
@@ -363,9 +415,23 @@
                 }, 0);
             }
         } else {
+            const isSat = mode === 'SATELLITE';
             el3d.classList.add('hidden');
             el2d.classList.remove('hidden');
-            b2d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
+            if (isSat) {
+                if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-bold bg-indigo-950 text-cyan-300 shadow-xs transition cursor-pointer';
+                b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                if (tlMap.hasLayer(tlStreetTiles)) tlMap.removeLayer(tlStreetTiles);
+                if (tlMap.hasLayer(tlOsmTiles)) tlMap.removeLayer(tlOsmTiles);
+                if (!tlMap.hasLayer(tlSatelliteTiles)) tlSatelliteTiles.addTo(tlMap);
+                if (!tlMap.hasLayer(tlSatelliteLabels)) tlSatelliteLabels.addTo(tlMap);
+            } else {
+                b2d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
+                if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                if (tlMap.hasLayer(tlSatelliteTiles)) tlMap.removeLayer(tlSatelliteTiles);
+                if (tlMap.hasLayer(tlSatelliteLabels)) tlMap.removeLayer(tlSatelliteLabels);
+                if (!tlMap.hasLayer(tlStreetTiles) && !tlMap.hasLayer(tlOsmTiles)) tlStreetTiles.addTo(tlMap);
+            }
             b3d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
             setTimeout(() => tlMap.invalidateSize(), 100);
         }

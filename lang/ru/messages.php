@@ -162,6 +162,10 @@ return array (
       'status' => 'Статус',
       'click_to_view' => 'Нажмите для подробностей',
       'globe_hint' => 'Тяните для поворота 360° · Колесо для масштабирования · Нажмите на маршрут для деталей',
+      'view_satellite' => '🛰️ Спутник HD',
+      'view_satellite_title' => 'Переключить на спутниковые снимки высокого разрешения',
+      'satellite_hybrid' => 'Спутник HD (World Imagery)',
+      'satellite_fallback' => 'Спутниковые тайлы недоступны, переключение на стандартную карту.',
     ),
     'operations_context' => 
     array (

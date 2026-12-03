@@ -162,6 +162,10 @@ return array (
       'status' => 'Statut',
       'click_to_view' => 'Cliquer pour Voir les Détails',
       'globe_hint' => 'Glisser pour pivoter à 360° · Molette pour zoomer · Cliquer sur une route pour les détails',
+      'view_satellite' => '🛰️ Satellite HD',
+      'view_satellite_title' => 'Passer en imagerie satellite haute résolution',
+      'satellite_hybrid' => 'Satellite HD (Imagerie Mondiale)',
+      'satellite_fallback' => 'Tuiles satellites indisponibles ici, retour à la carte standard.',
     ),
     'operations_context' => 
     array (

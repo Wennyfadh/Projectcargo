@@ -162,6 +162,10 @@ return array (
       'status' => '运输状态',
       'click_to_view' => '点击查看完整详情',
       'globe_hint' => '按住拖动可360°旋转 · 滚轮缩放 · 点击航线查看详情',
+      'view_satellite' => '🛰️ 高清卫星',
+      'view_satellite_title' => '切换至高分辨率卫星影像（近景放大）',
+      'satellite_hybrid' => '高清卫星影像 (World Imagery)',
+      'satellite_fallback' => '当前区域卫星图块不可用，已回退至标准地图。',
     ),
     'operations_context' => 
     array (

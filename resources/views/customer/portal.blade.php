@@ -84,12 +84,15 @@
                 <p class="text-xs text-slate-500">{{ __('messages.orders_page.map_sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <!-- 2D vs 3D Switcher -->
+                <!-- 2D vs Satellite HD vs 3D Switcher -->
                 <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs shadow-inner">
-                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
                         {{ __('messages.dashboard.map.view_2d') }}
                     </button>
-                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    <button type="button" id="btnCustMapSat" onclick="switchCustomerMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        {{ __('messages.dashboard.map.view_satellite') }}
+                    </button>
+                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                         {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
                     </button>
                 </div>
@@ -327,37 +330,70 @@
     }
 
     // 1. 2D Leaflet Map Engine
+    const custMaxZoom = {{ (int) config('services.maps.max_zoom', 20) }};
+    const custSatNativeZoom = {{ (int) config('services.maps.satellite_native_max_zoom', 19) }};
+
     const custMap = L.map('custMap2D', {
         worldCopyJump: false,
         minZoom: 2,
-        maxZoom: 18,
+        maxZoom: custMaxZoom,
         maxBounds: [[-82, -135], [84, 290]],
         maxBoundsViscosity: 0.95
     }).setView([-2, 115], 3);
 
     const custStreetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
-        maxZoom: 18,
+        maxNativeZoom: 18,
+        maxZoom: custMaxZoom,
         noWrap: true
     }).addTo(custMap);
 
     const custOsmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
+        maxNativeZoom: 19,
+        maxZoom: custMaxZoom,
         noWrap: true
     });
 
-    const custSatelliteTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 18,
+    const custSatelliteTiles = L.tileLayer(@json(config('services.maps.satellite_tile_url')), {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+        maxNativeZoom: custSatNativeZoom,
+        maxZoom: custMaxZoom,
         noWrap: true
     });
 
+    const custSatelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
+        attribution: '',
+        maxNativeZoom: 18,
+        maxZoom: custMaxZoom,
+        noWrap: true
+    });
+
+    let custSatErrCount = 0;
+    custSatelliteTiles.on('tileerror', () => {
+        custSatErrCount++;
+        if (custSatErrCount >= 6 && custMap.hasLayer(custSatelliteTiles)) {
+            custMap.removeLayer(custSatelliteTiles);
+            if (custMap.hasLayer(custSatelliteLabels)) custMap.removeLayer(custSatelliteLabels);
+            if (!custMap.hasLayer(custStreetTiles)) custStreetTiles.addTo(custMap);
+            custSatErrCount = 0;
+        }
+    });
+
+    const custSatLabel = @json(__('messages.dashboard.map.satellite_hybrid'));
     L.control.layers({
         'World Street Map': custStreetTiles,
         'OpenStreetMap': custOsmTiles,
-        'Satellite Imagery': custSatelliteTiles
+        [custSatLabel]: custSatelliteTiles
     }, null, { position: 'topleft' }).addTo(custMap);
+
+    custMap.on('baselayerchange', (e) => {
+        if (e.layer === custSatelliteTiles) {
+            if (!custMap.hasLayer(custSatelliteLabels)) custSatelliteLabels.addTo(custMap);
+        } else if (custMap.hasLayer(custSatelliteLabels)) {
+            custMap.removeLayer(custSatelliteLabels);
+        }
+    });
 
     const custLayerGroup = L.layerGroup().addTo(custMap);
     let cust2DItems = [];
@@ -398,11 +434,20 @@
             const pts = traj.get2DPoints(50);
             pts.forEach(p => bounds.push(p));
 
+            const custWeight = r.transport_mode === 'ROAD' ? 4 : (r.transport_mode === 'AIR' ? 2.8 : 3.5);
+            L.polyline(pts, {
+                color: '#0f172a',
+                weight: custWeight + 2.6,
+                dashArray: r.transport_mode === 'AIR' ? '6, 6' : null,
+                opacity: 0.45,
+                interactive: false
+            }).addTo(custLayerGroup);
+
             L.polyline(pts, {
                 color: pal.base,
-                weight: r.transport_mode === 'ROAD' ? 4 : (r.transport_mode === 'AIR' ? 2.8 : 3.5),
+                weight: custWeight,
                 dashArray: r.transport_mode === 'AIR' ? '6, 6' : null,
-                opacity: 0.85
+                opacity: 0.92
             }).addTo(custLayerGroup);
 
             const destPt = pts[pts.length - 1];
@@ -621,6 +666,7 @@
         const el2d = document.getElementById('custMap2D');
         const el3d = document.getElementById('custGlobe3D');
         const b2d = document.getElementById('btnCustMap2D');
+        const bSat = document.getElementById('btnCustMapSat');
         const b3d = document.getElementById('btnCustMap3D');
 
         if (mode === '3D') {
@@ -628,6 +674,7 @@
             el3d.classList.remove('hidden');
             b3d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
             b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
 
             if (!custGlobe && typeof Globe !== 'undefined') {
                 const mount = document.getElementById('custGlobeMount');
@@ -645,9 +692,23 @@
             }
             renderCustomer3DGlobe();
         } else {
+            const isSat = mode === 'SATELLITE';
             el3d.classList.add('hidden');
             el2d.classList.remove('hidden');
-            b2d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
+            if (isSat) {
+                if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-bold bg-indigo-950 text-cyan-300 shadow-xs transition cursor-pointer';
+                b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                if (custMap.hasLayer(custStreetTiles)) custMap.removeLayer(custStreetTiles);
+                if (custMap.hasLayer(custOsmTiles)) custMap.removeLayer(custOsmTiles);
+                if (!custMap.hasLayer(custSatelliteTiles)) custSatelliteTiles.addTo(custMap);
+                if (!custMap.hasLayer(custSatelliteLabels)) custSatelliteLabels.addTo(custMap);
+            } else {
+                b2d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
+                if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                if (custMap.hasLayer(custSatelliteTiles)) custMap.removeLayer(custSatelliteTiles);
+                if (custMap.hasLayer(custSatelliteLabels)) custMap.removeLayer(custSatelliteLabels);
+                if (!custMap.hasLayer(custStreetTiles) && !custMap.hasLayer(custOsmTiles)) custStreetTiles.addTo(custMap);
+            }
             b3d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
             renderCustomer2DMap(false);
             setTimeout(() => custMap.invalidateSize(), 100);

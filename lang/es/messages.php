@@ -162,6 +162,10 @@ return array (
       'status' => 'Estado',
       'click_to_view' => 'Clic para Ver Detalles',
       'globe_hint' => 'Arrastre para rotar 360° · Rueda para zoom · Clic en ruta para detalles',
+      'view_satellite' => '🛰️ Satélite HD',
+      'view_satellite_title' => 'Cambiar a imágenes satelitales de alta resolución',
+      'satellite_hybrid' => 'Satélite HD (Imágenes Mundiales)',
+      'satellite_fallback' => 'Teselas satelitales no disponibles aquí, cambiando al mapa estándar.',
     ),
     'operations_context' => 
     array (
