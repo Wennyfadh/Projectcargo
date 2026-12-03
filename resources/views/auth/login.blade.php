@@ -87,13 +87,21 @@
         }
 
         body.theme-galaxy .auth-tab-active {
-            background-color: rgba(14, 116, 144, 0.45) !important;
-            color: #e0f2fe !important;
-            border: 1px solid rgba(56, 189, 248, 0.35);
+            background-color: rgba(14, 116, 144, 0.65) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(56, 189, 248, 0.45);
         }
 
         body.theme-galaxy .auth-tab-idle {
-            color: #94a3b8 !important;
+            color: #cbd5e1 !important;
+        }
+
+        body.theme-galaxy #btn-theme-toggle,
+        body.theme-galaxy #btn-theme-toggle:hover,
+        body.theme-galaxy #btn-theme-toggle:focus {
+            background-color: rgba(15, 23, 42, 0.92) !important;
+            color: #a5f3fc !important;
+            border-color: rgba(56, 189, 248, 0.45) !important;
         }
 
         body.theme-galaxy .register-hint-box {

@@ -48,10 +48,165 @@
         .marquee-container:hover .marquee-track {
             animation-play-state: paused !important;
         }
+
+        /* Global Galaxy & 3D Globe Mode */
+        body.theme-galaxy {
+            background-color: #020611 !important;
+            color: #e2e8f0 !important;
+        }
+
+        #global-galaxy-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            background:
+                radial-gradient(circle at 42% 45%, rgba(14, 165, 233, 0.2) 0%, rgba(15, 23, 42, 0.45) 42%, rgba(2, 6, 17, 0.96) 78%),
+                radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
+                #020611;
+            overflow: hidden;
+        }
+
+        body.theme-galaxy #global-galaxy-bg-layer {
+            opacity: 1;
+        }
+
+        body.theme-galaxy aside {
+            background: rgba(4, 10, 24, 0.86) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-right: 1px solid rgba(56, 189, 248, 0.18);
+        }
+
+        body.theme-galaxy header {
+            background: rgba(6, 14, 30, 0.82) !important;
+            border-bottom-color: rgba(56, 189, 248, 0.22) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        body.theme-galaxy header h1 {
+            color: #ffffff !important;
+        }
+
+        body.theme-galaxy header .text-slate-700 {
+            color: #e2e8f0 !important;
+        }
+
+        body.theme-galaxy header #btnLangDropdown,
+        body.theme-galaxy header #btn-global-theme-toggle,
+        body.theme-galaxy header #btn-global-theme-toggle:hover,
+        body.theme-galaxy header #btn-global-theme-toggle:focus {
+            background-color: rgba(15, 23, 42, 0.9) !important;
+            border-color: rgba(56, 189, 248, 0.4) !important;
+            color: #e0f2fe !important;
+        }
+
+        body.theme-galaxy header #langDropdownMenu {
+            background-color: rgba(7, 15, 30, 0.96) !important;
+            border-color: rgba(56, 189, 248, 0.3) !important;
+            color: #e2e8f0 !important;
+        }
+
+        body.theme-galaxy header #langDropdownMenu a {
+            color: #cbd5e1 !important;
+        }
+
+        body.theme-galaxy header #langDropdownMenu a:hover {
+            background-color: rgba(14, 116, 144, 0.35) !important;
+            color: #ffffff !important;
+        }
+
+        body.theme-galaxy .bg-white,
+        body.theme-galaxy .bg-white\/90,
+        body.theme-galaxy .bg-white\/95 {
+            background-color: rgba(8, 17, 34, 0.78) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        body.theme-galaxy .bg-slate-50,
+        body.theme-galaxy .bg-slate-50\/60,
+        body.theme-galaxy .bg-slate-50\/70,
+        body.theme-galaxy .bg-slate-50\/80,
+        body.theme-galaxy .bg-slate-50\/90,
+        body.theme-galaxy .bg-slate-100,
+        body.theme-galaxy .bg-slate-200 {
+            background-color: rgba(15, 23, 42, 0.7) !important;
+        }
+
+        body.theme-galaxy .bg-amber-50,
+        body.theme-galaxy .bg-emerald-50,
+        body.theme-galaxy .bg-rose-50,
+        body.theme-galaxy .bg-sky-50,
+        body.theme-galaxy .bg-cyan-50 {
+            background-color: rgba(15, 23, 42, 0.74) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        body.theme-galaxy .text-amber-800,
+        body.theme-galaxy .text-amber-700 { color: #fcd34d !important; }
+        body.theme-galaxy .text-emerald-800,
+        body.theme-galaxy .text-emerald-700 { color: #6ee7b7 !important; }
+        body.theme-galaxy .text-rose-800,
+        body.theme-galaxy .text-rose-700 { color: #fda4af !important; }
+        body.theme-galaxy .text-sky-800,
+        body.theme-galaxy .text-sky-700 { color: #7dd3fc !important; }
+        body.theme-galaxy .text-ocean-700,
+        body.theme-galaxy .text-ocean-600 { color: #38bdf8 !important; }
+
+        body.theme-galaxy .border-slate-200,
+        body.theme-galaxy .border-slate-100,
+        body.theme-galaxy .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: rgba(56, 189, 248, 0.18) !important;
+        }
+
+        body.theme-galaxy .text-slate-900,
+        body.theme-galaxy .text-navy-900,
+        body.theme-galaxy .text-slate-800 {
+            color: #f8fafc !important;
+        }
+
+        body.theme-galaxy .bg-navy-900,
+        body.theme-galaxy .bg-ocean-600 {
+            color: #ffffff !important;
+        }
+
+        body.theme-galaxy .text-slate-700,
+        body.theme-galaxy .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+
+        body.theme-galaxy .text-slate-500,
+        body.theme-galaxy .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+
+        body.theme-galaxy input:not([type="checkbox"]):not([type="radio"]),
+        body.theme-galaxy select,
+        body.theme-galaxy textarea {
+            background-color: rgba(15, 23, 42, 0.82) !important;
+            border-color: rgba(56, 189, 248, 0.28) !important;
+            color: #f8fafc !important;
+        }
+
+        body.theme-galaxy tr:hover {
+            background-color: rgba(14, 116, 144, 0.16) !important;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased selection:bg-teal-500 selection:text-white">
-    <div class="min-h-screen lg:flex">
+    <!-- Global Fullscreen 3D Globe & Galaxy Background Layer -->
+    <div id="global-galaxy-bg-layer" aria-hidden="true">
+        <canvas id="global-galaxy-stars" class="absolute inset-0 h-full w-full"></canvas>
+        <div id="global-galaxy-globe" class="absolute inset-0 h-full w-full opacity-90"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#020611]/70 via-transparent to-[#020611]/75"></div>
+    </div>
+
+    <div class="relative z-10 min-h-screen lg:flex">
         <!-- Sidebar Navigation -->
         <aside class="flex w-full flex-col bg-navy-900 text-slate-300 lg:fixed lg:inset-y-0 lg:w-56 z-30">
             <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-white/10 px-5 text-lg font-bold text-white">
@@ -348,7 +503,13 @@
                         </div>
                     </div>
 
-                    <!-- User Avatar -->
+                    <!-- User Avatar & Global Theme Switcher -->
+                    <button type="button" id="btn-global-theme-toggle" onclick="toggleGlobalTheme()"
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition cursor-pointer">
+                        <span id="global-theme-icon">🌌</span>
+                        <span id="global-theme-label" class="hidden sm:inline">{{ __('messages.auth.theme_galaxy') }}</span>
+                    </button>
+
                     <div class="grid h-9 w-9 place-items-center rounded-full bg-cyan-100 text-sm font-bold text-ocean-700 shadow-sm ring-1 ring-cyan-200">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </div>
@@ -735,6 +896,157 @@
             }
         }
         setInterval(refreshTelemetryData, 60000);
+
+        // 6. Global Galaxy 3D Globe Theme Switcher (Synced with Login Page)
+        const GLOBAL_THEME_KEY = 'cargotrace_login_theme';
+        const GLOBAL_LABEL_GALAXY = @json(__('messages.auth.theme_galaxy'));
+        const GLOBAL_LABEL_LIGHT = @json(__('messages.auth.theme_light'));
+        let globalGlobeInstance = null;
+        let globalStarsStarted = false;
+        let globeScriptLoading = false;
+
+        function initGlobalStarfield() {
+            if (globalStarsStarted) return;
+            const canvas = document.getElementById('global-galaxy-stars');
+            if (!canvas) return;
+            globalStarsStarted = true;
+
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = Array.from({ length: 150 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.5 + 0.3,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    speed: Math.random() * 0.014 + 0.004,
+                    phase: Math.random() * Math.PI * 2,
+                }));
+            }
+
+            function draw(t) {
+                if (document.body.classList.contains('theme-galaxy')) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (const s of stars) {
+                        const a = s.alpha * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
+                        ctx.fillStyle = `rgba(224, 242, 254, ${a.toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            requestAnimationFrame(draw);
+        }
+
+        function createGlobalGlobe() {
+            if (globalGlobeInstance || typeof Globe === 'undefined') return;
+            const container = document.getElementById('global-galaxy-globe');
+            if (!container) return;
+
+            const routes = [
+                { startLat: -6.17, startLng: 106.82, endLat: 1.29, endLng: 103.85, color: ['#22d3ee', '#38bdf8'] },
+                { startLat: -6.17, startLng: 106.82, endLat: 14.59, endLng: 120.98, color: ['#38bdf8', '#818cf8'] },
+                { startLat: -6.17, startLng: 106.82, endLat: 35.67, endLng: 139.65, color: ['#22d3ee', '#6366f1'] },
+                { startLat: -6.17, startLng: 106.82, endLat: 25.20, endLng: 55.27, color: ['#38bdf8', '#f59e0b'] },
+                { startLat: -6.17, startLng: 106.82, endLat: 51.92, endLng: 4.47, color: ['#22d3ee', '#34d399'] },
+                { startLat: -6.17, startLng: 106.82, endLat: 34.05, endLng: -118.24, color: ['#818cf8', '#22d3ee'] },
+            ];
+
+            globalGlobeInstance = Globe()(container)
+                .width(window.innerWidth)
+                .height(window.innerHeight)
+                .backgroundColor('rgba(0,0,0,0)')
+                .globeImageUrl('{{ asset('vendor/globe/earth-blue-marble.jpg') }}')
+                .backgroundImageUrl('{{ asset('vendor/globe/night-sky.png') }}')
+                .showAtmosphere(true)
+                .atmosphereColor('#38bdf8')
+                .atmosphereAltitude(0.22)
+                .arcsData(routes)
+                .arcColor('color')
+                .arcDashLength(0.45)
+                .arcDashGap(0.25)
+                .arcDashAnimateTime(2600)
+                .arcStroke(0.6);
+
+            globalGlobeInstance.pointOfView({ lat: 4, lng: 112, altitude: 2.1 });
+            const controls = globalGlobeInstance.controls();
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.45;
+            controls.enableZoom = false;
+
+            window.addEventListener('resize', () => {
+                if (globalGlobeInstance) {
+                    globalGlobeInstance.width(window.innerWidth).height(window.innerHeight);
+                }
+            });
+        }
+
+        function ensureGlobalGlobe() {
+            if (typeof Globe !== 'undefined') {
+                createGlobalGlobe();
+                return;
+            }
+            if (globeScriptLoading) return;
+            globeScriptLoading = true;
+            const script = document.createElement('script');
+            script.src = '{{ asset('vendor/globe/globe.gl.min.js') }}';
+            script.onload = () => createGlobalGlobe();
+            document.head.appendChild(script);
+        }
+
+        function applyGlobalTheme(theme) {
+            const isGalaxy = theme === 'galaxy';
+            document.body.classList.toggle('theme-galaxy', isGalaxy);
+            document.body.classList.toggle('theme-light', !isGalaxy);
+
+            const btn = document.getElementById('btn-global-theme-toggle');
+            const icon = document.getElementById('global-theme-icon');
+            const label = document.getElementById('global-theme-label');
+
+            if (btn && icon && label) {
+                if (isGalaxy) {
+                    icon.textContent = '☀️';
+                    label.textContent = GLOBAL_LABEL_LIGHT;
+                    btn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                    btn.classList.add('bg-slate-900/90', 'text-cyan-200', 'border-cyan-400/40');
+                } else {
+                    icon.textContent = '🌌';
+                    label.textContent = GLOBAL_LABEL_GALAXY;
+                    btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                    btn.classList.remove('bg-slate-900/90', 'text-cyan-200', 'border-cyan-400/40');
+                }
+            }
+
+            if (isGalaxy) {
+                initGlobalStarfield();
+                ensureGlobalGlobe();
+            }
+
+            try {
+                localStorage.setItem(GLOBAL_THEME_KEY, isGalaxy ? 'galaxy' : 'light');
+            } catch (e) {}
+        }
+
+        function toggleGlobalTheme() {
+            const isGalaxy = document.body.classList.contains('theme-galaxy');
+            applyGlobalTheme(isGalaxy ? 'light' : 'galaxy');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let saved = 'light';
+            try {
+                saved = localStorage.getItem(GLOBAL_THEME_KEY) || 'light';
+            } catch (e) {}
+            applyGlobalTheme(saved);
+        });
     </script>
     @stack('scripts')
 </body>
