@@ -44,10 +44,6 @@
                        class="rounded-lg px-3 py-1.5 font-semibold transition {{ $activeMode === 'SEA' ? 'bg-navy-900 text-cyan-300 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
                         {{ __('messages.dashboard.map.filter_sea') }}
                     </a>
-                    <a href="{{ route('tracking.index', ['mode' => 'AIR']) }}"
-                       class="rounded-lg px-3 py-1.5 font-semibold transition {{ $activeMode === 'AIR' ? 'bg-navy-900 text-cyan-300 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
-                        {{ __('messages.dashboard.map.filter_air') }}
-                    </a>
                     <a href="{{ route('tracking.index', ['mode' => 'ROAD']) }}"
                        class="rounded-lg px-3 py-1.5 font-semibold transition {{ $activeMode === 'ROAD' ? 'bg-navy-900 text-cyan-300 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">
                         {{ __('messages.dashboard.map.filter_road') }}

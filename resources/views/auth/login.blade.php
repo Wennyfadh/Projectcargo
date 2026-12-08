@@ -192,7 +192,7 @@
                     <span>{{ __('messages.auth.live_network_badge') }}</span>
                 </div>
                 <h1 class="text-5xl font-bold leading-tight tracking-tight">Visibility for every shipment, from origin to destination.</h1>
-                <p class="mt-5 max-w-lg text-lg leading-8 text-slate-300">Track ocean freight, air express, and cross-border road fleets for PT Mayora Indah Tbk in one unified cockpit.</p>
+                <p class="mt-5 max-w-lg text-lg leading-8 text-slate-300">Track ocean freight and cross-border road fleets for PT Mayora Indah Tbk in one unified cockpit.</p>
 
                 <!-- Galaxy Mode World Network Telemetry Card (Matches Reference Style) -->
                 <div class="galaxy-telemetry-card mt-7 rounded-2xl border border-cyan-400/25 bg-slate-950/65 p-5 shadow-2xl backdrop-blur-xl">
@@ -212,7 +212,7 @@
                             <div class="text-[11px] text-slate-300">Global Hubs</div>
                         </div>
                         <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
-                            <div class="text-xl font-extrabold text-sky-300">3</div>
+                            <div class="text-xl font-extrabold text-sky-300">2</div>
                             <div class="text-[11px] text-slate-300">Cargo Modes</div>
                         </div>
                         <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
@@ -222,7 +222,6 @@
                     </div>
                     <div class="mt-3.5 flex flex-wrap items-center gap-5 text-[11px] text-slate-300">
                         <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-cyan-400"></span> Sea Corridor</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-indigo-400"></span> Air Express</span>
                         <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span> Road Fleet</span>
                     </div>
                 </div>

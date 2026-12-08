@@ -132,7 +132,7 @@ return [
         ],
         'map' => [
             'title' => 'Shipment Map (Live Multi-Modal Tracking)',
-            'sub' => 'Real-time satellite trajectories: Ocean Vessel 🚢, Cargo Aircraft ✈️, and Highway Truck 🚛',
+            'sub' => 'Real-time satellite trajectories: Ocean Vessel 🚢 and Highway Truck 🚛',
             'recenter' => 'Center Map',
             'filter_all' => '🌐 All',
             'filter_sea' => '🚢 Sea',

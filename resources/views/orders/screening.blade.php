@@ -83,7 +83,6 @@
                             <label class="mb-1 block text-[11px] font-bold uppercase text-slate-600">Moda</label>
                             <select name="transport_mode" required class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold">
                                 <option value="SEA" @selected($order->preferred_transport_mode === 'SEA')>🚢 SEA</option>
-                                <option value="AIR" @selected($order->preferred_transport_mode === 'AIR')>✈️ AIR</option>
                                 <option value="ROAD" @selected($order->preferred_transport_mode === 'ROAD')>🚛 ROAD</option>
                             </select>
                         </div>

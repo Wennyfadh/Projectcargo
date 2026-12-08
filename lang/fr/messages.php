@@ -138,7 +138,7 @@ return array (
     'map' => 
     array (
       'title' => 'Carte des Expéditions (Suivi Multimodal en Direct)',
-      'sub' => 'Trajectoires satellites en direct : Navire Océanique 🚢, Avion-Cargo ✈️ et Camion Routier 🚛',
+      'sub' => 'Trajectoires satellites en temps réel : Navire Océanique 🚢 et Camion Routier 🚛',
       'recenter' => 'Centrer la Carte',
       'filter_all' => '🌐 Tout',
       'filter_sea' => '🚢 Mer',

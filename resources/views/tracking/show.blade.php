@@ -370,10 +370,6 @@
                             class="mode-switch-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition hover:bg-slate-50">
                         🚢 Laut
                     </button>
-                    <button type="button" onclick="switchTransportMode('AIR')" id="btnModeAIR"
-                            class="mode-switch-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition hover:bg-slate-50">
-                        ✈️ Udara
-                    </button>
                     <button type="button" onclick="switchTransportMode('ROAD')" id="btnModeROAD"
                             class="mode-switch-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition hover:bg-slate-50">
                         🚛 Darat
@@ -1053,7 +1049,7 @@
             const cfg = modeConfigs[mode];
 
             // 1. Update button states
-            ['SEA', 'AIR', 'ROAD'].forEach(m => {
+            ['SEA', 'ROAD'].forEach(m => {
                 const btn = document.getElementById(`btnMode${m}`);
                 if (!btn) return;
                 if (m === mode) {

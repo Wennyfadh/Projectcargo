@@ -494,75 +494,7 @@ class ShipmentSeeder extends Seeder
             ],
 
             // =========================================================================
-            // 15. AIR CARGO 1: Kargo Udara Ekspres Kopiko ke Singapura (IN_TRANSIT)
-            // =========================================================================
-            [
-                'shipment_number' => 'CT-MYR-2026-AIR-01',
-                'booking_reference' => 'AWB-SQ-910248',
-                'bill_of_lading_number' => 'AWB-618-91024810',
-                'container_number' => 'PMC-SQ89104',
-                'seal_number' => 'AIR-SEAL-SQ01',
-                'customer_id' => $buyerPH->id ?? $operator->id,
-                'carrier_id' => $carrierSQCargo->id,
-                'origin_location_id' => $locCGK->id,
-                'destination_location_id' => $locChangiAir->id,
-                'current_location_id' => $locCGK->id,
-                'transport_mode' => 'AIR',
-                'vehicle_identifier' => 'SQ7235 (Boeing 747-400F Freighter)',
-                'vessel_name' => 'Boeing 747-400F (SQ7235)',
-                'voyage_number' => 'SQ7235',
-                'cargo_type' => 'FCL',
-                'container_type' => '20GP',
-                'status' => 'IN_TRANSIT',
-                'delay_status' => 'ON_TIME',
-                'expected_departure_at' => Carbon::parse('2026-03-01 06:30:00'),
-                'actual_departure_at' => Carbon::parse('2026-03-01 06:45:00'),
-                'expected_arrival_at' => Carbon::parse('2026-03-01 09:30:00'),
-                'estimated_arrival_at' => Carbon::parse('2026-03-01 09:30:00'),
-                'actual_arrival_at' => null,
-                'delay_duration_hours' => 0,
-                'delay_reason' => null,
-                'temperature_control' => 'AMBIENT_DRY',
-                'special_instructions' => 'High-Priority Air Cargo. Express retail display replenishment for Kopiko Candy.',
-                'created_by' => $operator->id,
-            ],
-
-            // =========================================================================
-            // 16. AIR CARGO 2: Kargo Udara Danisa ke Amsterdam Schiphol (IN_TRANSIT)
-            // =========================================================================
-            [
-                'shipment_number' => 'CT-MYR-2026-AIR-02',
-                'booking_reference' => 'AWB-KLM-401928',
-                'bill_of_lading_number' => 'AWB-074-40192845',
-                'container_number' => 'PAG-KL41092',
-                'seal_number' => 'AIR-SEAL-KL02',
-                'customer_id' => $buyerNL->id ?? $operator->id,
-                'carrier_id' => $carrierKLCargo->id,
-                'origin_location_id' => $locCGK->id,
-                'destination_location_id' => $locSchipholAir->id,
-                'current_location_id' => $locCGK->id,
-                'transport_mode' => 'AIR',
-                'vehicle_identifier' => 'KL809 (Boeing 777F Freighter)',
-                'vessel_name' => 'Boeing 777F (KL809)',
-                'voyage_number' => 'KL809',
-                'cargo_type' => 'FCL',
-                'container_type' => '40HC',
-                'status' => 'IN_TRANSIT',
-                'delay_status' => 'LOW_DELAY',
-                'expected_departure_at' => Carbon::parse('2026-02-28 22:00:00'),
-                'actual_departure_at' => Carbon::parse('2026-02-28 23:30:00'),
-                'expected_arrival_at' => Carbon::parse('2026-03-01 14:00:00'),
-                'estimated_arrival_at' => Carbon::parse('2026-03-01 16:30:00'),
-                'actual_arrival_at' => null,
-                'delay_duration_hours' => 2,
-                'delay_reason' => 'Air Traffic Control Ground Delay at transit waypoint.',
-                'temperature_control' => 'AMBIENT_DRY',
-                'special_instructions' => 'Perishable Confectionery Samples. Air Cargo express clearance.',
-                'created_by' => $operator->id,
-            ],
-
-            // =========================================================================
-            // 17. ROAD CARGO 1: Truk Wingbox Jayanti ke Surabaya (IN_TRANSIT)
+            // 15. ROAD CARGO 1: Truk Wingbox Jayanti ke Surabaya (IN_TRANSIT)
             // =========================================================================
             [
                 'shipment_number' => 'CT-MYR-2026-TRK-01',

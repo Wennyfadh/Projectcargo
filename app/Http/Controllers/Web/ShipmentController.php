@@ -30,8 +30,8 @@ class ShipmentController extends Controller
         $this->authorize('create', Shipment::class);
 
         $customers = User::query()->where('role', 'customer')->where('is_active', true)->orderBy('company_name')->get();
-        $carriers = Carrier::query()->orderBy('name')->get();
-        $locations = Location::query()->orderBy('country_code')->orderBy('name')->get();
+        $carriers = Carrier::query()->whereNotIn('scac', ['SQCARGO', 'KLCARGO'])->orderBy('name')->get();
+        $locations = Location::query()->where('facility_type', '!=', 'AIRPORT')->orderBy('country_code')->orderBy('name')->get();
 
         $productPresets = [
             ['sku' => 'KPK-100-POUCH', 'name' => 'Kopiko Real Coffee Candy 100g Pouch'],
@@ -53,7 +53,7 @@ class ShipmentController extends Controller
             'carrier_id' => ['required', 'exists:carriers,id'],
             'origin_location_id' => ['required', 'exists:locations,id'],
             'destination_location_id' => ['required', 'exists:locations,id', 'different:origin_location_id'],
-            'transport_mode' => ['required', 'in:SEA,AIR,ROAD'],
+            'transport_mode' => ['required', 'in:SEA,ROAD'],
             'vessel_name' => ['nullable', 'string', 'max:120'],
             'container_number' => ['nullable', 'string', 'max:40'],
             'expected_departure_at' => ['nullable', 'date'],

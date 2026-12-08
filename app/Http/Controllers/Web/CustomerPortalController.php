@@ -140,6 +140,7 @@ class CustomerPortalController extends Controller
     {
         $destinations = Location::query()
             ->where('unlocode', 'not like', 'IDTPP%')
+            ->where('facility_type', '!=', 'AIRPORT')
             ->orderBy('country_code')
             ->orderBy('name')
             ->get();
@@ -163,7 +164,7 @@ class CustomerPortalController extends Controller
             'product_name' => ['required', 'string', 'max:200'],
             'quantity' => ['required', 'integer', 'min:10'],
             'gross_weight_kg' => ['required', 'numeric', 'min:10'],
-            'preferred_transport_mode' => ['required', 'in:SEA,AIR,ROAD'],
+            'preferred_transport_mode' => ['required', 'in:SEA,ROAD'],
             'customer_notes' => ['nullable', 'string', 'max:500'],
         ]);
 

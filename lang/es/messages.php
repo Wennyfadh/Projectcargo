@@ -138,7 +138,7 @@ return array (
     'map' => 
     array (
       'title' => 'Mapa de Envíos (Rastreo Multimodal en Vivo)',
-      'sub' => 'Trayectorias satelitales en vivo: Buque Marítimo 🚢, Avión de Carga ✈️ y Camión Terrestre 🚛',
+      'sub' => 'Trayectorias satelitales en tiempo real: Buque Oceánico 🚢 y Camión Terrestre 🚛',
       'recenter' => 'Centrar Mapa',
       'filter_all' => '🌐 Todos',
       'filter_sea' => '🚢 Marítimo',

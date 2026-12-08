@@ -132,7 +132,7 @@ return [
         ],
         'map' => [
             'title' => 'Peta Pengiriman (Pelacakan Multi-Moda Real-Time)',
-            'sub' => 'Lintasan satelit real-time: Kapal Laut 🚢, Pesawat Udara ✈️, dan Truk Darat 🚛',
+            'sub' => 'Lintasan satelit real-time: Kapal Laut 🚢 dan Truk Darat 🚛',
             'recenter' => 'Pusatkan Peta',
             'filter_all' => '🌐 Semua',
             'filter_sea' => '🚢 Laut',

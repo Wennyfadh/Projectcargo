@@ -158,11 +158,6 @@ class Shipment extends Model
         return $this->transport_mode === 'SEA';
     }
 
-    public function isAir(): bool
-    {
-        return $this->transport_mode === 'AIR';
-    }
-
     public function isRoad(): bool
     {
         return $this->transport_mode === 'ROAD';
@@ -171,7 +166,6 @@ class Shipment extends Model
     public function getTransportModeLabelAttribute(): string
     {
         return match ($this->transport_mode) {
-            'AIR' => 'Kargo Udara (Pesawat)',
             'ROAD' => 'Kargo Darat (Mobil Truk)',
             default => 'Kargo Laut (Kapal Samudera)',
         };
@@ -180,7 +174,6 @@ class Shipment extends Model
     public function getTransportModeIconAttribute(): string
     {
         return match ($this->transport_mode) {
-            'AIR' => '✈️',
             'ROAD' => '🚛',
             default => '🚢',
         };
@@ -189,7 +182,6 @@ class Shipment extends Model
     public function getTransportColorAttribute(): string
     {
         return match ($this->transport_mode) {
-            'AIR' => '#0284c7', // Sky Blue
             'ROAD' => '#059669', // Emerald Green
             default => '#00a884', // Vibrant Teal
         };
@@ -198,7 +190,6 @@ class Shipment extends Model
     public function getCalloutPrefixAttribute(): string
     {
         return match ($this->transport_mode) {
-            'AIR' => 'Dalam penerbangan ke',
             'ROAD' => 'Dalam perjalanan darat ke',
             default => 'Dalam perjalanan ke',
         };

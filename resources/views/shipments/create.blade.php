@@ -74,13 +74,12 @@
                 <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Moda Transportasi</label>
                 <select name="transport_mode" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800">
                     <option value="SEA" @selected(old('transport_mode') === 'SEA')>🚢 {{ __('messages.transport_modes.SEA') }}</option>
-                    <option value="AIR" @selected(old('transport_mode') === 'AIR')>✈️ {{ __('messages.transport_modes.AIR') }}</option>
                     <option value="ROAD" @selected(old('transport_mode') === 'ROAD')>🚛 {{ __('messages.transport_modes.ROAD') }}</option>
                 </select>
             </div>
 
             <div>
-                <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Vessel / Flight / Truck ID</label>
+                <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Vessel / Truck ID</label>
                 <input name="vessel_name" value="{{ old('vessel_name') }}" placeholder="e.g. MV MAYORA EXPRESS / B-9120-MYR" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800">
             </div>
         </div>

@@ -232,10 +232,6 @@
                                 class="dash-moda-btn rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
                             {{ __('messages.dashboard.map.filter_sea') }}
                         </button>
-                        <button type="button" onclick="filterDashboardModa('AIR')" id="dashModa-AIR"
-                            class="dash-moda-btn rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
-                            {{ __('messages.dashboard.map.filter_air') }}
-                        </button>
                         <button type="button" onclick="filterDashboardModa('ROAD')" id="dashModa-ROAD"
                             class="dash-moda-btn rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
                             {{ __('messages.dashboard.map.filter_road') }}
@@ -286,7 +282,6 @@
                         <span class="text-white/20">|</span>
                         <span class="flex items-center gap-1.5 text-[11px]">
                             <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> 🚢</span>
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#38bdf8]"></span> ✈️</span>
                             <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> 🚛</span>
                         </span>
                         <span class="text-white/20 hidden md:inline">|</span>
@@ -1306,7 +1301,7 @@
             currentFilterMode = selectedMode;
 
             // Update button styles
-            ['ALL', 'SEA', 'AIR', 'ROAD'].forEach(m => {
+            ['ALL', 'SEA', 'ROAD'].forEach(m => {
                 const btn = document.getElementById(`dashModa-${m}`);
                 if (!btn) return;
                 if (m === selectedMode) {
@@ -1564,7 +1559,7 @@
             selectedShipmentId = null;
             closeGlobeShipmentCard();
             currentFilterMode = 'ALL';
-            ['ALL', 'SEA', 'AIR', 'ROAD'].forEach(m => {
+            ['ALL', 'SEA', 'ROAD'].forEach(m => {
                 const btn = document.getElementById(`dashModa-${m}`);
                 if (!btn) return;
                 if (m === 'ALL') {

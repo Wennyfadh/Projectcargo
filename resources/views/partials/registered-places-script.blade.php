@@ -1,6 +1,7 @@
 @php
     $dbLocations = \App\Models\Location::query()
         ->select('id', 'unlocode', 'name', 'facility_type', 'address', 'city', 'country_code', 'latitude', 'longitude')
+        ->where('facility_type', '!=', 'AIRPORT')
         ->whereNotNull('latitude')
         ->whereNotNull('longitude')
         ->get();

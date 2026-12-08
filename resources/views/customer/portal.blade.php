@@ -101,7 +101,6 @@
                 <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
                     <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer">{{ __('messages.dashboard.map.filter_all') }}</button>
                     <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">🚢 {{ __('messages.dashboard.map.filter_sea') }}</button>
-                    <button type="button" onclick="filterCustMode('AIR')" id="custModa-AIR" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">✈️ {{ __('messages.dashboard.map.filter_air') }}</button>
                     <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">🚛 {{ __('messages.dashboard.map.filter_road') }}</button>
                 </div>
 
@@ -142,7 +141,6 @@
                     <span class="text-white/20">|</span>
                     <span class="flex items-center gap-1.5 text-[11px]">
                         <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> 🚢</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#38bdf8]"></span> ✈️</span>
                         <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> 🚛</span>
                     </span>
                 </div>
@@ -651,7 +649,7 @@
 
     window.filterCustMode = function(mode) {
         custFilterMode = mode;
-        ['ALL', 'SEA', 'AIR', 'ROAD'].forEach(m => {
+        ['ALL', 'SEA', 'ROAD'].forEach(m => {
             const b = document.getElementById(`custModa-${m}`);
             if (b) b.className = m === mode ? 'rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer' : 'rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
         });

@@ -39,9 +39,10 @@ class OrderScreeningController extends Controller
             ->latest('reviewed_at')
             ->paginate(10);
 
-        $carriers = Carrier::query()->orderBy('name')->get();
+        $carriers = Carrier::query()->whereNotIn('scac', ['SQCARGO', 'KLCARGO'])->orderBy('name')->get();
         $originHubs = Location::query()
             ->where('country_code', 'ID')
+            ->where('facility_type', '!=', 'AIRPORT')
             ->orderBy('name')
             ->get();
 
@@ -59,7 +60,7 @@ class OrderScreeningController extends Controller
         $validated = $request->validate([
             'origin_location_id' => ['required', 'exists:locations,id'],
             'carrier_id' => ['required', 'exists:carriers,id'],
-            'transport_mode' => ['required', 'in:SEA,AIR,ROAD'],
+            'transport_mode' => ['required', 'in:SEA,ROAD'],
             'vessel_name' => ['nullable', 'string', 'max:120'],
             'expected_arrival_at' => ['nullable', 'date'],
             'review_notes' => ['nullable', 'string', 'max:500'],

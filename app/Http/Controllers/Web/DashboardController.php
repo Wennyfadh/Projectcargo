@@ -73,19 +73,16 @@ class DashboardController extends Controller
                 $destLabel .= ', '.$shipment->destination->country_code;
             }
 
-            $mode = $shipment->transport_mode ?? 'SEA';
+            $mode = $shipment->transport_mode === 'ROAD' ? 'ROAD' : 'SEA';
             $calloutPrefix = match ($mode) {
-                'AIR' => 'Dalam penerbangan ke',
                 'ROAD' => 'Dalam perjalanan darat ke',
                 default => 'Dalam perjalanan ke',
             };
             $accentColor = match ($mode) {
-                'AIR' => '#0284c7', // Sky Blue
                 'ROAD' => '#059669', // Emerald Green
                 default => '#00a884', // Vibrant Teal
             };
             $modeIcon = match ($mode) {
-                'AIR' => '✈️',
                 'ROAD' => '🚛',
                 default => '🚢',
             };
@@ -182,7 +179,7 @@ class DashboardController extends Controller
         }
 
         $shipments = $query->latest('updated_at')->paginate(10)->withQueryString();
-        $carriers = Carrier::query()->orderBy('name')->get();
+        $carriers = Carrier::query()->whereNotIn('scac', ['SQCARGO', 'KLCARGO'])->orderBy('name')->get();
 
         return view('shipments.index', compact('shipments', 'carriers'));
     }
@@ -194,8 +191,8 @@ class DashboardController extends Controller
             ->with(['customer', 'carrier', 'origin', 'destination', 'currentLocation', 'latestTrackingEvent'])
             ->whereNotIn('status', ['DELIVERED', 'CANCELLED']);
 
-        if ($request->filled('mode') && $request->input('mode') !== 'ALL') {
-            $query->where('transport_mode', strtoupper($request->input('mode')));
+        if ($request->filled('mode') && in_array(strtoupper((string) $request->input('mode')), ['SEA', 'ROAD'], true)) {
+            $query->where('transport_mode', strtoupper((string) $request->input('mode')));
         }
 
         $shipments = $query->latest('updated_at')
@@ -284,7 +281,7 @@ class DashboardController extends Controller
     {
         // Allow Admin, Operator, and Customer to view global carrier directory
 
-        $carriers = Carrier::query()->withCount('shipments')->orderBy('name')->paginate(10);
+        $carriers = Carrier::query()->whereNotIn('scac', ['SQCARGO', 'KLCARGO'])->withCount('shipments')->orderBy('name')->paginate(10);
 
         return view('carriers.index', compact('carriers'));
     }

@@ -62,7 +62,7 @@ class RoleAccessControlTest extends TestCase
             'origin_location_id' => $origin->id,
             'destination_location_id' => $dest->id,
             'current_location_id' => $origin->id,
-            'transport_mode' => 'AIR',
+            'transport_mode' => 'ROAD',
             'status' => 'BOOKED',
             'delay_status' => 'ON_TIME',
             'expected_departure_at' => now(),
@@ -192,7 +192,7 @@ class RoleAccessControlTest extends TestCase
             'product_name' => 'Beng-Beng Wafer 20g',
             'quantity' => 20,
             'gross_weight_kg' => 100,
-            'preferred_transport_mode' => 'AIR',
+            'preferred_transport_mode' => 'ROAD',
         ])->assertRedirect(route('customer.orders.index'));
 
         $order2 = \App\Models\CustomerOrder::where('customer_id', $this->customerA->id)->latest('id')->first();

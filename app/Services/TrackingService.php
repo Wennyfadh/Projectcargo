@@ -143,7 +143,6 @@ class TrackingService
         $accentColor = $shipment->transport_color;
 
         $speedFormatted = match ($mode) {
-            'AIR' => $shipment->status === 'IN_TRANSIT' ? '840 km/h (Mach 0.78)' : '0 km/h',
             'ROAD' => $shipment->status === 'IN_TRANSIT' ? '68 km/h' : '0 km/h',
             default => $shipment->status === 'IN_TRANSIT' ? '18.5 Kts (34.3 km/h)' : '0.0 Kts',
         };
@@ -155,12 +154,11 @@ class TrackingService
             'callout_prefix' => $calloutPrefix,
             'accent_color' => $accentColor,
             'pulse_class' => match ($mode) {
-                'AIR' => 'plane-pulse',
                 'ROAD' => 'truck-pulse',
                 default => 'vessel-pulse',
             },
             'speed_formatted' => $speedFormatted,
-            'vehicle_name' => $shipment->vehicle_identifier ?? $shipment->vessel_name ?? ($mode === 'AIR' ? 'Cargo Aircraft' : ($mode === 'ROAD' ? 'Container Truck' : 'Ocean Vessel')),
+            'vehicle_name' => $shipment->vehicle_identifier ?? $shipment->vessel_name ?? ($mode === 'ROAD' ? 'Container Truck' : 'Ocean Vessel'),
             'origin' => [
                 'name' => $origin?->name ?? 'Origin Port',
                 'city' => $origin?->city ?? 'Jakarta',
