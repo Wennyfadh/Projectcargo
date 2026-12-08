@@ -1,0 +1,199 @@
+================================================================================
+MANUAL INSTALASI & PANDUAN PENGGUNAAN APLIKASI
+PROYEK : CargoTrace - Global Logistics Visibility Platform (PT Mayora Indah Tbk)
+STACK  : Laravel 13 (PHP 8.4+), MySQL 8.0+, Tailwind CSS, Leaflet 2D/Satelit,
+         Globe.gl (3D WebGL Earth), Chart.js
+================================================================================
+
+1. DESKRIPSI SINGKAT PROYEK
+--------------------------------------------------------------------------------
+CargoTrace adalah platform web pelacakan dan manajemen rantai pasok logistik
+ekspor-impor PT Mayora Indah Tbk secara real-time untuk Jalur Laut (Kapal) dan
+Jalur Darat (Truk), dilengkapi sistem kontrol akses 3 peran (Admin, Operator,
+dan Customer), alur penyaringan/verifikasi pesanan customer, timeline riwayat
+perjalanan kronologis real-time, Peta 2D, Peta Satelit HD (deep zoom level 22),
+Globe 3D interaktif, Mode Tema Galaxy, serta dukungan 7 bahasa resmi dunia.
+
+
+2. PRASYARAT SISTEM (SYSTEM REQUIREMENTS)
+--------------------------------------------------------------------------------
+Sebelum melakukan instalasi, pastikan perangkat memiliki:
+a. PHP versi 8.4 atau lebih baru (disarankan menggunakan Laragon di Windows).
+   Ekstensi PHP wajib aktif:
+   - pdo_mysql
+   - mbstring
+   - openssl
+   - curl
+   - fileinfo
+   - tokenizer, xml, ctype, json
+b. Composer versi 2.x (Dependency Manager untuk PHP).
+c. MySQL versi 8.0+ atau MariaDB versi 10.6+.
+d. Browser modern yang mendukung WebGL (Google Chrome, Microsoft Edge, Firefox)
+   serta koneksi internet untuk memuat tile peta Leaflet/Esri & CDN UI.
+   (Catatan: Aset tekstur Bumi & library 3D Globe sudah tersedia secara lokal
+   di dalam folder `public/vendor/globe/`, dan aplikasi tidak memerlukan proses
+   build Node.js / NPM).
+
+
+3. LANGKAH-LANGKAH INSTALASI SOURCE CODE
+--------------------------------------------------------------------------------
+
+LANGKAH 1: Siapkan Folder Proyek
+- Ekstrak file ZIP proyek atau clone repositori ke dalam direktori web server,
+  misalnya pada Laragon:
+  C:\laragon\www\Projectcargo
+
+- Buka Terminal / Command Prompt / PowerShell, lalu masuk ke folder proyek:
+  cd C:\laragon\www\Projectcargo
+
+
+LANGKAH 2: Instalasi Dependensi Laravel (Composer)
+- Jalankan perintah berikut di dalam folder proyek:
+  composer install
+
+  (Apabila di komputer terdapat beberapa versi PHP, pastikan menjalankan
+  composer menggunakan PHP 8.4+, contoh di Laragon:
+  "C:\laragon\bin\php\php-8.5.12-nts-Win32-vs17-x64\php.exe" C:\laragon\bin\composer\composer.phar install)
+
+
+LANGKAH 3: Konfigurasi File Environment (.env) & Application Key
+- Salin file `.env.example` menjadi `.env`:
+  - Di Windows (CMD / PowerShell):
+    copy .env.example .env
+  - Di macOS / Linux (Bash):
+    cp .env.example .env
+
+- Buat kunci enkripsi aplikasi Laravel (`APP_KEY`):
+  php artisan key:generate
+
+
+LANGKAH 4: Pembuatan & Konfigurasi Database MySQL
+- Pastikan layanan MySQL di Laragon / XAMPP sudah berstatus RUNNING (Port 3306).
+- Buka aplikasi manajemen database (HeidiSQL / phpMyAdmin / MySQL CLI), lalu
+  buat database baru bernama `cargotrace`:
+
+  CREATE DATABASE cargotrace CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+- Buka file `.env` dan pastikan pengaturan koneksi database sesuai dengan
+  konfigurasi MySQL lokal Anda:
+
+  APP_NAME=CargoTrace
+  APP_ENV=local
+  APP_DEBUG=true
+  APP_URL=http://127.0.0.1:8000
+
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=cargotrace
+  DB_USERNAME=root
+  DB_PASSWORD=
+
+
+LANGKAH 5: Migrasi Tabel & Pengisian Data Awal (Database Seeding)
+- Jalankan perintah migrasi sekaligus seeder agar seluruh tabel beserta data
+  simulasi realistis PT Mayora Indah Tbk (akun pengguna 3 role, pelabuhan &
+  pabrik/toko terdaftar, mitra pelayaran/truk, pengiriman aktif, riwayat
+  timeline, dan antrean pesanan customer) otomatis terisi:
+
+  php artisan migrate:fresh --seed
+
+
+LANGKAH 6: Menjalankan Server Aplikasi Lokal
+- Bersihkan cache konfigurasi dan view terlebih dahulu:
+  php artisan optimize:clear
+
+- Jalankan development server Laravel:
+  php artisan serve
+
+- Buka browser dan akses alamat berikut:
+  http://127.0.0.1:8000
+
+
+4. DAFTAR AKUN DEMO / UJI COBA (3 ROLE PENGGUNA)
+--------------------------------------------------------------------------------
+Seluruh akun uji coba bawaan dari seeder menggunakan kata sandi yang sama,
+yaitu: password
+
+A. ROLE ADMIN (Kontrol Penuh, Peta Global, Edit/Hapus Data & Pengawasan)
+   - Email    : admin@cargotrace.mayora.co.id
+     (Alternatif: admin@admin.com)
+   - Password : password
+
+B. ROLE OPERATOR (Operasional Barang, Update Timeline & Penyaringan Pesanan)
+   - Email    : operator@cargotrace.mayora.co.id
+   - Password : password
+
+C. ROLE CUSTOMER (Portal Mitra Pembeli, Buat Pesanan & Peta Paket Milik Sendiri)
+   - Email    : buyer.philippines@puregold.com.ph
+   - Password : password
+   * Catatan: Anda juga dapat mendaftarkan akun Customer baru secara langsung
+     melalui tab "Daftar Customer" di halaman Login (mengisi Nama Perusahaan,
+     Nama Pemesan/PIC, Jabatan Pemesan, Nomor Telepon, Email, dan Password).
+
+
+5. PANDUAN SINGKAT VERIFIKASI FITUR (UNTUK DEMO / PENILAIAN)
+--------------------------------------------------------------------------------
+1) Halaman Login & Mode Tema Global:
+   - Klik tombol "Mode Globe Galaxy" di pojok kanan atas untuk mengubah latar
+     dari mode putih klasik menjadi tampilan 3D Earth Globe & bintang Galaxy
+     (tersedia di halaman Login maupun di seluruh halaman Dashboard/Portal).
+   - Tersedia pemilih 7 bahasa resmi (Indonesia, Inggris, Mandarin, Spanyol,
+     Arab, Prancis, Rusia).
+
+2) Alur Customer -> Penyaringan Operator/Admin -> Shipment Aktif:
+   - Masuk sebagai Customer -> buka menu "Buat Pesanan" -> ajukan pesanan
+     produk Mayora (misal Kopiko / Beng-Beng / Danisa) via Jalur Laut atau
+     Jalur Darat. Status awal pesanan adalah "Menunggu Penyaringan".
+   - Masuk sebagai Operator atau Admin -> buka menu "Penyaringan Pesanan" ->
+     setujui pesanan (tentukan Hub Asal Mayora, Carrier, Moda Laut/Darat, ETA)
+     untuk mengaktifkannya menjadi Shipment resmi, atau tolak beserta alasan.
+
+3) Peta 2D, Satelit HD (Deep Zoom Level 22) & Globe 3D:
+   - Pada Dashboard (Admin/Operator) maupun Portal Saya (Customer), alihkan
+     tampilan antara "Peta 2D", "Satelit HD", dan "Globe 3D".
+   - Perbesar (zoom in) pada mode Satelit HD hingga dekat untuk melihat citra
+     permukaan, jalan, nama daerah, serta penanda pabrik/hub/toko terdaftar.
+   - Data peta Customer terisolasi secara ketat hanya untuk paket milik akun
+     customer yang sedang login.
+
+4) Timeline Riwayat Pelacakan Real-Time:
+   - Buka menu "Timeline Pelacakan" untuk melihat riwayat perjalanan barang
+     secara kronologis (tanggal & jam di kiri, tahapan transit/sortir/tiba di
+     kanan) yang tersinkronisasi otomatis setiap 5 detik.
+   - Operator dan Admin dapat menambahkan tahapan perjalanan baru langsung dari
+     halaman tersebut.
+
+5) Menjalankan Pengujian Otomatis (Automated Feature Tests):
+   - Untuk memverifikasi hak akses 3 role, autentikasi, dan validasi moda
+     pengiriman melalui PHPUnit, jalankan perintah:
+     php artisan test
+
+
+6. KONFIGURASI OPSIONAL & PEMECAHAN MASALAH (TROUBLESHOOTING)
+--------------------------------------------------------------------------------
+a. Error versi PHP ("composer.lock requires php ^8.4"):
+   Pastikan versi PHP yang aktif di Laragon / PATH Windows adalah PHP 8.4 ke
+   atas. Cek versi PHP aktif di terminal dengan perintah:
+   php -v
+
+b. Error koneksi database ("SQLSTATE[HY000] [2002]" atau "Unknown database"):
+   - Pastikan MySQL sudah dijalankan di Laragon / XAMPP.
+   - Pastikan database bernama `cargotrace` sudah dibuat di MySQL dan sesuai
+     dengan nilai `DB_DATABASE=cargotrace` pada file `.env`.
+
+c. Perubahan konfigurasi `.env` atau tampilan belum terbaca:
+   Jalankan perintah pembersih cache Laravel:
+   php artisan optimize:clear
+
+d. Variabel API Eksternal Opsional pada `.env`:
+   Aplikasi sudah berjalan penuh tanpa API key berbayar (menggunakan tile peta
+   Esri/OSM/Carto & fallback OpenStreetMap Overpass). Apabila ingin mengaktifkan
+   layanan eksternal tambahan, Anda dapat mengisi variabel opsional di `.env`:
+   - GOOGLE_MAPS_API_KEY=          (Opsional: deteksi Google Places Nearby)
+   - OPENWEATHER_API_KEY=          (Opsional: cuaca pelabuhan live)
+   - GNEWS_API_KEY=                (Opsional: berita maritim live)
+
+================================================================================
+ Akhir Dokumen Manual Instalasi CargoTrace
+================================================================================
