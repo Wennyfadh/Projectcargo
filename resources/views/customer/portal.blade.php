@@ -100,8 +100,8 @@
                 <!-- Transport Mode Filter -->
                 <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
                     <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer">{{ __('messages.dashboard.map.filter_all') }}</button>
-                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">🚢 {{ __('messages.dashboard.map.filter_sea') }}</button>
-                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">🚛 {{ __('messages.dashboard.map.filter_road') }}</button>
+                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_sea') }}</button>
+                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_road') }}</button>
                 </div>
 
                 <!-- Real-time Sync Pill -->

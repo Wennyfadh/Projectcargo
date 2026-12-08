@@ -55,6 +55,10 @@ class DatabaseSeeder extends Seeder
             // 10. Customer Orders & Screening Queue
             $this->call(CustomerOrderSeeder::class);
             $this->command?->info('✓ Customer Orders (Pending Review, Approved, Rejected) seeded.');
+
+            // 11. Domestic Road Transport Customers, Hubs & Fleet Shipments
+            $this->call(RoadCargoEnrichmentSeeder::class);
+            $this->command?->info('✓ Domestic Road Transport (Jalur Darat) customers, carriers, hubs & shipments seeded.');
         });
 
         $this->command?->info('========================================================================');

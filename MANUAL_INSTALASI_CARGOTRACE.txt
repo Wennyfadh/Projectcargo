@@ -125,8 +125,9 @@ B. ROLE OPERATOR (Operasional Barang, Update Timeline & Penyaringan Pesanan)
    - Password : password
 
 C. ROLE CUSTOMER (Portal Mitra Pembeli, Buat Pesanan & Peta Paket Milik Sendiri)
-   - Email    : buyer.philippines@puregold.com.ph
-   - Password : password
+   - Customer Jalur Laut (Ekspor)   : buyer.philippines@puregold.com.ph
+   - Customer Jalur Darat (Domestik): buyer.indonesia@alfamart.co.id
+   - Password                       : password
    * Catatan: Anda juga dapat mendaftarkan akun Customer baru secara langsung
      melalui tab "Daftar Customer" di halaman Login (mengisi Nama Perusahaan,
      Nama Pemesan/PIC, Jabatan Pemesan, Nomor Telepon, Email, dan Password).

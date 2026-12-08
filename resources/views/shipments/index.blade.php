@@ -47,7 +47,7 @@
 
     <!-- Filter & Search Toolbar -->
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <form method="GET" action="{{ route('shipments.index') }}" class="grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr_auto]">
+        <form method="GET" action="{{ route('shipments.index') }}" class="grid gap-3 lg:grid-cols-[1.4fr_0.9fr_1fr_1fr_auto]">
             <div>
                 <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('messages.shipments_page.quick_search') }}</label>
                 <div class="relative">
@@ -55,6 +55,15 @@
                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 pl-10 text-sm font-medium text-slate-800 placeholder-slate-400 outline-none transition focus:border-ocean-500 focus:bg-white focus:ring-4 focus:ring-ocean-500/10">
                     <span class="absolute left-3.5 top-3 text-slate-400">🔍</span>
                 </div>
+            </div>
+
+            <div>
+                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Moda Jalur</label>
+                <select name="mode" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-ocean-500 focus:bg-white focus:ring-4 focus:ring-ocean-500/10">
+                    <option value="">{{ __('messages.dashboard.map.filter_all') }} ({{ $modeCounts['ALL'] ?? $shipments->total() }})</option>
+                    <option value="SEA" @selected(strtoupper((string) request('mode')) === 'SEA')>{{ __('messages.dashboard.map.filter_sea') }} ({{ $modeCounts['SEA'] ?? 0 }})</option>
+                    <option value="ROAD" @selected(strtoupper((string) request('mode')) === 'ROAD')>{{ __('messages.dashboard.map.filter_road') }} ({{ $modeCounts['ROAD'] ?? 0 }})</option>
+                </select>
             </div>
 
             <div>
@@ -92,12 +101,31 @@
 
     <!-- Table of Shipments -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex flex-wrap items-center justify-between border-b border-slate-100 px-6 py-4 bg-slate-50/50">
-            <div class="flex items-center gap-2">
-                <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                <p class="text-sm font-bold text-slate-800">
-                    {{ $shipments->count() }} / {{ $shipments->total() }} {{ __('messages.shipments_page.stat_active') }}
-                </p>
+        @php $activeShipMode = strtoupper((string) request('mode', 'ALL')) ?: 'ALL'; @endphp
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4 bg-slate-50/50">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                    <p class="text-sm font-bold text-slate-800">
+                        {{ $shipments->count() }} / {{ $shipments->total() }} {{ __('messages.shipments_page.stat_active') }}
+                    </p>
+                </div>
+
+                <!-- Quick Moda Switcher Pills (Jalur Laut & Jalur Darat) -->
+                <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 text-xs shadow-xs">
+                    <a href="{{ route('shipments.index', request()->except(['mode', 'page'])) }}"
+                       class="rounded-lg px-3 py-1 font-bold transition {{ $activeShipMode === 'ALL' ? 'bg-navy-900 text-cyan-300 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                        {{ __('messages.dashboard.map.filter_all') }} ({{ $modeCounts['ALL'] ?? $shipments->total() }})
+                    </a>
+                    <a href="{{ route('shipments.index', array_merge(request()->except('page'), ['mode' => 'SEA'])) }}"
+                       class="rounded-lg px-3 py-1 font-bold transition {{ $activeShipMode === 'SEA' ? 'bg-navy-900 text-cyan-300 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                        {{ __('messages.dashboard.map.filter_sea') }} ({{ $modeCounts['SEA'] ?? 0 }})
+                    </a>
+                    <a href="{{ route('shipments.index', array_merge(request()->except('page'), ['mode' => 'ROAD'])) }}"
+                       class="rounded-lg px-3 py-1 font-bold transition {{ $activeShipMode === 'ROAD' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                        {{ __('messages.dashboard.map.filter_road') }} ({{ $modeCounts['ROAD'] ?? 0 }})
+                    </a>
+                </div>
             </div>
             <p class="text-xs font-semibold text-slate-500">
                 @if(auth()->user()->isAdmin())
@@ -128,14 +156,25 @@
                         <tr class="transition hover:bg-slate-50/80">
                             <!-- Shipment & Container -->
                             <td class="whitespace-nowrap px-6 py-4">
-                                <a href="{{ route('tracking.show', $shipment) }}" class="font-bold text-ocean-600 hover:text-ocean-700 hover:underline">
-                                    {{ $shipment->shipment_number }}
-                                </a>
+                                <div class="flex items-center gap-2">
+                                    <a href="{{ route('tracking.show', $shipment) }}" class="font-bold text-ocean-600 hover:text-ocean-700 hover:underline">
+                                        {{ $shipment->shipment_number }}
+                                    </a>
+                                    @if($shipment->transport_mode === 'ROAD')
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-extrabold text-emerald-500">
+                                            {{ __('messages.dashboard.map.filter_road') }}
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 px-2 py-0.5 text-[10px] font-extrabold text-cyan-500">
+                                            {{ __('messages.dashboard.map.filter_sea') }}
+                                        </span>
+                                    @endif
+                                </div>
                                 <div class="mt-1 flex items-center gap-1.5 font-mono text-xs text-slate-600">
                                     <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700 border border-slate-200">{{ $shipment->container_number }}</span>
                                     <span class="text-[10px] text-slate-400">({{ $shipment->container_type }})</span>
                                 </div>
-                                <div class="mt-0.5 text-[11px] text-slate-400">B/L: {{ $shipment->bill_of_lading_number }}</div>
+                                <div class="mt-0.5 text-[11px] text-slate-400">{{ $shipment->transport_mode === 'ROAD' ? 'DO/SJ' : 'B/L' }}: {{ $shipment->bill_of_lading_number }}</div>
                             </td>
 
                             <!-- Customer / Consignee -->

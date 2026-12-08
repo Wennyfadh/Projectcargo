@@ -159,15 +159,28 @@ class DashboardController extends Controller
 
     public function shipments(Request $request): View
     {
-        $query = Shipment::query()->visibleTo($request->user())->with(['customer', 'carrier', 'origin', 'destination']);
+        $baseQuery = Shipment::query()->visibleTo($request->user());
+        $modeCounts = [
+            'ALL' => (clone $baseQuery)->count(),
+            'SEA' => (clone $baseQuery)->where('transport_mode', 'SEA')->count(),
+            'ROAD' => (clone $baseQuery)->where('transport_mode', 'ROAD')->count(),
+        ];
+
+        $query = (clone $baseQuery)->with(['customer', 'carrier', 'origin', 'destination']);
 
         if ($request->filled('search')) {
             $search = trim((string) $request->input('search'));
             $query->where(function ($builder) use ($search) {
                 $builder->where('shipment_number', 'like', '%'.$search.'%')
                     ->orWhere('container_number', 'like', '%'.$search.'%')
-                    ->orWhere('bill_of_lading_number', 'like', '%'.$search.'%');
+                    ->orWhere('bill_of_lading_number', 'like', '%'.$search.'%')
+                    ->orWhere('vessel_name', 'like', '%'.$search.'%')
+                    ->orWhere('vehicle_identifier', 'like', '%'.$search.'%');
             });
+        }
+
+        if ($request->filled('mode') && in_array(strtoupper((string) $request->input('mode')), ['SEA', 'ROAD'], true)) {
+            $query->where('transport_mode', strtoupper((string) $request->input('mode')));
         }
 
         if ($request->filled('status')) {
@@ -178,10 +191,10 @@ class DashboardController extends Controller
             $query->where('carrier_id', $request->input('carrier_id'));
         }
 
-        $shipments = $query->latest('updated_at')->paginate(10)->withQueryString();
+        $shipments = $query->latest('updated_at')->orderByDesc('id')->paginate(10)->withQueryString();
         $carriers = Carrier::query()->whereNotIn('scac', ['SQCARGO', 'KLCARGO'])->orderBy('name')->get();
 
-        return view('shipments.index', compact('shipments', 'carriers'));
+        return view('shipments.index', compact('shipments', 'carriers', 'modeCounts'));
     }
 
     public function tracking(Request $request): View
