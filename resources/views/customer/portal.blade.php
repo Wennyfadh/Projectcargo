@@ -340,25 +340,30 @@
         maxBoundsViscosity: 0.95
     }).setView([-2, 115], 3);
 
+    const custTileBounds = [[-85.0511, -540], [85.0511, 540]];
+
     const custStreetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
-        maxNativeZoom: 18,
+        maxNativeZoom: 17,
         maxZoom: custMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: custTileBounds
     }).addTo(custMap);
 
     const custOsmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxNativeZoom: 19,
         maxZoom: custMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: custTileBounds
     });
 
     const custSatelliteTiles = L.tileLayer(@json(config('services.maps.satellite_tile_url')), {
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
         maxNativeZoom: custSatNativeZoom,
         maxZoom: custMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: custTileBounds
     });
 
     const custSatelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
@@ -366,7 +371,8 @@
         subdomains: 'abcd',
         maxNativeZoom: 19,
         maxZoom: custMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: custTileBounds
     });
 
     let custSatErrCount = 0;

@@ -39,7 +39,7 @@ return [
         'satellite_tile_url' => env('CARGOTRACE_SATELLITE_TILE_URL', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),
         'satellite_labels_url' => env('CARGOTRACE_SATELLITE_LABELS_URL', 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png'),
         'max_zoom' => (int) env('CARGOTRACE_MAP_MAX_ZOOM', 22),
-        'satellite_native_max_zoom' => (int) env('CARGOTRACE_SATELLITE_NATIVE_MAX_ZOOM', 19),
+        'satellite_native_max_zoom' => (int) env('CARGOTRACE_SATELLITE_NATIVE_MAX_ZOOM', 18),
         'google_maps_key' => env('GOOGLE_MAPS_API_KEY'),
     ],
 

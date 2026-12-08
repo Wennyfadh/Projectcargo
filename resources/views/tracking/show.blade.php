@@ -721,12 +721,15 @@
         // Zoom control on top-left
         L.control.zoom({ position: 'topleft' }).addTo(map);
 
-        // Layer 1: Esri World Street Map (Clean, high-detail pastel colors, no watermark!)
+        const detailTileBounds = [[-85.0511, -540], [85.0511, 540]];
+
+        // Layer 1: Esri World Street Map (Clean, high-detail pastel colors, seamless Pacific wrapping!)
         const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri',
-            maxNativeZoom: 18,
+            maxNativeZoom: 17,
             maxZoom: detailMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: detailTileBounds
         }).addTo(map);
 
         // Layer 2: OpenStreetMap Standard
@@ -734,7 +737,8 @@
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxNativeZoom: 19,
             maxZoom: detailMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: detailTileBounds
         });
 
         // Layer 3: CartoDB Voyager
@@ -743,7 +747,8 @@
             subdomains: 'abcd',
             maxNativeZoom: 19,
             maxZoom: detailMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: detailTileBounds
         });
 
         // Layer 4: High-Resolution Satellite Imagery (Close-Up Zoom)
@@ -751,7 +756,8 @@
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
             maxNativeZoom: detailSatNativeZoom,
             maxZoom: detailMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: detailTileBounds
         });
 
         const satelliteLabelsLayer = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
@@ -759,7 +765,8 @@
             subdomains: 'abcd',
             maxNativeZoom: 19,
             maxZoom: detailMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: detailTileBounds
         });
 
         let detailSatErrCount = 0;

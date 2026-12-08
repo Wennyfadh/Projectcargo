@@ -283,31 +283,36 @@
     const tlMaxZoom = {{ (int) config('services.maps.max_zoom', 20) }};
     const tlSatNativeZoom = {{ (int) config('services.maps.satellite_native_max_zoom', 19) }};
 
+    const tlTileBounds = [[-85.0511, -540], [85.0511, 540]];
     const tlMap = L.map('tlMap2D', { worldCopyJump: false, minZoom: 2, maxZoom: tlMaxZoom }).setView(tlOrigin, 3);
     const tlStreetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri',
-        maxNativeZoom: 18,
+        maxNativeZoom: 17,
         maxZoom: tlMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: tlTileBounds
     }).addTo(tlMap);
     const tlOsmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors',
         maxNativeZoom: 19,
         maxZoom: tlMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: tlTileBounds
     });
     const tlSatelliteTiles = L.tileLayer(@json(config('services.maps.satellite_tile_url')), {
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
         maxNativeZoom: tlSatNativeZoom,
         maxZoom: tlMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: tlTileBounds
     });
     const tlSatelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
         attribution: '&copy; CARTO',
         subdomains: 'abcd',
         maxNativeZoom: 19,
         maxZoom: tlMaxZoom,
-        noWrap: true
+        noWrap: false,
+        bounds: tlTileBounds
     });
 
     let tlSatErrCount = 0;

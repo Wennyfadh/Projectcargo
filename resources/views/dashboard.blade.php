@@ -471,12 +471,15 @@
             maxBoundsViscosity: 0.95
         }).setView([10, 85], 2);
         
-        // Clean Basemap (Esri World Street Map - No watermark)
+        const tileWorldBounds = [[-85.0511, -540], [85.0511, 540]];
+
+        // Clean Basemap (Esri World Street Map - Seamless Pacific Wrapping)
         const streetTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri',
-            maxNativeZoom: 18,
+            maxNativeZoom: 17,
             maxZoom: mapMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: tileWorldBounds
         }).addTo(map);
 
         const voyagerTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
@@ -484,21 +487,24 @@
             subdomains: 'abcd',
             maxNativeZoom: 19,
             maxZoom: mapMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: tileWorldBounds
         });
 
         const osmTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors',
             maxNativeZoom: 19,
             maxZoom: mapMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: tileWorldBounds
         });
 
         const satelliteTiles = L.tileLayer(@json(config('services.maps.satellite_tile_url')), {
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
             maxNativeZoom: satNativeZoom,
             maxZoom: mapMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: tileWorldBounds
         });
 
         const satelliteLabels = L.tileLayer(@json(config('services.maps.satellite_labels_url')), {
@@ -506,7 +512,8 @@
             subdomains: 'abcd',
             maxNativeZoom: 19,
             maxZoom: mapMaxZoom,
-            noWrap: true
+            noWrap: false,
+            bounds: tileWorldBounds
         });
 
         let satTileErrorCount = 0;
