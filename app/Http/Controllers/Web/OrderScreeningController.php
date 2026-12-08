@@ -117,6 +117,8 @@ class OrderScreeningController extends Controller
                 'shipment_id' => $shipment->id,
             ]);
 
+            $order->loadMissing(['customer', 'destination']);
+
             AuditLog::create([
                 'user_id' => $actor->id,
                 'entity_type' => CustomerOrder::class,
@@ -125,7 +127,13 @@ class OrderScreeningController extends Controller
                 'old_values' => ['status' => CustomerOrder::STATUS_PENDING_REVIEW],
                 'new_values' => [
                     'order_number' => $order->order_number,
+                    'customer' => $order->customer?->company_name ?? $order->customer?->name,
+                    'product' => $order->product_name,
+                    'quantity' => $order->quantity,
+                    'transport_mode' => $validated['transport_mode'],
+                    'destination' => $order->destination?->name,
                     'status' => CustomerOrder::STATUS_APPROVED,
+                    'shipment_id' => $shipment->id,
                     'shipment_number' => $shipment->shipment_number,
                     'review_notes' => $order->review_notes,
                 ],
@@ -164,6 +172,8 @@ class OrderScreeningController extends Controller
             'review_notes' => $validated['review_notes'],
         ]);
 
+        $order->loadMissing(['customer', 'destination']);
+
         AuditLog::create([
             'user_id' => $actor->id,
             'entity_type' => CustomerOrder::class,
@@ -172,6 +182,9 @@ class OrderScreeningController extends Controller
             'old_values' => ['status' => CustomerOrder::STATUS_PENDING_REVIEW],
             'new_values' => [
                 'order_number' => $order->order_number,
+                'customer' => $order->customer?->company_name ?? $order->customer?->name,
+                'product' => $order->product_name,
+                'quantity' => $order->quantity,
                 'status' => CustomerOrder::STATUS_REJECTED,
                 'review_notes' => $validated['review_notes'],
             ],

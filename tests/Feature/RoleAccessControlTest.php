@@ -291,4 +291,58 @@ class RoleAccessControlTest extends TestCase
         $this->assertSame('VP Supply Chain', $user->job_title);
         $this->assertSame('+62-812-9988-0000', $user->phone);
     }
+
+    public function test_admin_can_monitor_operator_order_confirmation_and_other_actions(): void
+    {
+        $destId = \App\Models\Location::first()->id;
+        $originId = \App\Models\Location::first()->id;
+        $carrierId = \App\Models\Carrier::first()->id;
+
+        // Customer submits a new order
+        $this->actingAs($this->customerA)->post(route('customer.orders.store'), [
+            'destination_location_id' => $destId,
+            'product_sku' => 'KPK-100-POUCH',
+            'product_name' => 'Kopiko Coffee Candy 100g',
+            'quantity' => 300,
+            'gross_weight_kg' => 1500,
+            'preferred_transport_mode' => 'ROAD',
+            'customer_notes' => 'Mohon segera dikonfirmasi operator',
+        ])->assertRedirect(route('customer.orders.index'));
+
+        $order = \App\Models\CustomerOrder::where('customer_id', $this->customerA->id)->latest('id')->firstOrFail();
+
+        // Operator confirms/approves the order
+        $this->actingAs($this->operator)->post(route('orders.screening.approve', $order), [
+            'origin_location_id' => $originId,
+            'carrier_id' => $carrierId,
+            'transport_mode' => 'ROAD',
+            'review_notes' => 'Pesanan dikonfirmasi & dijadwalkan truk',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $shipmentNumber = $order->shipment?->shipment_number;
+        $this->assertNotNull($shipmentNumber);
+
+        // Admin views Oversight filtered to ORDER_APPROVED & sees Operator name, Order number & Shipment number
+        $this->actingAs($this->admin)
+            ->get(route('admin.oversight', ['operator_id' => $this->operator->id, 'action' => 'ORDER_APPROVED']))
+            ->assertOk()
+            ->assertSee('Konfirmasi Pesanan')
+            ->assertSee($this->operator->name)
+            ->assertSee($order->order_number)
+            ->assertSee($shipmentNumber);
+
+        // Admin Dashboard & live JSON feed also show the operator confirmation activity
+        $this->actingAs($this->admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Pantauan Aktivitas Operator Terbaru')
+            ->assertSee($order->order_number);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('admin.oversight.feed', ['operator_id' => $this->operator->id, 'action' => 'ORDER_APPROVED']))
+            ->assertOk()
+            ->assertJsonFragment(['action' => 'ORDER_APPROVED'])
+            ->assertJsonFragment(['target_label' => $order->order_number]);
+    }
 }

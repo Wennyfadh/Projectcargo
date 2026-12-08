@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Carrier;
+use App\Models\CustomerOrder;
 use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
+use App\Models\User;
 use App\Services\ExternalApiService;
 use App\Services\TrackingService;
 use Illuminate\Http\JsonResponse;
@@ -154,7 +157,31 @@ class DashboardController extends Controller
             ];
         })->filter(fn ($point) => ! empty($point['destination_latitude']) && ! empty($point['destination_longitude']))->values();
 
-        return view('dashboard', compact('dashboard', 'shipments', 'statusBreakdown', 'carrierBreakdown', 'weather', 'news', 'routePoints'));
+        $recentOperatorActivities = collect();
+        if ($request->user()->isAdmin()) {
+            $opIds = User::query()->where('role', 'operator')->pluck('id');
+            $rawOpLogs = AuditLog::query()
+                ->with('user')
+                ->whereIn('user_id', $opIds)
+                ->latest('created_at')
+                ->latest('id')
+                ->limit(6)
+                ->get();
+
+            $shipMap = Shipment::withTrashed()
+                ->whereIn('id', $rawOpLogs->where('entity_type', Shipment::class)->pluck('entity_id')->filter()->unique())
+                ->get()
+                ->keyBy('id');
+
+            $ordMap = CustomerOrder::with(['customer', 'shipment'])
+                ->whereIn('id', $rawOpLogs->where('entity_type', CustomerOrder::class)->pluck('entity_id')->filter()->unique())
+                ->get()
+                ->keyBy('id');
+
+            $recentOperatorActivities = $rawOpLogs->map(fn ($l) => AdminOversightController::formatLogEntry($l, $shipMap, $ordMap));
+        }
+
+        return view('dashboard', compact('dashboard', 'shipments', 'statusBreakdown', 'carrierBreakdown', 'weather', 'news', 'routePoints', 'recentOperatorActivities'));
     }
 
     public function shipments(Request $request): View

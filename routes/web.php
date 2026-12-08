@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])->name('shipments.destroy');
         Route::get('/admin/oversight', [AdminOversightController::class, 'index'])->name('admin.oversight');
+        Route::get('/admin/oversight/feed', [AdminOversightController::class, 'feed'])->name('admin.oversight.feed');
         Route::patch('/admin/users/{user}/toggle', [AdminOversightController::class, 'toggleUserStatus'])->name('admin.users.toggle');
     });
 });

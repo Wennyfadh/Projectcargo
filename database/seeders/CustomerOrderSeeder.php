@@ -117,10 +117,43 @@ class CustomerOrderSeeder extends Seeder
             if (! $order['customer_id'] || ! $order['destination_location_id']) {
                 continue;
             }
-            CustomerOrder::updateOrCreate(
+            $savedOrder = CustomerOrder::updateOrCreate(
                 ['order_number' => $order['order_number']],
                 $order
             );
+
+            if (in_array($savedOrder->status, [CustomerOrder::STATUS_APPROVED, CustomerOrder::STATUS_REJECTED], true) && $savedOrder->reviewed_by) {
+                $action = $savedOrder->status === CustomerOrder::STATUS_APPROVED ? 'ORDER_APPROVED' : 'ORDER_REJECTED';
+                $exists = \App\Models\AuditLog::where('entity_type', CustomerOrder::class)
+                    ->where('entity_id', $savedOrder->id)
+                    ->where('action', $action)
+                    ->exists();
+                if (! $exists) {
+                    $savedOrder->loadMissing(['customer', 'destination', 'shipment']);
+                    \App\Models\AuditLog::create([
+                        'user_id' => $savedOrder->reviewed_by,
+                        'entity_type' => CustomerOrder::class,
+                        'entity_id' => $savedOrder->id,
+                        'action' => $action,
+                        'old_values' => ['status' => CustomerOrder::STATUS_PENDING_REVIEW],
+                        'new_values' => [
+                            'order_number' => $savedOrder->order_number,
+                            'customer' => $savedOrder->customer?->company_name ?? $savedOrder->customer?->name,
+                            'product' => $savedOrder->product_name,
+                            'quantity' => $savedOrder->quantity,
+                            'transport_mode' => $savedOrder->shipment?->transport_mode ?? $savedOrder->preferred_transport_mode,
+                            'destination' => $savedOrder->destination?->name,
+                            'status' => $savedOrder->status,
+                            'shipment_id' => $savedOrder->shipment_id,
+                            'shipment_number' => $savedOrder->shipment?->shipment_number,
+                            'review_notes' => $savedOrder->review_notes,
+                        ],
+                        'ip_address' => '192.168.10.45',
+                        'user_agent' => 'CargoTrace Internal Logistics Console',
+                        'created_at' => $savedOrder->reviewed_at ?? now(),
+                    ]);
+                }
+            }
         }
     }
 }

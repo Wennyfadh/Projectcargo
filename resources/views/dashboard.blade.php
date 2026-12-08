@@ -431,6 +431,45 @@
             </table>
         </div>
     </section>
+
+    @if(auth()->user()->isAdmin() && isset($recentOperatorActivities))
+        <section class="overflow-hidden rounded-xl border border-indigo-200/80 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-indigo-50/40 px-5 py-4">
+                <div>
+                    <h3 class="font-bold text-slate-900">🛡️ Pantauan Aktivitas Operator Terbaru</h3>
+                    <p class="text-xs text-slate-500">Menampilkan aksi konfirmasi pesanan, pembaruan shipment, dan input timeline terbaru yang dikerjakan Operator.</p>
+                </div>
+                <a href="{{ route('admin.oversight') }}" class="rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-bold text-cyan-300 shadow-xs transition hover:bg-navy-800">
+                    Buka Pusat Pengawasan →
+                </a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                @forelse($recentOperatorActivities as $act)
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs hover:bg-slate-50">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $act['action_badge'] }}">
+                                {{ $act['action_label'] }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slate-800">{{ $act['operator_name'] }}</p>
+                                <p class="text-slate-600">{{ $act['summary'] }}</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0 text-right font-mono text-[11px] text-slate-400">
+                            <div>{{ $act['created_at'] }}</div>
+                            @if($act['target_url'])
+                                <a href="{{ $act['target_url'] }}" class="font-bold text-ocean-600 hover:underline">{{ $act['target_label'] }}</a>
+                            @else
+                                <span class="font-bold text-slate-600">{{ $act['target_label'] }}</span>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <div class="px-5 py-6 text-center text-xs text-slate-500">Belum ada aktivitas operator tercatat.</div>
+                @endforelse
+            </div>
+        </section>
+    @endif
 </div>
 @endsection
 
