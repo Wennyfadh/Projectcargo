@@ -4,8 +4,7 @@ return array (
   'app_title' => 'CargoTrace',
   'app_subtitle' => 'منصة الرؤية اللوجستية العالمية · PT Mayora Indah Tbk',
   'brand_tagline' => 'سلسلة التوريد والتصدير العالمية لشركة PT Mayora Indah Tbk',
-  'page_titles' => 
-  array (
+  'page_titles' =>   array (
     'dashboard' => 'لوحة التحكم',
     'shipments' => 'دليل الشحنات العالمية',
     'currency' => 'مراقبة أسعار الصرف في الوقت الفعلي',
@@ -24,8 +23,7 @@ return array (
     'customer_profile' => 'ملف العميل',
     'order_screening' => 'فحص ومراجعة الطلبات',
   ),
-  'nav' => 
-  array (
+  'nav' =>   array (
     'dashboard' => 'لوحة التحكم',
     'shipments' => 'الشحنات',
     'currency' => 'أسعار الصرف',
@@ -46,14 +44,12 @@ return array (
     'languages' => 'اللغات الرسمية في العالم',
     'un_official' => 'اللغات الرسمية للأمم المتحدة',
   ),
-  'roles' => 
-  array (
+  'roles' =>   array (
     'admin' => 'مسؤول النظام',
     'operator' => 'مشغل لوجستي',
     'customer' => 'المشتري العالمي / المستلم',
   ),
-  'statuses' => 
-  array (
+  'statuses' =>   array (
     'CREATED' => 'تم الإنشاء',
     'BOOKED' => 'تم الحجز',
     'PICKED_UP' => 'تم الاستلام',
@@ -62,41 +58,35 @@ return array (
     'CANCELLED' => 'ملغاة',
     'EXCEPTION' => 'استثناء نشط',
   ),
-  'delays' => 
-  array (
+  'delays' =>   array (
     'ON_TIME' => 'في الموعد المحدد',
     'LOW_DELAY' => 'تأخير طفيف',
     'MEDIUM_DELAY' => 'تأخير متوسط',
     'HIGH_DELAY' => 'تأخير حرج',
   ),
-  'transport_modes' => 
-  array (
+  'transport_modes' =>   array (
     'ALL' => 'جميع وسائط النقل',
     'SEA' => 'الشحن البحري',
     'AIR' => 'الشحن الجوي',
     'ROAD' => 'النقل البري',
-    'labels' => 
-    array (
+    'labels' =>     array (
       'SEA' => 'بحري (سفينة حاويات)',
       'AIR' => 'جوي (طائرة شحن)',
       'ROAD' => 'بري (شاحنة نقل ثقيل)',
     ),
-    'callouts' => 
-    array (
+    'callouts' =>     array (
       'SEA' => 'في طريقها بحراً إلى',
       'AIR' => 'في رحلة جوية إلى',
       'ROAD' => 'في طريقها برّاً إلى',
     ),
   ),
-  'topbar' => 
-  array (
+  'topbar' =>   array (
     'live_feed' => 'بث مباشر',
     'mayora_ops' => 'عمليات مايورا',
     'detail_modal_btn' => 'تفاصيل الأسواق والعملات',
     'user_logged_in' => 'مسجل الدخول باسم',
   ),
-  'ticker' => 
-  array (
+  'ticker' =>   array (
     'live' => 'بث الأسواق والعمليات المباشر',
     'world_clocks' => 'الساعات العالمية',
     'port_weather' => 'طقس الموانئ',
@@ -105,29 +95,25 @@ return array (
     'news' => 'أخبار الملاحة وسلاسل التوريد العالمية',
     'detail_modal' => 'تفاصيل الأسواق والعملات',
   ),
-  'dashboard' => 
-  array (
+  'dashboard' =>   array (
     'title' => 'لوحة التحكم',
     'overview_title' => 'نظرة عامة على الشحنات',
     'overview_subtitle' => 'نظرة تشغيلية مباشرة وشاملة لسلسلة توريد التصدير العالمية لشركة PT Mayora Indah Tbk.',
     'view_shipments' => 'عرض الشحنات ←',
-    'stats' => 
-    array (
+    'stats' =>     array (
       'total_shipments' => 'إجمالي الشحنات',
       'in_transit' => 'قيد النقل',
       'delivered' => 'تم التسليم',
       'delayed' => 'متأخرة',
       'open_exceptions' => 'استثناءات مفتوحة',
     ),
-    'charts' => 
-    array (
+    'charts' =>     array (
       'shipments_by_status' => 'الشحنات حسب الحالة',
       'shipments_by_status_sub' => 'توزيع الأحجام الحالي عبر مراحل دورة الشحن',
       'carrier_distribution' => 'توزيع شركات النقل الملاحية',
       'carrier_distribution_sub' => 'حجم الشحن المخصص لكل خط ملاحي شريك',
     ),
-    'performance' => 
-    array (
+    'performance' =>     array (
       'title' => 'أداء التسليم والالتزام',
       'sub' => 'مؤشرات الأداء التشغيلي لسلاسل التوريد (KPIs)',
       'on_time_rate' => 'نسبة التسليم في الموعد',
@@ -135,18 +121,17 @@ return array (
       'open_issues' => 'مشكلات مفتوحة تتطلب الانتباه والحل',
       'review_exceptions' => 'مراجعة الاستثناءات ←',
     ),
-    'map' => 
-    array (
+    'map' =>     array (
       'title' => 'خريطة الشحنات (تتبع حي متعدد الوسائط)',
-      'sub' => 'مسارات الأقمار الصناعية المباشرة: سفن الشحن البحري 🚢 والشاحنات البرية 🚛',
+      'sub' => 'مسارات الأقمار الصناعية المباشرة: سفن الشحن البحري والشاحنات البرية',
       'recenter' => 'إعادة توسيط الخريطة',
-      'filter_all' => '🌐 الكل',
-      'filter_sea' => '🚢 بحري',
-      'filter_air' => '✈️ جوي',
-      'filter_road' => '🚛 بري',
+      'filter_all' => 'الكل',
+      'filter_sea' => 'بحري',
+      'filter_air' => 'جوي',
+      'filter_road' => 'بري',
       'en_route_to' => 'في طريقها إلى',
-      'view_2d' => '🗺️ خريطة 2D',
-      'view_3d' => '🌍 كرة أرضية 3D',
+      'view_2d' => 'خريطة 2D',
+      'view_3d' => 'كرة أرضية 3D',
       'view_2d_title' => 'التبديل إلى الخريطة ثنائية الأبعاد',
       'view_3d_title' => 'التبديل إلى الكرة الأرضية ثلاثية الأبعاد التفاعلية',
       'auto_rotate' => 'دوران تلقائي',
@@ -162,13 +147,12 @@ return array (
       'status' => 'الحالة',
       'click_to_view' => 'انقر لعرض التفاصيل الكاملة',
       'globe_hint' => 'اسحب للتدوير 360 درجة · استخدم عجلة الماوس للتقريب · انقر على المسار للتفاصيل',
-      'view_satellite' => '🛰️ قمر صناعي HD',
+      'view_satellite' => 'قمر صناعي HD',
       'view_satellite_title' => 'التبديل إلى صور الأقمار الصناعية عالية الدقة',
       'satellite_hybrid' => 'صور الأقمار الصناعية HD',
       'satellite_fallback' => 'صور الأقمار الصناعية غير متاحة هنا، يتم التبديل إلى الخريطة القياسية.',
     ),
-    'operations_context' => 
-    array (
+    'operations_context' =>     array (
       'title' => 'سياق العمليات الملاحية',
       'sub' => 'بيانات خارجية للطقس والصناعة للمساعدة في التخطيط',
       'port_weather' => 'طقس الموانئ المحورية',
@@ -182,8 +166,7 @@ return array (
       'source' => 'المصدر',
       'read_more' => 'اقرأ المزيد ←',
     ),
-    'recent_shipments' => 
-    array (
+    'recent_shipments' =>     array (
       'title' => 'أحدث الشحنات النشطة',
       'sub' => 'آخر تحديثات الحالة عبر مسارات التصدير متعددة الوسائط',
       'th_shipment' => 'الشحنة والمرجع',
@@ -196,8 +179,7 @@ return array (
       'no_data' => 'لم يتم العثور على شحنات لهذا الحساب.',
     ),
   ),
-  'shipments_page' => 
-  array (
+  'shipments_page' =>   array (
     'badge' => 'رؤية التصدير العالمية',
     'banner_title' => 'شحنات التصدير النشطة',
     'banner_sub' => 'تتبع الحاويات في الوقت الفعلي، ومراحل الرحلات متعددة الوسائط ومواعيد الوصول المقدرة عبر القارات الخمس.',
@@ -222,8 +204,7 @@ return array (
     'btn_track' => 'تتبع حي ➔',
     'no_results' => 'لا توجد شحنات مطابقة لمعايير البحث.',
   ),
-  'currency_page' => 
-  array (
+  'currency_page' =>   array (
     'badge_stream' => 'بث حي ومباشر من واجهة برمجة التطبيقات 100%',
     'badge_agnostic' => 'نظام متعدد العملات عالمي محايد',
     'banner_title' => 'مراقبة العملات في الوقت الفعلي ورصد التقلبات',
@@ -239,7 +220,7 @@ return array (
     'alert_dismiss' => 'إغلاق التنبيه',
     'sim_active_title' => 'وضع محاكاة التقلبات نشط',
     'sim_active_sub' => 'القيم المعروضة أدناه مُنشأة لأغراض الاختبار ولا تمثل عروض أسعار حقيقية من السوق.',
-    'btn_reset_sim' => '🔄 استعادة أسعار API الحقيقية المباشرة',
+    'btn_reset_sim' => 'استعادة أسعار API الحقيقية المباشرة',
     'base_currency' => 'العملة الأساسية',
     'threshold_select' => 'حد التنبيه (Threshold)',
     'data_source' => 'مصدر البيانات',
@@ -249,7 +230,7 @@ return array (
     'btn_refreshing' => 'جارٍ المزامنة...',
     'btn_refreshed' => 'تمت المزامنة!',
     'count_pairs_triggered' => ':count أزواج تجاوزت عتبة التقلب (≥ :threshold%)',
-    'sim_label' => '🧪 تجربة:',
+    'sim_label' => 'تجربة:',
     'btn_surge' => '+1.5% صعود',
     'btn_drop' => '-1.2% هبوط',
     'btn_reset' => 'إعادة ضبط',
@@ -260,8 +241,8 @@ return array (
     'chart_current' => 'السعر الحي الحالي',
     'checker_title' => 'أداة فحص أسعار الصرف ومحول العملات',
     'checker_sub' => 'تحقق من أسعار الصرف زوجاً لزوج (1 إلى 1) أو بشكل متزامن عبر الأسواق العالمية.',
-    'tab_1to1' => '🎯 1 إلى 1',
-    'tab_1toMany' => '🌐 1 إلى عدة عملات',
+    'tab_1to1' => '1 إلى 1',
+    'tab_1toMany' => '1 إلى عدة عملات',
     'amount_label' => 'المبلغ أو قيمة الشحنة',
     'default_amount_hint' => 'الافتراضي: 1 وحدة عملة',
     'quick_chips_label' => 'سريع:',
@@ -272,11 +253,11 @@ return array (
     'inverse_rate' => 'السعر العكسي:',
     'presets_title' => 'خيارات شحنات مايورا اللوجستية الجاهزة:',
     'multi_market_prompt' => 'حدد أسواق التصدير المستهدفة:',
-    'region_all' => '✅ الكل',
-    'region_asean' => '🌏 الآسيان',
-    'region_europe' => '🇪🇺 أوروبا',
-    'region_mideast' => '🕌 الشرق الأوسط',
-    'region_eastasia' => '🇨🇳 شرق آسيا',
+    'region_all' => 'الكل',
+    'region_asean' => 'الآسيان',
+    'region_europe' => 'أوروبا',
+    'region_mideast' => 'الشرق الأوسط',
+    'region_eastasia' => 'شرق آسيا',
     'multi_grid_title' => 'التحويل الحي المتزامن لأسواق التصدير العالمية:',
     'multi_grid_ref' => 'المرجع:',
     'focus_btn' => 'تركيز ➔',
@@ -293,7 +274,7 @@ return array (
     'th_action' => 'الإجراء',
     'btn_convert_row' => 'تحويل ➔',
     'status_stable' => 'مستقر',
-    'status_volatility' => '⚠️ تم رصد تقلب',
+    'status_volatility' => 'تم رصد تقلب',
     'policy_rates_title' => 'أسعار الفائدة القياسية للبنوك المركزية الرئيسية',
     'policy_rates_sub' => 'أسعار الفائدة المرجعية لمفاوضات عقود التصدير، وتسهيلات الاعتمادات المستندية (LC)، وتمويل الشحن البحري.',
     'th_central_bank' => 'البنك المركزي / المؤسسة',
@@ -302,8 +283,7 @@ return array (
     'th_policy_stance' => 'توجه السياسة النقدية',
     'th_export_impact' => 'التأثير على تمويل الصادرات',
   ),
-  'tracking_page' => 
-  array (
+  'tracking_page' =>   array (
     'badge' => 'القمر الصناعي AIS والإحداثيات الحية نشطة',
     'banner_title' => 'تتبع سفن وحاويات مايورا المباشر',
     'banner_sub' => 'تتبع شحنات الحلوى والمنتجات الغذائية (Kopiko, Danisa, Torabika) من مصنع تانغرانغ وميناء تانجونغ بريوك إلى موانئ الوجهة في 5 قارات.',
@@ -312,8 +292,7 @@ return array (
     'active_fleet_sub' => 'قم بالتصفية حسب وسيلة النقل أو انقر على "فتح الخريطة التفاعلية" لمشاهدة المسارات المتحركة.',
     'btn_open_map' => 'فتح الخريطة التفاعلية ➔',
   ),
-  'exceptions_page' => 
-  array (
+  'exceptions_page' =>   array (
     'title' => 'استثناءات واضطرابات الشحن',
     'sub' => 'مراجعة بلاغات اضطرابات النقل، والأحوال الجوية، واحتجاز الجمارك، وتقدم المعالجة التشغيلية.',
     'th_shipment' => 'الشحنة',
@@ -324,8 +303,7 @@ return array (
     'th_status' => 'الحالة',
     'no_exceptions' => 'لا توجد استثناءات شحن مسجلة حالياً.',
   ),
-  'carriers_page' => 
-  array (
+  'carriers_page' =>   array (
     'badge' => 'تحالفات الخدمات اللوجستية البحرية',
     'port_hub' => 'محطة حاويات ميناء تانجونغ بريوك',
     'banner_title' => 'خطوط الشحن البحري الشريكة',
@@ -337,8 +315,7 @@ return array (
     'contact_phone' => 'خدمة العملاء',
     'tracking_portal' => 'بوابة تتبع الخط الملاحي ➔',
   ),
-  'reports_page' => 
-  array (
+  'reports_page' =>   array (
     'title' => 'تقارير العمليات والأسطول',
     'sub' => 'توزيع الأحجام الموحد ومعدلات الأداء حسب وسائط النقل وشركات الشحن البحري.',
     'by_status' => 'الشحنات حسب حالة دورة النقل',
@@ -346,8 +323,7 @@ return array (
     'disclaimer' => 'تعكس التقارير البيانات المعتمدة المسموح بها وفقاً لصلاحيات دور المستخدم الخاص بك.',
     'no_data' => 'لا توجد بيانات تقارير متاحة.',
   ),
-  'modal' => 
-  array (
+  'modal' =>   array (
     'title' => 'القياسات العالمية للأسواق، والطقس، وأسعار الصرف',
     'close' => 'إغلاق',
     'tab_fx' => 'أسعار صرف الصادرات',
@@ -356,8 +332,7 @@ return array (
     'tab_news' => 'أخبار الملاحة',
     'tab_converter' => 'حاسبة العملات',
   ),
-  'rbac' => 
-  array (
+  'rbac' =>   array (
     'btn_create_shipment' => '+ شحنة جديدة',
     'btn_update_status' => 'تحديث الحالة',
     'btn_delete' => 'حذف',
@@ -387,8 +362,7 @@ return array (
     'login_demo_title' => 'Mayora 3-Role Demo Accounts · Password:',
     'login_fill' => 'Fill Form',
   ),
-  'timeline_page' => 
-  array (
+  'timeline_page' =>   array (
     'title' => 'الجدول الزمني للتتبع',
     'sub' => 'تابع كل مرحلة من مراحل الفرز والعبور والتسليم في الوقت الفعلي.',
     'live_badge' => 'مزامنة مباشرة (5 ثوانٍ)',
@@ -408,8 +382,7 @@ return array (
     'no_events' => 'No tracking milestones recorded for this shipment yet.',
     'empty_shipments' => 'No shipments available for your account.',
     'last_synced' => 'Last synced',
-    'presets' => 
-    array (
+    'presets' =>     array (
       'arrived_transit' => 'Arrived at Transit Hub',
       'sorting_process' => 'Processing at Sorting Hub',
       'sorted_done' => 'Sorted at Hub',
@@ -419,8 +392,7 @@ return array (
       'delivered' => 'Order Delivered',
     ),
   ),
-  'orders_page' => 
-  array (
+  'orders_page' =>   array (
     'portal_welcome' => 'البوابة الرسمية لمشتري شركة PT Mayora Indah Tbk',
     'portal_sub' => 'أرسل طلبات منتجات مايورا وتابع حالة الفحص وتتبع شحناتك على الخريطة ثلاثية الأبعاد.',
     'stat_pending' => 'بانتظار المراجعة',
@@ -438,8 +410,7 @@ return array (
     'profile_updated' => 'تم تحديث ملف العميل الخاص بك.',
     'no_orders' => 'لم تقم بإرسال أي طلبات بعد.',
   ),
-  'screening_page' => 
-  array (
+  'screening_page' =>   array (
     'title' => 'قائمة فحص ومراجعة الطلبات',
     'sub' => 'راجع طلبات العملاء الواردة قبل تفعيلها كشحنات رسمية.',
     'pending_queue' => 'بانتظار المراجعة',
@@ -453,8 +424,7 @@ return array (
     'already_screened' => 'This order has already been screened.',
     'empty_pending' => 'لا توجد طلبات جديدة بانتظار المراجعة حالياً.',
   ),
-  'auth' => 
-  array (
+  'auth' =>   array (
     'tab_login' => 'تسجيل الدخول',
     'tab_customer_register' => 'تسجيل عميل جديد',
     'email' => 'البريد الإلكتروني',

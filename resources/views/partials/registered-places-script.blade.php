@@ -141,13 +141,14 @@
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 
         function getCategoryMeta(cat) {
+            const ico = (n) => (typeof window.ctSvgIcon === 'function' ? window.ctSvgIcon(n, 'h-3 w-3 text-white') : '');
             switch (cat) {
-                case 'cafe':     return { icon: '☕', bg: '#dc2626', border: '#fca5a5', label: 'Kafe & Kuliner' };
-                case 'food':     return { icon: '🍽️', bg: '#d97706', border: '#fcd34d', label: 'Restoran & Kuliner' };
-                case 'store':    return { icon: '🏪', bg: '#ea580c', border: '#fdba74', label: 'Toko / Mitra Terdaftar' };
-                case 'factory':  return { icon: '🏭', bg: '#059669', border: '#6ee7b7', label: 'Pabrik / Gudang Mayora' };
-                case 'business': return { icon: '🏢', bg: '#2563eb', border: '#93c5fd', label: 'Usaha / Tempat Terdaftar' };
-                default:         return { icon: '⚓', bg: '#0f172a', border: '#38bdf8', label: 'Hub / Pelabuhan' };
+                case 'cafe':     return { icon: ico('store'), bg: '#dc2626', border: '#fca5a5', label: 'Kafe & Kuliner' };
+                case 'food':     return { icon: ico('store'), bg: '#d97706', border: '#fcd34d', label: 'Restoran & Kuliner' };
+                case 'store':    return { icon: ico('store'), bg: '#ea580c', border: '#fdba74', label: 'Toko / Mitra Terdaftar' };
+                case 'factory':  return { icon: ico('factory'), bg: '#059669', border: '#6ee7b7', label: 'Pabrik / Gudang Mayora' };
+                case 'business': return { icon: ico('building'), bg: '#2563eb', border: '#93c5fd', label: 'Usaha / Tempat Terdaftar' };
+                default:         return { icon: ico('anchor'), bg: '#0f172a', border: '#38bdf8', label: 'Hub / Pelabuhan' };
             }
         }
 
@@ -209,9 +210,9 @@
 
                 marker.bindPopup(`
                     <div style="min-width:200px;font-family:sans-serif;">
-                        <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:${meta.bg};">${meta.icon} ${esc(place.category_label || meta.label)}${popupRating}</div>
+                        <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:${meta.bg};display:flex;align-items:center;gap:4px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:999px;background:${meta.bg};">${meta.icon}</span><span>${esc(place.category_label || meta.label)}</span>${popupRating}</div>
                         <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:3px;">${esc(place.name)}</div>
-                        ${place.city ? `<div style="font-size:11px;color:#475569;margin-top:2px;">📍 ${esc(place.city)}${place.country ? ', ' + esc(place.country) : ''}</div>` : ''}
+                        ${place.city ? `<div style="font-size:11px;color:#475569;margin-top:2px;display:flex;align-items:center;gap:4px;">${typeof window.ctSvgIcon === 'function' ? window.ctSvgIcon('map-pin', 'h-3 w-3 text-[#7D1530]') : ''}<span>${esc(place.city)}${place.country ? ', ' + esc(place.country) : ''}</span></div>` : ''}
                         ${place.address ? `<div style="font-size:11px;color:#64748b;margin-top:2px;">${esc(place.address)}</div>` : ''}
                         ${place.snippet ? `<div style="font-size:11px;color:#334155;font-style:italic;margin-top:4px;">${esc(place.snippet)}</div>` : ''}
                     </div>
@@ -290,7 +291,7 @@
             .map(p => ({
                 lat: p.lat,
                 lng: p.lng,
-                text: (p.category === 'store' ? '🏪 ' : '🏭 ') + p.name,
+                text: (p.category === 'store' ? '[Mitra] ' : '[Hub] ') + p.name,
                 color: p.category === 'store' ? '#fdba74' : '#6ee7b7',
                 size: 0.48,
                 dotRadius: 0.3,

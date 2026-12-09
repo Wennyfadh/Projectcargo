@@ -171,14 +171,14 @@ class AdminOversightController extends Controller
         $oldVals = is_array($log->old_values) ? $log->old_values : [];
 
         $actionMeta = match ($log->action) {
-            'ORDER_APPROVED' => ['label' => '✅ Konfirmasi Pesanan', 'badge' => 'bg-emerald-100 text-emerald-800 border-emerald-200'],
-            'ORDER_REJECTED' => ['label' => '❌ Tolak Pesanan', 'badge' => 'bg-rose-100 text-rose-800 border-rose-200'],
-            'CREATED' => ['label' => '📦 Buat Pengiriman', 'badge' => 'bg-cyan-100 text-cyan-800 border-cyan-200'],
-            'TIMELINE_EVENT_ADDED' => ['label' => '⏱️ Tambah Timeline', 'badge' => 'bg-indigo-100 text-indigo-800 border-indigo-200'],
-            'STATUS_TRANSITION', 'STATUS_UPDATED', 'STATUS_CHANGED' => ['label' => '🔄 Ubah Status', 'badge' => 'bg-amber-100 text-amber-800 border-amber-200'],
-            'ETA_RECALCULATION' => ['label' => '📅 Update ETA / Delay', 'badge' => 'bg-orange-100 text-orange-800 border-orange-200'],
-            'EXCEPTION_TRIGGERED' => ['label' => '⚠️ Catat Kendala', 'badge' => 'bg-rose-100 text-rose-800 border-rose-200'],
-            default => ['label' => '✏️ Update Data', 'badge' => 'bg-slate-100 text-slate-800 border-slate-200'],
+            'ORDER_APPROVED' => ['label' => 'Konfirmasi Pesanan', 'icon' => 'check-circle', 'badge' => 'bg-emerald-100 text-emerald-800 border-emerald-200'],
+            'ORDER_REJECTED' => ['label' => 'Tolak Pesanan', 'icon' => 'x-circle', 'badge' => 'bg-rose-100 text-rose-800 border-rose-200'],
+            'CREATED' => ['label' => 'Buat Pengiriman', 'icon' => 'package', 'badge' => 'bg-cyan-100 text-cyan-800 border-cyan-200'],
+            'TIMELINE_EVENT_ADDED' => ['label' => 'Tambah Timeline', 'icon' => 'clock', 'badge' => 'bg-indigo-100 text-indigo-800 border-indigo-200'],
+            'STATUS_TRANSITION', 'STATUS_UPDATED', 'STATUS_CHANGED' => ['label' => 'Ubah Status', 'icon' => 'refresh-cw', 'badge' => 'bg-amber-100 text-amber-800 border-amber-200'],
+            'ETA_RECALCULATION' => ['label' => 'Update ETA / Delay', 'icon' => 'calendar', 'badge' => 'bg-orange-100 text-orange-800 border-orange-200'],
+            'EXCEPTION_TRIGGERED' => ['label' => 'Catat Kendala', 'icon' => 'alert-triangle', 'badge' => 'bg-rose-100 text-rose-800 border-rose-200'],
+            default => ['label' => 'Update Data', 'icon' => 'edit', 'badge' => 'bg-slate-100 text-slate-800 border-slate-200'],
         };
 
         $targetLabel = '#'.$log->entity_id;
@@ -279,6 +279,7 @@ class AdminOversightController extends Controller
             'operator_email' => $log->user?->email ?? '',
             'action' => $log->action,
             'action_label' => $actionMeta['label'],
+            'action_icon' => $actionMeta['icon'],
             'action_badge' => $actionMeta['badge'],
             'target_label' => $targetLabel,
             'target_sub' => $targetSub,

@@ -30,8 +30,8 @@
                 <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.timeline_page.sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('dashboard') }}" class="rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">
-                    🗺️ {{ __('messages.timeline_page.open_map') }}
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">
+                    <x-icon name="map" class="h-3.5 w-3.5 text-[#DFC57B]" /> {{ __('messages.timeline_page.open_map') }}
                 </a>
             </div>
         </div>
@@ -69,8 +69,8 @@
                             <span class="block text-[10px] font-bold uppercase text-slate-400">{{ __('messages.shipments_page.th_status') }}</span>
                             <span id="timelineHeaderStatus" class="font-bold text-ocean-700">{{ __('messages.statuses.' . $selectedShipment->status) ?? $selectedShipment->status }}</span>
                         </div>
-                        <a href="{{ route('tracking.show', $selectedShipment) }}" class="rounded-xl bg-ocean-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-ocean-700 transition">
-                            ⌖ {{ __('messages.shipments_page.btn_track') }}
+                        <a href="{{ route('tracking.show', $selectedShipment) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-ocean-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-ocean-700 transition">
+                            <x-icon name="crosshair" class="h-3.5 w-3.5" /> {{ __('messages.shipments_page.btn_track') }}
                         </a>
                     </div>
                 @endif
@@ -81,7 +81,7 @@
                     <span class="font-bold text-slate-500">Produk Mayora:</span>
                     @foreach($selectedShipment->items as $item)
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-50 px-3 py-1 font-semibold text-cyan-800 border border-cyan-200">
-                            📦 {{ $item->product_name }} ({{ number_format($item->quantity) }} {{ str_replace('_', ' ', $item->package_type) }})
+                            <x-icon name="package" class="h-3.5 w-3.5" /> {{ $item->product_name }} ({{ number_format($item->quantity) }} {{ str_replace('_', ' ', $item->package_type) }})
                         </span>
                     @endforeach
                 </div>
@@ -89,26 +89,31 @@
         </section>
 
         @if($selectedShipment)
+            @php
+                $tlModeUpper = strtoupper((string) ($selectedShipment->transport_mode ?? 'SEA'));
+                $tlModeIconName = $tlModeUpper === 'ROAD' ? 'truck' : ($tlModeUpper === 'AIR' ? 'plane' : 'ship');
+            @endphp
             <!-- Interactive 2D Map & 3D Globe for Selected Shipment -->
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900">
-                            {{ $selectedShipment->transport_mode_icon }} {{ $selectedShipment->origin?->city ?? 'Jakarta' }} ➔ {{ $selectedShipment->destination?->city ?? 'Destination' }}
+                        <h3 class="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+                            <x-icon :name="$tlModeIconName" class="h-4 w-4 text-[#7D1530]" />
+                            <span>{{ $selectedShipment->origin?->city ?? 'Jakarta' }} &rarr; {{ $selectedShipment->destination?->city ?? 'Destination' }}</span>
                         </h3>
                         <p class="text-xs text-slate-500">
                             {{ $selectedShipment->shipment_number }} · {{ $selectedShipment->carrier?->name }} · {{ $selectedShipment->vessel_name ?? 'Fleet' }}
                         </p>
                     </div>
-                    <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
-                        <button type="button" id="btnTlMap2D" onclick="switchTimelineMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
-                            {{ __('messages.dashboard.map.view_2d') }}
+                    <div class="inline-flex flex-wrap items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
+                        <button type="button" id="btnTlMap2D" onclick="switchTimelineMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="inline-flex items-center gap-1 rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                            <x-icon name="map" class="h-3.5 w-3.5" /> {{ __('messages.dashboard.map.view_2d') }}
                         </button>
-                        <button type="button" id="btnTlMapSat" onclick="switchTimelineMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                            {{ __('messages.dashboard.map.view_satellite') }}
+                        <button type="button" id="btnTlMapSat" onclick="switchTimelineMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="inline-flex items-center gap-1 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            <x-icon name="satellite" class="h-3.5 w-3.5" /> {{ __('messages.dashboard.map.view_satellite') }}
                         </button>
-                        <button type="button" id="btnTlMap3D" onclick="switchTimelineMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                            {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
+                        <button type="button" id="btnTlMap3D" onclick="switchTimelineMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="inline-flex items-center gap-1 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            <x-icon name="globe" class="h-3.5 w-3.5" /> {{ __('messages.dashboard.map.view_3d') }} <span class="ml-0.5 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
                         </button>
                     </div>
                 </div>
@@ -125,7 +130,9 @@
                 <section class="{{ (auth()->user()->isAdmin() || auth()->user()->isOperator()) ? 'lg:col-span-7' : '' }} rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-lg">{{ $selectedShipment->transport_mode_icon }}</span>
+                            <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#FAF2F4] text-[#7D1530] border border-[#C9A24B]/30">
+                                <x-icon :name="$tlModeIconName" class="h-5 w-5" />
+                            </span>
                             <div>
                                 <h3 id="timelineCardStatusHeading" class="text-base font-extrabold text-slate-900">
                                     {{ __('messages.statuses.' . $selectedShipment->status) ?? $selectedShipment->status }}
@@ -139,8 +146,8 @@
                             <span id="timelineEventCountBadge" class="rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-600">
                                 {{ $selectedShipment->trackingEvents->count() }} {{ __('messages.timeline_page.recorded_events') }}
                             </span>
-                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-                                ● <span id="timelineLastSync">{{ now()->format('H:i:s') }}</span>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span> <span id="timelineLastSync">{{ now()->format('H:i:s') }}</span>
                             </span>
                         </div>
                     </div>
@@ -177,8 +184,9 @@
                                         {{ $event->description }}
                                     </p>
                                     @if($event->location_name)
-                                        <p class="mt-1 text-xs text-slate-400">
-                                            📍 {{ $event->location_name }}
+                                        <p class="mt-1 inline-flex items-center gap-1 text-xs text-slate-400">
+                                            <x-icon name="map-pin" class="h-3 w-3 text-[#7D1530]" />
+                                            <span>{{ $event->location_name }}</span>
                                         </p>
                                     @endif
                                     @if((auth()->user()->isAdmin() || auth()->user()->isOperator()) && $event->creator)
@@ -197,7 +205,10 @@
                 <!-- Operator / Admin Real-Time Milestone Recorder -->
                 @can('update', $selectedShipment)
                     <section class="lg:col-span-5 h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <h3 class="text-base font-bold text-slate-900">📦 {{ __('messages.timeline_page.add_event_title') }}</h3>
+                        <h3 class="inline-flex items-center gap-2 text-base font-bold text-slate-900">
+                            <x-icon name="package" class="h-4 w-4 text-[#7D1530]" />
+                            <span>{{ __('messages.timeline_page.add_event_title') }}</span>
+                        </h3>
                         <p class="mt-1 text-xs text-slate-500">{{ __('messages.timeline_page.preset_label') }}</p>
 
                         <div class="mt-3 flex flex-wrap gap-1.5">
@@ -275,7 +286,8 @@
     const tlDest = [{{ (float) ($selectedShipment->destination?->latitude ?? -6.1018) }}, {{ (float) ($selectedShipment->destination?->longitude ?? 106.8837) }}];
     const tlMode = @json($selectedShipment->transport_mode ?? 'SEA');
     const tlModeColor = tlMode === 'AIR' ? '#38bdf8' : (tlMode === 'ROAD' ? '#10b981' : '#1d4ed8');
-    const tlIcon = @json($selectedShipment->transport_mode_icon);
+    const tlIconName = tlMode === 'AIR' ? 'plane' : (tlMode === 'ROAD' ? 'truck' : 'ship');
+    const tlIcon = window.ctSvgIcon(tlIconName, 'h-4 w-4');
     const tlOriginName = @json($selectedShipment->origin?->name ?? 'Mayora Hub');
     const tlDestName = @json($selectedShipment->destination?->name ?? 'Destination');
     let tlCurLat = {{ (float) ($selectedShipment->currentLocation?->latitude ?? $selectedShipment->origin?->latitude ?? -6.1018) }};
@@ -334,7 +346,7 @@
         'World Street Map': tlStreetTiles,
         'OpenStreetMap': tlOsmTiles,
         [tlSatLabel]: tlSatelliteTiles
-    }, tlPlacesLayer ? { '🏪 Tempat & Toko Terdaftar': tlPlacesLayer } : null, { position: 'topleft' }).addTo(tlMap);
+    }, tlPlacesLayer ? { 'Tempat & Toko Terdaftar': tlPlacesLayer } : null, { position: 'topleft' }).addTo(tlMap);
 
     tlMap.on('baselayerchange', (e) => {
         if (e.layer === tlSatelliteTiles) {
@@ -371,9 +383,9 @@
     }).addTo(tlMap);
 
     L.circleMarker(tlOrigin, { radius: 6, color: '#10b981', fillColor: '#10b981', fillOpacity: 1 })
-        .bindPopup('🏭 ' + tlOriginName).addTo(tlMap);
+        .bindPopup(`<span class="inline-flex items-center gap-1 font-semibold">${window.ctSvgIcon('factory', 'h-3.5 w-3.5 text-emerald-600')} ${tlOriginName}</span>`).addTo(tlMap);
     L.circleMarker(tlDest2D, { radius: 6, color: tlModeColor, fillColor: tlModeColor, fillOpacity: 1 })
-        .bindPopup('📍 ' + tlDestName).addTo(tlMap);
+        .bindPopup(`<span class="inline-flex items-center gap-1 font-semibold">${window.ctSvgIcon('map-pin', 'h-3.5 w-3.5 text-rose-600')} ${tlDestName}</span>`).addTo(tlMap);
 
     const tlVehicleMarker = L.marker([tlCurLat, tlCurLng], {
         icon: L.divIcon({
@@ -528,7 +540,7 @@
                 ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>'
                 : '';
             const lineHtml = !isLast ? '<div class="w-px flex-1 bg-slate-200"></div>' : '';
-            const locHtml = ev.location_name ? `<p class="mt-1 text-xs text-slate-400">📍 ${esc(ev.location_name)}</p>` : '';
+            const locHtml = ev.location_name ? `<p class="mt-1 inline-flex items-center gap-1 text-xs text-slate-400">${window.ctSvgIcon('map-pin', 'h-3 w-3 text-slate-400')} ${esc(ev.location_name)}</p>` : '';
             const creatorHtml = (canSeeCreator && ev.creator_name)
                 ? `<p class="mt-1 text-[11px] text-slate-400">${esc(recordedByLabel)}: <span class="font-semibold text-slate-600">${esc(ev.creator_name)}</span></p>`
                 : '';
@@ -610,14 +622,14 @@
                 renderChronologicalEvents(data);
                 document.getElementById('tl_description').value = '';
                 if (fb) {
-                    fb.className = 'rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 text-xs font-semibold';
-                    fb.textContent = '✓ Timeline updated & synced in real time.';
+                    fb.className = 'inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 text-xs font-semibold';
+                    fb.innerHTML = `${window.ctSvgIcon('check-circle', 'h-3.5 w-3.5 text-emerald-600')} Timeline updated & synced in real time.`;
                     fb.classList.remove('hidden');
                 }
             } catch (err) {
                 if (fb) {
-                    fb.className = 'rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 text-xs font-semibold';
-                    fb.textContent = '⚠ ' + err.message;
+                    fb.className = 'inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 text-xs font-semibold';
+                    fb.innerHTML = `${window.ctSvgIcon('alert-triangle', 'h-3.5 w-3.5 text-rose-600')} ${esc(err.message)}`;
                     fb.classList.remove('hidden');
                 }
             } finally {

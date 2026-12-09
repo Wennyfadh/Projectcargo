@@ -27,14 +27,14 @@
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold text-[#DFC57B] backdrop-blur">
-                        🏢 {{ auth()->user()->company_name ?? auth()->user()->name }}
+                        <x-icon name="building" class="h-3.5 w-3.5" /> {{ auth()->user()->company_name ?? auth()->user()->name }}
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur">
-                        👤 {{ auth()->user()->name }}@if(auth()->user()->job_title) · {{ auth()->user()->job_title }}@endif
+                        <x-icon name="user" class="h-3.5 w-3.5" /> {{ auth()->user()->name }}@if(auth()->user()->job_title) · {{ auth()->user()->job_title }}@endif
                     </span>
                     @if(auth()->user()->phone)
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur">
-                            📞 {{ auth()->user()->phone }}
+                            <x-icon name="phone" class="h-3.5 w-3.5" /> {{ auth()->user()->phone }}
                         </span>
                     @endif
                 </div>
@@ -42,11 +42,11 @@
                 <p class="mt-1 max-w-2xl text-xs sm:text-sm text-rose-100/85">{{ __('messages.orders_page.portal_sub') }}</p>
             </div>
             <div class="flex w-full sm:w-auto flex-wrap items-center gap-2">
-                <a href="{{ route('customer.orders.create') }}" class="flex-1 sm:flex-initial text-center rounded-xl bg-[#C9A24B] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
-                    🛒 {{ __('messages.nav.customer_create_order') }}
+                <a href="{{ route('customer.orders.create') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C9A24B] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
+                    <x-icon name="shopping-cart" class="h-4 w-4" /> {{ __('messages.nav.customer_create_order') }}
                 </a>
-                <a href="{{ route('timeline.index') }}" class="flex-1 sm:flex-initial text-center rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
-                    ⏱️ {{ __('messages.nav.customer_timeline') }}
+                <a href="{{ route('timeline.index') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
+                    <x-icon name="clock" class="h-4 w-4" /> {{ __('messages.nav.customer_timeline') }}
                 </a>
             </div>
         </div>
@@ -80,28 +80,31 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h3 class="font-bold text-slate-900">🗺️ {{ __('messages.orders_page.map_title') }}</h3>
+                <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                    <x-icon name="map" class="h-4 w-4 text-[#7D1530]" />
+                    <span>{{ __('messages.orders_page.map_title') }}</span>
+                </h3>
                 <p class="text-xs text-slate-500">{{ __('messages.orders_page.map_sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <!-- 2D vs Satellite HD vs 3D Switcher -->
                 <div class="inline-flex flex-wrap items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-[11px] sm:text-xs shadow-inner">
-                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="rounded-lg px-2.5 sm:px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
-                        {{ __('messages.dashboard.map.view_2d') }}
+                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                        <x-icon name="map" class="h-3.5 w-3.5" /> <span>{{ __('messages.dashboard.map.view_2d') }}</span>
                     </button>
-                    <button type="button" id="btnCustMapSat" onclick="switchCustomerMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                        {{ __('messages.dashboard.map.view_satellite') }}
+                    <button type="button" id="btnCustMapSat" onclick="switchCustomerMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        <x-icon name="satellite" class="h-3.5 w-3.5" /> <span>{{ __('messages.dashboard.map.view_satellite') }}</span>
                     </button>
-                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                        {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
+                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="inline-flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        <x-icon name="globe" class="h-3.5 w-3.5" /> <span>{{ __('messages.dashboard.map.view_3d') }}</span> <span class="ml-0.5 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
                     </button>
                 </div>
 
                 <!-- Transport Mode Filter -->
                 <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-[11px] sm:text-xs">
-                    <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer">{{ __('messages.dashboard.map.filter_all') }}</button>
-                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_sea') }}</button>
-                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_road') }}</button>
+                    <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer"><x-icon name="globe" class="h-3.5 w-3.5" /> <span>{{ __('messages.dashboard.map.filter_all') }}</span></button>
+                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer"><x-icon name="ship" class="h-3.5 w-3.5" /> <span>{{ __('messages.dashboard.map.filter_sea') }}</span></button>
+                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer"><x-icon name="truck" class="h-3.5 w-3.5" /> <span>{{ __('messages.dashboard.map.filter_road') }}</span></button>
                 </div>
 
                 <!-- Real-time Sync Pill -->
@@ -123,11 +126,11 @@
                 <!-- Top-right Globe Controls -->
                 <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex items-center gap-1.5 sm:gap-2">
                     <button type="button" id="btnCustAutoRotate" onclick="toggleCustGlobeRotate()" class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-cyan-300 shadow-xl backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
-                        <span id="custAutoRotateIcon" class="inline-block animate-spin">🔄</span>
+                        <span id="custAutoRotateIcon" class="inline-flex items-center animate-spin"><x-icon name="refresh-cw" class="h-3.5 w-3.5" /></span>
                         <span>{{ __('messages.dashboard.map.auto_rotate') }}</span>
                     </button>
                     <button type="button" onclick="resetCustGlobe()" class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-200 shadow-xl backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
-                        <span>🎯</span>
+                        <x-icon name="target" class="h-3.5 w-3.5 text-[#DFC57B]" />
                         <span>{{ __('messages.dashboard.map.reset_view') }}</span>
                     </button>
                 </div>
@@ -139,9 +142,9 @@
                         <span>Mayora Hub (ID)</span>
                     </span>
                     <span class="text-white/20">|</span>
-                    <span class="flex items-center gap-1.5 text-[11px]">
-                        <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> 🚢</span>
-                        <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> 🚛</span>
+                    <span class="flex items-center gap-2 text-[11px]">
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> <x-icon name="ship" class="h-3.5 w-3.5 text-blue-300" /></span>
+                        <span class="inline-flex items-center gap-1"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> <x-icon name="truck" class="h-3.5 w-3.5 text-emerald-300" /></span>
                     </span>
                 </div>
 
@@ -149,13 +152,13 @@
                 <div id="custGlobeCard" style="z-index: 9999;" class="hidden pointer-events-auto absolute top-12 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-auto sm:w-[300px] max-h-[calc(100%-6.25rem)] sm:max-h-[calc(100%-4rem)] overflow-y-auto rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-3 sm:p-4 text-white shadow-2xl backdrop-blur-md">
                     <div class="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span id="cgModeIcon" class="text-lg">🚢</span>
+                            <span id="cgModeIcon" class="inline-flex items-center text-cyan-300"><x-icon name="ship" class="h-5 w-5" /></span>
                             <div class="min-w-0 truncate">
                                 <span id="cgCarrier" class="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300 font-mono">CARRIER</span>
                                 <h4 id="cgShipNo" class="text-sm font-black text-white truncate">CT-SHIPMENT</h4>
                             </div>
                         </div>
-                        <button type="button" onclick="closeCustGlobeCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer">✕</button>
+                        <button type="button" onclick="closeCustGlobeCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"><x-icon name="x" class="h-4 w-4" /></button>
                     </div>
                     <div class="mt-2.5 space-y-1.5 text-xs text-slate-300">
                         <div class="text-[11px] font-semibold text-cyan-200" id="cgProduct">Kopiko Candy</div>
@@ -165,8 +168,8 @@
                         <div class="flex justify-between gap-2"><span class="text-slate-400">ETA:</span> <span id="cgEta" class="font-mono text-slate-200">—</span></div>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
-                        <a id="cgTimelineLink" href="#" class="rounded-lg bg-[#C9A24B] px-3 py-1.5 text-xs font-extrabold text-[#430917] hover:bg-[#B8963E]">⏱️ Timeline</a>
-                        <a id="cgTrackLink" href="#" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20">⌖ {{ __('messages.shipments_page.btn_track') }}</a>
+                        <a id="cgTimelineLink" href="#" class="inline-flex items-center gap-1 rounded-lg bg-[#C9A24B] px-3 py-1.5 text-xs font-extrabold text-[#430917] hover:bg-[#B8963E]"><x-icon name="clock" class="h-3.5 w-3.5" /> Timeline</a>
+                        <a id="cgTrackLink" href="#" class="inline-flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"><x-icon name="crosshair" class="h-3.5 w-3.5" /> {{ __('messages.shipments_page.btn_track') }}</a>
                     </div>
                 </div>
             </div>
@@ -176,7 +179,10 @@
     <!-- Recent Orders & Screening Status -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-            <h3 class="font-bold text-slate-900">📦 {{ __('messages.nav.customer_orders') }}</h3>
+            <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                <x-icon name="package" class="h-4 w-4 text-[#7D1530]" />
+                <span>{{ __('messages.nav.customer_orders') }}</span>
+            </h3>
             <a href="{{ route('customer.orders.index') }}" class="text-xs font-bold text-ocean-700 hover:underline">{{ __('messages.dashboard.view_shipments') }}</a>
         </div>
         <div class="overflow-x-auto">
@@ -201,17 +207,17 @@
                             <td class="px-5 py-3 text-xs font-medium text-slate-700">{{ $order->destination?->name ?? '—' }}</td>
                             <td class="whitespace-nowrap px-5 py-3">
                                 @if($order->status === 'pending_review')
-                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">⏳ {{ __('messages.orders_page.status_pending_review') }}</span>
+                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800"><x-icon name="hourglass" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_pending_review') }}</span>
                                 @elseif($order->status === 'approved')
-                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">✅ {{ __('messages.orders_page.status_approved') }}</span>
+                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800"><x-icon name="check-circle" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_approved') }}</span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800">✕ {{ __('messages.orders_page.status_rejected') }}</span>
+                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800"><x-icon name="x-circle" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_rejected') }}</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-right">
                                 @if($order->shipment)
-                                    <a href="{{ route('timeline.show', $order->shipment) }}" class="rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
-                                        ⏱️ {{ $order->shipment->shipment_number }}
+                                    <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
+                                        <x-icon name="clock" class="h-3.5 w-3.5" /> {{ $order->shipment->shipment_number }}
                                     </a>
                                 @else
                                     <span class="text-xs text-slate-400">—</span>
@@ -241,9 +247,9 @@
     const safeTxt = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 
     function getModePalette(mode) {
-        if (mode === 'AIR') return { base: '#38bdf8', pulse: ['#e0f2fe', '#0284c7'], node: '#7dd3fc', icon: '✈️' };
-        if (mode === 'ROAD') return { base: '#10b981', pulse: ['#d1fae5', '#059669'], node: '#34d399', icon: '🚛' };
-        return { base: '#1d4ed8', pulse: ['#93c5fd', '#1e40af'], node: '#3b82f6', icon: '🚢' };
+        if (mode === 'AIR') return { base: '#38bdf8', pulse: ['#e0f2fe', '#0284c7'], node: '#7dd3fc', iconName: 'plane', icon: window.ctSvgIcon('plane', 'h-3.5 w-3.5') };
+        if (mode === 'ROAD') return { base: '#10b981', pulse: ['#d1fae5', '#059669'], node: '#34d399', iconName: 'truck', icon: window.ctSvgIcon('truck', 'h-3.5 w-3.5') };
+        return { base: '#1d4ed8', pulse: ['#93c5fd', '#1e40af'], node: '#3b82f6', iconName: 'ship', icon: window.ctSvgIcon('ship', 'h-3.5 w-3.5') };
     }
 
     function toCartesian(lat, lng, alt = 0, R = 100) {
@@ -392,7 +398,7 @@
         'World Street Map': custStreetTiles,
         'OpenStreetMap': custOsmTiles,
         [custSatLabel]: custSatelliteTiles
-    }, custPlacesLayer ? { '🏪 Tempat & Toko Terdaftar': custPlacesLayer } : null, { position: 'topleft' }).addTo(custMap);
+    }, custPlacesLayer ? { 'Tempat & Toko Terdaftar': custPlacesLayer } : null, { position: 'topleft' }).addTo(custMap);
 
     custMap.on('baselayerchange', (e) => {
         if (e.layer === custSatelliteTiles) {
@@ -409,12 +415,12 @@
     function buildVehicleIconHtml(r, heading) {
         const pal = getModePalette(r.transport_mode);
         const rot = r.transport_mode === 'AIR' ? (heading - 45) : heading;
-        const badge = r.is_delivered ? '✓ Tiba' : (r.is_pending ? '🏭 Siap' : `${r.progress_percent}%`);
+        const badge = r.is_delivered ? 'Tiba' : (r.is_pending ? 'Siap' : `${r.progress_percent}%`);
         const badgeCls = r.is_delivered ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-slate-50 text-slate-800 border-slate-300';
         return `
             <div class="relative flex flex-col items-center select-none cursor-pointer">
                 <div class="flex items-center justify-center w-7 h-7 rounded-full shadow-md text-white" style="background:${pal.base}; border:1.5px solid ${pal.node};">
-                    <span class="cust-v-icon text-xs leading-none" style="display:inline-block; transform:rotate(${rot.toFixed(1)}deg);">${pal.icon}</span>
+                    <span class="cust-v-icon inline-flex items-center justify-center leading-none" style="transform:rotate(${rot.toFixed(1)}deg);">${pal.icon}</span>
                 </div>
                 <div class="mt-0.5 rounded px-1 text-[9px] font-bold border ${badgeCls}">${badge}</div>
             </div>
@@ -430,10 +436,10 @@
         // Mayora Origin Hub
         L.marker([-6.1018, 106.8837], {
             icon: L.divIcon({
-                html: `<div class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow-lg text-xs">🏭</div>`,
+                html: `<div class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow-lg text-white">${window.ctSvgIcon('factory', 'h-3.5 w-3.5')}</div>`,
                 className: 'cust-hub-pin', iconSize: [28, 28], iconAnchor: [14, 14]
             })
-        }).bindPopup('<strong>🏭 PT Mayora Indah Tbk Hub</strong><br>Jakarta / Tanjung Priok').addTo(custLayerGroup);
+        }).bindPopup(`<strong class="inline-flex items-center gap-1">${window.ctSvgIcon('factory', 'h-3.5 w-3.5 text-emerald-700')} PT Mayora Indah Tbk Hub</strong><br>Jakarta / Tanjung Priok`).addTo(custLayerGroup);
 
         filtered.forEach((r, idx) => {
             const pal = getModePalette(r.transport_mode);
@@ -478,12 +484,12 @@
                 zIndexOffset: 400
             }).bindPopup(`
                 <div class="p-1 text-xs min-w-[200px]">
-                    <div class="font-bold text-slate-900">${pal.icon} ${safeTxt(r.shipment_number)}</div>
+                    <div class="inline-flex items-center gap-1.5 font-bold text-slate-900">${pal.icon} <span>${safeTxt(r.shipment_number)}</span></div>
                     <div class="text-slate-600 mt-0.5">${safeTxt(r.product_summary)}</div>
-                    <div class="text-slate-500 mt-1">📍 ${safeTxt(r.origin_city)} ➔ <strong>${safeTxt(r.destination_label)}</strong></div>
-                    <div class="mt-2 flex gap-2">
-                        <a href="${r.timeline_url}" class="font-bold text-ocean-700 hover:underline">⏱️ Timeline</a>
-                        <a href="${r.tracking_url}" class="font-bold text-slate-600 hover:underline">⌖ Live Track</a>
+                    <div class="inline-flex items-center gap-1 text-slate-500 mt-1">${window.ctSvgIcon('map-pin', 'h-3 w-3 text-[#7D1530]')} <span>${safeTxt(r.origin_city)} &rarr; <strong>${safeTxt(r.destination_label)}</strong></span></div>
+                    <div class="mt-2 flex gap-3">
+                        <a href="${r.timeline_url}" class="inline-flex items-center gap-1 font-bold text-ocean-700 hover:underline">${window.ctSvgIcon('clock', 'h-3 w-3')} Timeline</a>
+                        <a href="${r.tracking_url}" class="inline-flex items-center gap-1 font-bold text-slate-600 hover:underline">${window.ctSvgIcon('crosshair', 'h-3 w-3')} Live Track</a>
                     </div>
                 </div>
             `).on('click', () => { custSelectedId = r.id; }).addTo(custLayerGroup);
@@ -587,14 +593,14 @@
                 el.className = 'cust-globe-marker';
                 d._el = el;
                 if (d.type === 'hub') {
-                    el.innerHTML = `<div style="transform:translate(-50%,-100%);pointer-events:none;text-align:center;"><div style="background:rgba(6,78,59,0.95);border:1.5px solid #10b981;padding:2px 7px;border-radius:16px;color:#6ee7b7;font-size:10px;font-weight:800;">🏭 MAYORA HUB</div></div>`;
+                    el.innerHTML = `<div style="transform:translate(-50%,-100%);pointer-events:none;text-align:center;"><div style="display:inline-flex;align-items:center;gap:4px;background:rgba(6,78,59,0.95);border:1.5px solid #10b981;padding:2px 7px;border-radius:16px;color:#6ee7b7;font-size:10px;font-weight:800;">${window.ctSvgIcon('factory', 'h-3 w-3')} MAYORA HUB</div></div>`;
                 } else {
                     const rot = d.r.transport_mode === 'AIR' ? (d.heading - 45) : d.heading;
-                    const badge = d.r.is_delivered ? '✓ Tiba' : (d.r.is_pending ? '🏭 Siap' : `${d.r.progress_percent}%`);
+                    const badge = d.r.is_delivered ? 'Tiba' : (d.r.is_pending ? 'Siap' : `${d.r.progress_percent}%`);
                     el.innerHTML = `
                         <div class="cg-wrap" style="transform:translate(-50%,-50%);pointer-events:none;text-align:center;">
-                            <div class="cg-pill" style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(15,23,42,0.94);border:1.5px solid ${d.pal.node};box-shadow:0 0 10px ${d.pal.base};pointer-events:auto;cursor:pointer;margin:0 auto;">
-                                <span class="cg-ico" style="display:inline-block;transform:rotate(${rot.toFixed(1)}deg);font-size:13px;">${d.pal.icon}</span>
+                            <div class="cg-pill" style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(15,23,42,0.94);border:1.5px solid ${d.pal.node};box-shadow:0 0 10px ${d.pal.base};pointer-events:auto;cursor:pointer;margin:0 auto;color:#ffffff;">
+                                <span class="cg-ico" style="display:inline-flex;align-items:center;justify-content:center;transform:rotate(${rot.toFixed(1)}deg);">${d.pal.icon}</span>
                             </div>
                             <div style="margin-top:2px;padding:0.5px 4px;border-radius:4px;font-size:8px;font-weight:800;font-family:monospace;background:rgba(15,23,42,0.9);color:${d.pal.node};border:1px solid ${d.pal.base};">${badge}</div>
                         </div>
@@ -641,7 +647,7 @@
         if (!r) return;
         custSelectedId = r.id;
         const pal = getModePalette(r.transport_mode);
-        document.getElementById('cgModeIcon').textContent = pal.icon;
+        document.getElementById('cgModeIcon').innerHTML = window.ctSvgIcon(pal.iconName || 'ship', 'h-5 w-5');
         document.getElementById('cgCarrier').textContent = r.carrier;
         document.getElementById('cgShipNo').textContent = r.shipment_number;
         document.getElementById('cgProduct').textContent = r.product_summary;
@@ -663,7 +669,7 @@
         custFilterMode = mode;
         ['ALL', 'SEA', 'ROAD'].forEach(m => {
             const b = document.getElementById(`custModa-${m}`);
-            if (b) b.className = m === mode ? 'rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer' : 'rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+            if (b) b.className = m === mode ? 'inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer' : 'inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
         });
         renderCustomer2DMap(false);
         if (custViewMode === '3D') renderCustomer3DGlobe();

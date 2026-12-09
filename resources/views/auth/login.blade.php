@@ -217,7 +217,7 @@
     <div class="fixed right-3 top-3 z-30 flex items-center gap-2 sm:right-6 sm:top-5">
         <button type="button" id="btn-theme-toggle" onclick="toggleLoginTheme()"
                 class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-slate-300/80 bg-white/95 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-800 shadow-lg backdrop-blur transition hover:scale-[1.02] hover:border-cyan-500 cursor-pointer">
-            <span id="theme-toggle-icon">🌌</span>
+            <span id="theme-toggle-icon" class="inline-flex items-center"><x-icon name="sparkles" class="h-4 w-4 text-[#7D1530]" /></span>
             <span id="theme-toggle-label">{{ __('messages.auth.theme_galaxy') }}</span>
         </button>
     </div>
@@ -248,7 +248,7 @@
                 <div class="galaxy-telemetry-card mt-7 rounded-2xl border border-cyan-400/25 bg-slate-950/65 p-5 shadow-2xl backdrop-blur-xl">
                     <div class="flex items-center justify-between border-b border-white/10 pb-3">
                         <div class="flex items-center gap-2 text-sm font-bold text-white">
-                            <span class="text-cyan-400">🌐</span>
+                            <span class="text-cyan-400 inline-flex items-center"><x-icon name="globe" class="h-4 w-4" /></span>
                             <span>Mayora World Network Map</span>
                         </div>
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-300">
@@ -310,12 +310,12 @@
                     @php $activeTab = old('_auth_tab', request('tab') === 'register' ? 'register' : 'login'); @endphp
                     <div class="auth-tabs-wrap mt-5 grid grid-cols-2 rounded-xl bg-stone-100 p-1 text-xs font-bold">
                         <button type="button" id="btn-tab-login" onclick="switchAuthTab('login')"
-                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'login' ? 'auth-tab-active bg-white text-[#5B0E20] shadow-sm border-b-2 border-[#B8963E]' : 'auth-tab-idle text-[#2A2A2A] hover:text-[#5B0E20]' }}">
-                            🔐 {{ __('messages.auth.tab_login') }}
+                                class="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'login' ? 'auth-tab-active bg-white text-[#5B0E20] shadow-sm border-b-2 border-[#B8963E]' : 'auth-tab-idle text-[#2A2A2A] hover:text-[#5B0E20]' }}">
+                            <x-icon name="lock" class="h-3.5 w-3.5" /> {{ __('messages.auth.tab_login') }}
                         </button>
                         <button type="button" id="btn-tab-register" onclick="switchAuthTab('register')"
-                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'register' ? 'auth-tab-active bg-white text-[#5B0E20] shadow-sm border-b-2 border-[#B8963E]' : 'auth-tab-idle text-[#2A2A2A] hover:text-[#5B0E20]' }}">
-                            🏢 {{ __('messages.auth.tab_customer_register') }}
+                                class="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'register' ? 'auth-tab-active bg-white text-[#5B0E20] shadow-sm border-b-2 border-[#B8963E]' : 'auth-tab-idle text-[#2A2A2A] hover:text-[#5B0E20]' }}">
+                            <x-icon name="building" class="h-3.5 w-3.5" /> {{ __('messages.auth.tab_customer_register') }}
                         </button>
                     </div>
 
@@ -603,14 +603,14 @@
             const label = document.getElementById('theme-toggle-label');
 
             if (isGalaxy) {
-                icon.textContent = '☀️';
+                icon.innerHTML = '<svg class="h-4 w-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/></svg>';
                 label.textContent = LABEL_LIGHT;
                 toggleBtn.classList.remove('bg-white/95', 'text-slate-800', 'border-slate-300/80');
                 toggleBtn.classList.add('bg-slate-900/85', 'text-cyan-200', 'border-cyan-400/40');
                 initStarfield();
                 initLoginGlobe();
             } else {
-                icon.textContent = '🌌';
+                icon.innerHTML = '<svg class="h-4 w-4 text-[#7D1530]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.6 4.4L6 9l4.4 1.6L12 15l1.6-4.4L18 9l-4.4-1.6L12 3Z"/><path d="M5 17l-.8 2.2L2 20l2.2.8L5 23l.8-2.2L8 20l-2.2-.8L5 17Z"/></svg>';
                 label.textContent = LABEL_GALAXY;
                 toggleBtn.classList.add('bg-white/95', 'text-slate-800', 'border-slate-300/80');
                 toggleBtn.classList.remove('bg-slate-900/85', 'text-cyan-200', 'border-cyan-400/40');

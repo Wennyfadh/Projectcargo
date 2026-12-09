@@ -4,8 +4,7 @@ return array (
   'app_title' => 'CargoTrace',
   'app_subtitle' => '印尼迈大集团（PT Mayora Indah Tbk）全球物流追踪平台',
   'brand_tagline' => '印尼迈大集团全球出口供应链',
-  'page_titles' => 
-  array (
+  'page_titles' =>   array (
     'dashboard' => '控制台',
     'shipments' => '全球货运名录',
     'currency' => '实时外汇监测与波动预警',
@@ -24,8 +23,7 @@ return array (
     'customer_profile' => '客户资料',
     'order_screening' => '客户订单审核',
   ),
-  'nav' => 
-  array (
+  'nav' =>   array (
     'dashboard' => '控制台',
     'shipments' => '货物运输',
     'currency' => '实时汇率',
@@ -46,14 +44,12 @@ return array (
     'languages' => '全球官方语言',
     'un_official' => '联合国官方工作语言',
   ),
-  'roles' => 
-  array (
+  'roles' =>   array (
     'admin' => '系统管理员',
     'operator' => '物流调度专员',
     'customer' => '全球采购商 / 客户',
   ),
-  'statuses' => 
-  array (
+  'statuses' =>   array (
     'CREATED' => '已创建',
     'BOOKED' => '已订舱',
     'PICKED_UP' => '已提货',
@@ -62,41 +58,35 @@ return array (
     'CANCELLED' => '已取消',
     'EXCEPTION' => '异常处理中',
   ),
-  'delays' => 
-  array (
+  'delays' =>   array (
     'ON_TIME' => '准时运行',
     'LOW_DELAY' => '轻微延误',
     'MEDIUM_DELAY' => '中度延误',
     'HIGH_DELAY' => '严重延误',
   ),
-  'transport_modes' => 
-  array (
+  'transport_modes' =>   array (
     'ALL' => '全部多式联运',
     'SEA' => '海运轮船',
     'AIR' => '航空货运',
     'ROAD' => '公路卡车',
-    'labels' => 
-    array (
+    'labels' =>     array (
       'SEA' => '海运 (集装箱巨轮)',
       'AIR' => '空运 (全货运包机)',
       'ROAD' => '陆运 (重型集卡车)',
     ),
-    'callouts' => 
-    array (
+    'callouts' =>     array (
       'SEA' => '正驶往目标港口',
       'AIR' => '正飞往目标机场',
       'ROAD' => '正驶往陆运目的地',
     ),
   ),
-  'topbar' => 
-  array (
+  'topbar' =>   array (
     'live_feed' => '实时资讯',
     'mayora_ops' => '迈大运营',
     'detail_modal_btn' => '市场与汇率详情',
     'user_logged_in' => '当前登录身份',
   ),
-  'ticker' => 
-  array (
+  'ticker' =>   array (
     'live' => '全球市场与海运实时快讯',
     'world_clocks' => '全球主要时区',
     'port_weather' => '国际港口海况天气',
@@ -105,29 +95,25 @@ return array (
     'news' => '国际海运与贸易供应链动态',
     'detail_modal' => '汇率与市场详情',
   ),
-  'dashboard' => 
-  array (
+  'dashboard' =>   array (
     'title' => '控制台',
     'overview_title' => '全球货运总览',
     'overview_subtitle' => '印尼迈大集团（PT Mayora Indah Tbk）全球出口供应链运营实时全景。',
     'view_shipments' => '查看所有运单 →',
-    'stats' => 
-    array (
+    'stats' =>     array (
       'total_shipments' => '总货运单量',
       'in_transit' => '在途运输中',
       'delivered' => '已成功送达',
       'delayed' => '存在延误',
       'open_exceptions' => '待处理异常',
     ),
-    'charts' => 
-    array (
+    'charts' =>     array (
       'shipments_by_status' => '按运输状态分布',
       'shipments_by_status_sub' => '当前各物流生命周期阶段的货量分布',
       'carrier_distribution' => '承运商船运公司分布',
       'carrier_distribution_sub' => '各签约航运物流公司的运力配额',
     ),
-    'performance' => 
-    array (
+    'performance' =>     array (
       'title' => '履约交付时效表现',
       'sub' => '关键物流运营指标 (KPI)',
       'on_time_rate' => '准时交付达标率',
@@ -135,18 +121,17 @@ return array (
       'open_issues' => '需重点关注处理的异常项',
       'review_exceptions' => '查看异常工单 →',
     ),
-    'map' => 
-    array (
+    'map' =>     array (
       'title' => '全球海陆空多式联运实时地图',
-      'sub' => '实时卫星轨迹：远洋货轮 🚢 与公路卡车 🚛',
+      'sub' => '实时卫星轨迹：远洋货轮 与公路卡车',
       'recenter' => '重置地图视角',
-      'filter_all' => '🌐 全部',
-      'filter_sea' => '🚢 海运',
-      'filter_air' => '✈️ 空运',
-      'filter_road' => '🚛 陆运',
+      'filter_all' => '全部',
+      'filter_sea' => '海运',
+      'filter_air' => '空运',
+      'filter_road' => '陆运',
       'en_route_to' => '正运往',
-      'view_2d' => '🗺️ 2D平面地图',
-      'view_3d' => '🌍 3D地球仪',
+      'view_2d' => '2D平面地图',
+      'view_3d' => '3D地球仪',
       'view_2d_title' => '切换至2D平面地图',
       'view_3d_title' => '切换至交互式3D地球仪',
       'auto_rotate' => '自动旋转',
@@ -162,13 +147,12 @@ return array (
       'status' => '运输状态',
       'click_to_view' => '点击查看完整详情',
       'globe_hint' => '按住拖动可360°旋转 · 滚轮缩放 · 点击航线查看详情',
-      'view_satellite' => '🛰️ 高清卫星',
+      'view_satellite' => '高清卫星',
       'view_satellite_title' => '切换至高分辨率卫星影像（近景放大）',
       'satellite_hybrid' => '高清卫星影像 (World Imagery)',
       'satellite_fallback' => '当前区域卫星图块不可用，已回退至标准地图。',
     ),
-    'operations_context' => 
-    array (
+    'operations_context' =>     array (
       'title' => '物流运营环境感知',
       'sub' => '辅助航线调度的外部气象与行业数据',
       'port_weather' => '枢纽港口实时天气',
@@ -182,8 +166,7 @@ return array (
       'source' => '消息来源',
       'read_more' => '查看详情 →',
     ),
-    'recent_shipments' => 
-    array (
+    'recent_shipments' =>     array (
       'title' => '近期活跃货运单',
       'sub' => '跨国海陆空联运路段最新状态更新',
       'th_shipment' => '运单号与参考编号',
@@ -196,8 +179,7 @@ return array (
       'no_data' => '当前账号下暂无相关运单。',
     ),
   ),
-  'shipments_page' => 
-  array (
+  'shipments_page' =>   array (
     'badge' => '全球出口全景可视化',
     'banner_title' => '活跃出口货运单名录',
     'banner_sub' => '全流程集装箱可视化、多式联运节点打卡与五大洲食品糖果出口抵港日程。',
@@ -222,8 +204,7 @@ return array (
     'btn_track' => '实时追踪 ➔',
     'no_results' => '未找到符合条件的货运单。',
   ),
-  'currency_page' => 
-  array (
+  'currency_page' =>   array (
     'badge_stream' => '实时外汇API流 100% 真实行情',
     'badge_agnostic' => '全球全币种通用架构',
     'banner_title' => '实时外汇监测与汇率波动预警',
@@ -239,7 +220,7 @@ return array (
     'alert_dismiss' => '关闭警报',
     'sim_active_title' => '人工模拟压力测试模式运行中',
     'sim_active_sub' => '下方所展示的汇率变动为预警警报测试生成的模拟数据，非当前外汇市场真实成交牌价。',
-    'btn_reset_sim' => '🔄 恢复为真实外部实时API汇率',
+    'btn_reset_sim' => '恢复为真实外部实时API汇率',
     'base_currency' => '基础基准货币',
     'threshold_select' => '波动触发阈值 (Threshold)',
     'data_source' => '数据源服务商',
@@ -249,7 +230,7 @@ return array (
     'btn_refreshing' => '正在同步...',
     'btn_refreshed' => '已同步最新数据!',
     'count_pairs_triggered' => ':count 个货币对超过波动阈值 (≥ :threshold%)',
-    'sim_label' => '🧪 模拟测试:',
+    'sim_label' => '模拟测试:',
     'btn_surge' => '+1.5% 暴涨模拟',
     'btn_drop' => '-1.2% 骤跌模拟',
     'btn_reset' => '重置',
@@ -260,8 +241,8 @@ return array (
     'chart_current' => '当前实时汇率',
     'checker_title' => '汇率查询与货值换算器',
     'checker_sub' => '支持单币种精准对冲换算 (1-to-1) 或一键全市场多国对比换算 (1-to-Many)。',
-    'tab_1to1' => '🎯 1对1精准',
-    'tab_1toMany' => '🌐 1对多全市场',
+    'tab_1to1' => '1对1精准',
+    'tab_1toMany' => '1对多全市场',
     'amount_label' => '货值金额 / 外汇面值',
     'default_amount_hint' => '默认：1 货币单位',
     'quick_chips_label' => '快捷输入:',
@@ -272,11 +253,11 @@ return array (
     'inverse_rate' => '反向汇率:',
     'presets_title' => '迈大集团经典出口货柜货值预设:',
     'multi_market_prompt' => '选择目标出口区域市场:',
-    'region_all' => '✅ 全部',
-    'region_asean' => '🌏 东盟',
-    'region_europe' => '🇪🇺 欧洲',
-    'region_mideast' => '🕌 中东',
-    'region_eastasia' => '🇨🇳 东亚',
+    'region_all' => '全部',
+    'region_asean' => '东盟',
+    'region_europe' => '欧洲',
+    'region_mideast' => '中东',
+    'region_eastasia' => '东亚',
     'multi_grid_title' => '全球主要出口市场实时换算一览:',
     'multi_grid_ref' => '换算基准:',
     'focus_btn' => '聚焦 ➔',
@@ -293,7 +274,7 @@ return array (
     'th_action' => '操作',
     'btn_convert_row' => '换算 ➔',
     'status_stable' => '汇率平稳',
-    'status_volatility' => '⚠️ 触发波动预警',
+    'status_volatility' => '触发波动预警',
     'policy_rates_title' => '主要出口贸易国央行基准政策利率',
     'policy_rates_sub' => '用于国际出口合同议价、信用证（LC）融资及远洋航运借贷成本评估的基准政策利率。',
     'th_central_bank' => '中央银行 / 金融机构',
@@ -302,8 +283,7 @@ return array (
     'th_policy_stance' => '货币政策导向',
     'th_export_impact' => '对迈大集团出口贸易的影响',
   ),
-  'tracking_page' => 
-  array (
+  'tracking_page' =>   array (
     'badge' => 'AIS 船舶卫星与实时 GPS 坐标就绪',
     'banner_title' => '迈大集团出口集装箱与货轮实时追踪',
     'banner_sub' => '实时追踪全球糖果咖啡产品（Kopiko、Danisa、Torabika）自印尼雅加达丹戎不碌港发往五大洲主要枢纽港口的动态。',
@@ -312,8 +292,7 @@ return array (
     'active_fleet_sub' => '可按海运、空运、陆运筛选，或点击“打开实时地图”查看航行动画。',
     'btn_open_map' => '打开实时地图 ➔',
   ),
-  'exceptions_page' => 
-  array (
+  'exceptions_page' =>   array (
     'title' => '物流异常与航运延误事件',
     'sub' => '查看报告的港口拥堵、极端天气影响、海关检验滞留与运营跟进解决进度。',
     'th_shipment' => '运单号',
@@ -324,8 +303,7 @@ return array (
     'th_status' => '解决状态',
     'no_exceptions' => '目前无正在发生的运输异常。',
   ),
-  'carriers_page' => 
-  array (
+  'carriers_page' =>   array (
     'badge' => '国际远洋航运联盟',
     'port_hub' => '丹戎不碌国际集装箱码头 (JICT)',
     'banner_title' => '签约国际航运承运商',
@@ -337,8 +315,7 @@ return array (
     'contact_phone' => '客户服务专线',
     'tracking_portal' => '承运商官方查单门户 ➔',
   ),
-  'reports_page' => 
-  array (
+  'reports_page' =>   array (
     'title' => '全球物流运营综合报表',
     'sub' => '全生命周期货量分布与承运商服务时效综合绩效汇总。',
     'by_status' => '按生命周期状态汇总',
@@ -346,8 +323,7 @@ return array (
     'disclaimer' => '报表统计范围基于您当前账号拥有的查看权限。',
     'no_data' => '暂无报表数据。',
   ),
-  'modal' => 
-  array (
+  'modal' =>   array (
     'title' => '全球市场、港口海况与汇率遥测看板',
     'close' => '关闭',
     'tab_fx' => '出口外汇汇率',
@@ -356,8 +332,7 @@ return array (
     'tab_news' => '航运贸易要闻',
     'tab_converter' => '外汇计算器',
   ),
-  'rbac' => 
-  array (
+  'rbac' =>   array (
     'btn_create_shipment' => '+ 新建货运',
     'btn_update_status' => '更新状态',
     'btn_delete' => '删除',
@@ -387,8 +362,7 @@ return array (
     'login_demo_title' => 'Mayora 3-Role Demo Accounts · Password:',
     'login_fill' => 'Fill Form',
   ),
-  'timeline_page' => 
-  array (
+  'timeline_page' =>   array (
     'title' => '按时间顺序追踪时间线',
     'sub' => '实时监控 PT Mayora Indah Tbk 货运的每一个分拣、中转枢纽和派送节点。',
     'live_badge' => '实时自动同步 (5秒)',
@@ -408,8 +382,7 @@ return array (
     'no_events' => '此货运尚无追踪节点记录。',
     'empty_shipments' => '您的账户暂无可用货运。',
     'last_synced' => '上次同步',
-    'presets' => 
-    array (
+    'presets' =>     array (
       'arrived_transit' => '到达中转枢纽',
       'sorting_process' => '分拣中心处理中',
       'sorted_done' => '分拣完成',
@@ -419,8 +392,7 @@ return array (
       'delivered' => '订单已送达',
     ),
   ),
-  'orders_page' => 
-  array (
+  'orders_page' =>   array (
     'portal_welcome' => 'PT Mayora Indah Tbk 官方买家与合作伙伴门户',
     'portal_sub' => '提交 Mayora 产品订单，监控审核状态，并在 2D 地图和 3D 地球仪上追踪您的有效货运。',
     'stat_pending' => '等待审核',
@@ -438,8 +410,7 @@ return array (
     'profile_updated' => '您的客户资料已更新。',
     'no_orders' => '您尚未提交任何订单。',
   ),
-  'screening_page' => 
-  array (
+  'screening_page' =>   array (
     'title' => '订单审核与验证队列',
     'sub' => '在 2D 地图 / 3D 地球仪上激活为正式货运之前，审核来自客户的传入订单。',
     'pending_queue' => '等待审核',
@@ -453,8 +424,7 @@ return array (
     'already_screened' => '该订单此前已完成审核。',
     'empty_pending' => '目前没有等待审核的新订单。',
   ),
-  'auth' => 
-  array (
+  'auth' =>   array (
     'tab_login' => '账号登录',
     'tab_customer_register' => '客户注册',
     'email' => '电子邮箱',

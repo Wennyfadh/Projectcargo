@@ -88,15 +88,15 @@ class ExternalApiService
     public function weatherIconForCode(int $code): string
     {
         return match (true) {
-            $code === 0 => '☀️',
-            in_array($code, [1, 2], true) => '⛅',
-            $code === 3 => '☁️',
-            in_array($code, [45, 48], true) => '🌫️',
-            in_array($code, [51, 53, 55], true) => '🌦️',
-            in_array($code, [61, 63, 65], true) => '🌧️',
-            in_array($code, [80, 81, 82], true) => '🌦️',
-            in_array($code, [95, 96, 99], true) => '⛈️',
-            default => '🌤️',
+            $code === 0 => 'sun',
+            in_array($code, [1, 2], true) => 'cloud-sun',
+            $code === 3 => 'cloud',
+            in_array($code, [45, 48], true) => 'cloud-fog',
+            in_array($code, [51, 53, 55], true) => 'cloud-drizzle',
+            in_array($code, [61, 63, 65], true) => 'cloud-rain',
+            in_array($code, [80, 81, 82], true) => 'cloud-drizzle',
+            in_array($code, [95, 96, 99], true) => 'cloud-lightning',
+            default => 'cloud-sun',
         };
     }
 
@@ -135,7 +135,7 @@ class ExternalApiService
             'humidity' => 78,
             'weather_code' => 1,
             'condition_text' => 'Partly Cloudy',
-            'condition_icon' => '⛅',
+            'condition_icon' => 'cloud-sun',
             'sea_state' => 'Smooth (Wavelets 0.1-0.5m)',
             'current' => [
                 'temperature_2m' => 28.5,
@@ -477,7 +477,7 @@ class ExternalApiService
 
     public function fetchExchangeRates(string $baseCurrency = 'USD'): array
     {
-        $key = 'cargo-trace:fx:'.$baseCurrency;
+        $key = 'cargo-trace:fx:v2:'.$baseCurrency;
 
         return Cache::remember($key, 300, function () use ($baseCurrency) {
             $rates = [
@@ -522,7 +522,7 @@ class ExternalApiService
                     'change' => '+0.15%',
                     'direction' => 'up',
                     'formatted' => 'Rp '.number_format($usdToIdr, 0, ',', '.'),
-                    'flag' => '🇺🇸🇮🇩',
+                    'flag' => 'US/ID',
                 ],
                 [
                     'pair' => 'EUR/IDR',
@@ -530,7 +530,7 @@ class ExternalApiService
                     'change' => '-0.08%',
                     'direction' => 'down',
                     'formatted' => 'Rp '.number_format(round($usdToIdr / ($rates['EUR'] ?: 0.92), 0), 0, ',', '.'),
-                    'flag' => '🇪🇺🇮🇩',
+                    'flag' => 'EU/ID',
                 ],
                 [
                     'pair' => 'CNY/IDR',
@@ -538,7 +538,7 @@ class ExternalApiService
                     'change' => '+0.05%',
                     'direction' => 'up',
                     'formatted' => 'Rp '.number_format(round($usdToIdr / ($rates['CNY'] ?: 7.24), 0), 0, ',', '.'),
-                    'flag' => '🇨🇳🇮🇩',
+                    'flag' => 'CN/ID',
                 ],
                 [
                     'pair' => 'SAR/IDR',
@@ -546,7 +546,7 @@ class ExternalApiService
                     'change' => '+0.10%',
                     'direction' => 'up',
                     'formatted' => 'Rp '.number_format(round($usdToIdr / ($rates['SAR'] ?: 3.75), 0), 0, ',', '.'),
-                    'flag' => '🇸🇦🇮🇩',
+                    'flag' => 'SA/ID',
                 ],
                 [
                     'pair' => 'AED/IDR',
@@ -554,7 +554,7 @@ class ExternalApiService
                     'change' => '+0.12%',
                     'direction' => 'up',
                     'formatted' => 'Rp '.number_format(round($usdToIdr / ($rates['AED'] ?: 3.67), 0), 0, ',', '.'),
-                    'flag' => '🇦🇪🇮🇩',
+                    'flag' => 'AE/ID',
                 ],
                 [
                     'pair' => 'GBP/IDR',
@@ -562,7 +562,7 @@ class ExternalApiService
                     'change' => '+0.22%',
                     'direction' => 'up',
                     'formatted' => 'Rp '.number_format(round($usdToIdr / ($rates['GBP'] ?: 0.79), 0), 0, ',', '.'),
-                    'flag' => '🇬🇧🇮🇩',
+                    'flag' => 'GB/ID',
                 ],
                 [
                     'pair' => 'USD/EUR',
@@ -570,7 +570,7 @@ class ExternalApiService
                     'change' => '-0.04%',
                     'direction' => 'down',
                     'formatted' => '€'.number_format($rates['EUR'], 4),
-                    'flag' => '🇺🇸🇪🇺',
+                    'flag' => 'US/EU',
                 ],
                 [
                     'pair' => 'USD/CNY',
@@ -578,7 +578,7 @@ class ExternalApiService
                     'change' => '+0.06%',
                     'direction' => 'up',
                     'formatted' => '¥'.number_format($rates['CNY'], 4),
-                    'flag' => '🇺🇸🇨🇳',
+                    'flag' => 'US/CN',
                 ],
             ];
 
@@ -594,13 +594,13 @@ class ExternalApiService
 
     public function fetchCentralBankInterestRates(): array
     {
-        $key = 'cargo-trace:interest-rates';
+        $key = 'cargo-trace:interest-rates:v2';
 
         return Cache::remember($key, 600, function () {
             return [
                 [
                     'country' => 'Indonesia',
-                    'flag' => '🇮🇩',
+                    'flag' => 'ID',
                     'bank' => 'Bank Indonesia (BI)',
                     'instrument' => 'BI-Rate (7-Day Reverse Repo)',
                     'rate' => '6.00%',
@@ -611,7 +611,7 @@ class ExternalApiService
                 ],
                 [
                     'country' => 'United States',
-                    'flag' => '🇺🇸',
+                    'flag' => 'US',
                     'bank' => 'Federal Reserve (Fed)',
                     'instrument' => 'Fed Funds Target Rate',
                     'rate' => '4.75%',
@@ -622,7 +622,7 @@ class ExternalApiService
                 ],
                 [
                     'country' => 'European Union',
-                    'flag' => '🇪🇺',
+                    'flag' => 'EU',
                     'bank' => 'European Central Bank (ECB)',
                     'instrument' => 'Main Refinancing Facility',
                     'rate' => '3.40%',
@@ -633,7 +633,7 @@ class ExternalApiService
                 ],
                 [
                     'country' => 'United Kingdom',
-                    'flag' => '🇬🇧',
+                    'flag' => 'GB',
                     'bank' => 'Bank of England (BoE)',
                     'instrument' => 'Official Bank Rate',
                     'rate' => '4.75%',
@@ -644,7 +644,7 @@ class ExternalApiService
                 ],
                 [
                     'country' => 'China',
-                    'flag' => '🇨🇳',
+                    'flag' => 'CN',
                     'bank' => "People's Bank of China (PBOC)",
                     'instrument' => '1-Year Loan Prime Rate (LPR)',
                     'rate' => '3.10%',
@@ -655,7 +655,7 @@ class ExternalApiService
                 ],
                 [
                     'country' => 'Japan',
-                    'flag' => '🇯🇵',
+                    'flag' => 'JP',
                     'bank' => 'Bank of Japan (BOJ)',
                     'instrument' => 'Short-Term Policy Rate',
                     'rate' => '0.25%',
@@ -666,7 +666,7 @@ class ExternalApiService
                 ],
                 [
                     'country' => 'Global Maritime Benchmark',
-                    'flag' => '🌐',
+                    'flag' => 'GLB',
                     'bank' => 'Intercontinental Exchange',
                     'instrument' => 'SOFR (Secured Overnight Financing Rate)',
                     'rate' => '4.58%',
@@ -681,7 +681,7 @@ class ExternalApiService
 
     public function fetchMajorPortWeathers(): array
     {
-        $key = 'cargo-trace:port-weathers';
+        $key = 'cargo-trace:port-weathers:v2';
 
         return Cache::remember($key, 300, function () {
             return [
@@ -690,10 +690,10 @@ class ExternalApiService
                     'code' => 'IDTPP',
                     'city' => 'Jakarta',
                     'country' => 'Indonesia',
-                    'flag' => '🇮🇩',
+                    'flag' => 'ID',
                     'temp' => 29,
                     'condition' => 'Partly Cloudy',
-                    'icon' => '⛅',
+                    'icon' => 'cloud-sun',
                     'wind_knots' => 8.2,
                 ],
                 [
@@ -701,10 +701,10 @@ class ExternalApiService
                     'code' => 'SGSIN',
                     'city' => 'Singapore',
                     'country' => 'Singapore',
-                    'flag' => '🇸🇬',
+                    'flag' => 'SG',
                     'temp' => 30,
                     'condition' => 'Passing Showers',
-                    'icon' => '🌧️',
+                    'icon' => 'cloud-rain',
                     'wind_knots' => 10.5,
                 ],
                 [
@@ -712,10 +712,10 @@ class ExternalApiService
                     'code' => 'NLRTM',
                     'city' => 'Rotterdam',
                     'country' => 'Netherlands',
-                    'flag' => '🇳🇱',
+                    'flag' => 'NL',
                     'temp' => 12,
                     'condition' => 'Overcast',
-                    'icon' => '☁️',
+                    'icon' => 'cloud',
                     'wind_knots' => 14.0,
                 ],
                 [
@@ -723,10 +723,10 @@ class ExternalApiService
                     'code' => 'USLAX',
                     'city' => 'Los Angeles',
                     'country' => 'United States',
-                    'flag' => '🇺🇸',
+                    'flag' => 'US',
                     'temp' => 19,
                     'condition' => 'Clear Sky',
-                    'icon' => '☀️',
+                    'icon' => 'sun',
                     'wind_knots' => 6.8,
                 ],
                 [
@@ -734,10 +734,10 @@ class ExternalApiService
                     'code' => 'AEJEA',
                     'city' => 'Dubai',
                     'country' => 'United Arab Emirates',
-                    'flag' => '🇦🇪',
+                    'flag' => 'AE',
                     'temp' => 31,
                     'condition' => 'Sunny & Clear',
-                    'icon' => '☀️',
+                    'icon' => 'sun',
                     'wind_knots' => 7.5,
                 ],
                 [
@@ -745,10 +745,10 @@ class ExternalApiService
                     'code' => 'CNSHA',
                     'city' => 'Shanghai',
                     'country' => 'China',
-                    'flag' => '🇨🇳',
+                    'flag' => 'CN',
                     'temp' => 17,
                     'condition' => 'Cool Breeze',
-                    'icon' => '⛅',
+                    'icon' => 'cloud-sun',
                     'wind_knots' => 9.4,
                 ],
             ];
@@ -767,12 +767,12 @@ class ExternalApiService
         }
 
         $worldClocks = [
-            ['city' => 'Jakarta (WIB)', 'flag' => '🇮🇩', 'tz' => 'Asia/Jakarta', 'abbr' => 'WIB'],
-            ['city' => 'London (GMT)', 'flag' => '🇬🇧', 'tz' => 'Europe/London', 'abbr' => 'GMT'],
-            ['city' => 'New York (EST)', 'flag' => '🇺🇸', 'tz' => 'America/New_York', 'abbr' => 'EST'],
-            ['city' => 'Dubai (GST)', 'flag' => '🇦🇪', 'tz' => 'Asia/Dubai', 'abbr' => 'GST'],
-            ['city' => 'Shanghai (CST)', 'flag' => '🇨🇳', 'tz' => 'Asia/Shanghai', 'abbr' => 'CST'],
-            ['city' => 'Tokyo (JST)', 'flag' => '🇯🇵', 'tz' => 'Asia/Tokyo', 'abbr' => 'JST'],
+            ['city' => 'Jakarta (WIB)', 'flag' => 'ID', 'tz' => 'Asia/Jakarta', 'abbr' => 'WIB'],
+            ['city' => 'London (GMT)', 'flag' => 'GB', 'tz' => 'Europe/London', 'abbr' => 'GMT'],
+            ['city' => 'New York (EST)', 'flag' => 'US', 'tz' => 'America/New_York', 'abbr' => 'EST'],
+            ['city' => 'Dubai (GST)', 'flag' => 'AE', 'tz' => 'Asia/Dubai', 'abbr' => 'GST'],
+            ['city' => 'Shanghai (CST)', 'flag' => 'CN', 'tz' => 'Asia/Shanghai', 'abbr' => 'CST'],
+            ['city' => 'Tokyo (JST)', 'flag' => 'JP', 'tz' => 'Asia/Tokyo', 'abbr' => 'JST'],
         ];
 
         return [

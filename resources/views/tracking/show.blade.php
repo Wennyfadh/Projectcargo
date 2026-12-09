@@ -358,16 +358,19 @@
                     <button type="button" id="btnDetailMap2D" onclick="switchDetailMapView('2D')"
                             title="{{ __('messages.dashboard.map.view_2d_title') }}"
                             class="map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold bg-navy-900 text-cyan-300 shadow-xs transition cursor-pointer">
+                        <x-icon name="map" class="h-3.5 w-3.5" />
                         <span>{{ __('messages.dashboard.map.view_2d') }}</span>
                     </button>
                     <button type="button" id="btnDetailMapSat" onclick="switchDetailMapView('SATELLITE')"
                             title="{{ __('messages.dashboard.map.view_satellite_title') }}"
                             class="map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        <x-icon name="satellite" class="h-3.5 w-3.5" />
                         <span>{{ __('messages.dashboard.map.view_satellite') }}</span>
                     </button>
                     <button type="button" id="btnDetailMap3D" onclick="switchDetailMapView('3D')"
                             title="{{ __('messages.dashboard.map.view_3d_title') }}"
                             class="map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        <x-icon name="globe" class="h-3.5 w-3.5" />
                         <span>{{ __('messages.dashboard.map.view_3d') }}</span>
                         <span class="rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700 uppercase">3D</span>
                     </button>
@@ -378,11 +381,11 @@
                     <span class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Moda:</span>
                     <button type="button" onclick="switchTransportMode('SEA')" id="btnModeSEA"
                             class="mode-switch-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition hover:bg-slate-50">
-                        🚢 Laut
+                        <x-icon name="ship" class="h-3.5 w-3.5" /> Laut
                     </button>
                     <button type="button" onclick="switchTransportMode('ROAD')" id="btnModeROAD"
                             class="mode-switch-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition hover:bg-slate-50">
-                        🚛 Darat
+                        <x-icon name="truck" class="h-3.5 w-3.5" /> Darat
                     </button>
                 </div>
 
@@ -416,13 +419,13 @@
                     <button type="button" id="btnDetailGlobeAutoRotate" onclick="toggleDetailGlobeAutoRotate()"
                             title="{{ __('messages.dashboard.map.auto_rotate') }}"
                             class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-cyan-300 shadow-lg backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
-                        <span id="detailGlobeAutoRotateIcon" class="inline-block transition-transform duration-500 animate-spin">🔄</span>
+                        <span id="detailGlobeAutoRotateIcon" class="inline-flex items-center transition-transform duration-500 animate-spin"><x-icon name="refresh-cw" class="h-3.5 w-3.5" /></span>
                         <span id="detailGlobeAutoRotateText">{{ __('messages.dashboard.map.auto_rotate') }}</span>
                     </button>
                     <button type="button" id="btnDetailGlobeResetView" onclick="resetDetailGlobeView()"
                             title="{{ __('messages.dashboard.map.reset_view') }}"
                             class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-200 shadow-lg backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
-                        <span>🎯</span>
+                        <x-icon name="target" class="h-3.5 w-3.5 text-[#DFC57B]" />
                         <span>{{ __('messages.dashboard.map.reset_view') }}</span>
                     </button>
                 </div>
@@ -454,8 +457,9 @@
                 <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs">
                     <div>
                         <span class="block text-[10px] font-medium uppercase text-slate-400">Kondisi Laut</span>
-                        <p id="weatherCondition" class="font-bold text-slate-800">
-                            {{ $weather['condition_icon'] ?? '⛅' }} {{ $weather['condition_text'] ?? 'Partly Cloudy' }}
+                        <p id="weatherCondition" class="inline-flex items-center gap-1 font-bold text-slate-800">
+                            <x-icon :name="$weather['condition_icon'] ?? 'cloud-sun'" class="h-4 w-4 text-amber-500" />
+                            <span>{{ $weather['condition_text'] ?? 'Partly Cloudy' }}</span>
                         </p>
                     </div>
                     <div>
@@ -526,8 +530,8 @@
                     <p class="text-xs text-slate-500">{{ __('messages.timeline_page.sub') }}</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('timeline.show', $shipment) }}" class="rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-ocean-700 border border-cyan-200 hover:bg-cyan-100">
-                        ⏱️ {{ __('messages.nav.timeline') }}
+                    <a href="{{ route('timeline.show', $shipment) }}" class="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-ocean-700 border border-cyan-200 hover:bg-cyan-100">
+                        <x-icon name="clock" class="h-3.5 w-3.5" /> {{ __('messages.nav.timeline') }}
                     </a>
                     <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                         {{ $shipment->trackingEvents->count() }} {{ __('messages.timeline_page.recorded_events') }}
@@ -566,7 +570,7 @@
                             <p class="text-sm leading-relaxed {{ $isLatest ? 'font-bold text-emerald-700' : 'text-slate-600' }}">{{ $event->description }}</p>
 
                             <div class="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                                <span>📍 {{ $event->location_name ?? $event->location?->name ?? 'Maritime Location' }}</span>
+                                <span class="inline-flex items-center gap-1"><x-icon name="map-pin" class="h-3.5 w-3.5 text-ocean-500" /> {{ $event->location_name ?? $event->location?->name ?? 'Maritime Location' }}</span>
                                 @if($event->latitude && $event->longitude)
                                     <button type="button"
                                             onclick="focusWaypoint({{ (float)$event->latitude }}, {{ (float)$event->longitude }}, '{{ addslashes($event->location_name ?? $event->event_type) }}')"
@@ -598,22 +602,24 @@
                     @forelse($shipment->items as $item)
                         @php
                             $productIcons = [
-                                'Kopiko' => '🍬',
-                                'Danisa' => '🍪',
-                                'Torabika' => '☕',
-                                'Beng' => '🍫',
+                                'Kopiko' => 'package',
+                                'Danisa' => 'package',
+                                'Torabika' => 'package',
+                                'Beng' => 'package',
                             ];
-                            $icon = '📦';
-                            foreach ($productIcons as $needle => $emoji) {
+                            $icon = 'package';
+                            foreach ($productIcons as $needle => $iconName) {
                                 if (stripos($item->product_name, $needle) !== false) {
-                                    $icon = $emoji;
+                                    $icon = $iconName;
                                     break;
                                 }
                             }
                         @endphp
                         <div class="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
                             <div class="flex items-start gap-3">
-                                <span class="text-2xl">{{ $icon }}</span>
+                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200 text-ocean-600 shadow-xs">
+                                    <x-icon :name="$icon" class="h-4 w-4" />
+                                </span>
                                 <div class="flex-1">
                                     <h4 class="font-bold text-slate-900 text-sm">{{ $item->product_name }}</h4>
                                     <div class="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
@@ -798,7 +804,7 @@
             'OpenStreetMap': osmLayer,
             'Voyager (Carto)': voyagerLayer,
             [detailSatLabel]: satelliteLayer
-        }, detailPlacesLayer ? { '🏪 Tempat & Toko Terdaftar': detailPlacesLayer } : null, { position: 'topleft' }).addTo(map);
+        }, detailPlacesLayer ? { 'Tempat & Toko Terdaftar': detailPlacesLayer } : null, { position: 'topleft' }).addTo(map);
 
         map.on('baselayerchange', (e) => {
             if (e.layer === satelliteLayer) {
@@ -993,7 +999,7 @@
         const modeConfigs = {
             SEA: {
                 label: 'Laut (Kapal Laut)',
-                icon: '🚢',
+                iconName: 'ship',
                 prefix: 'Dalam perjalanan ke',
                 color: '#00a884',
                 vehicle: shipmentData.vessel_name || 'Maersk Mc-Kinney Moller',
@@ -1002,7 +1008,7 @@
             },
             AIR: {
                 label: 'Udara (Pesawat Cargo)',
-                icon: '✈️',
+                iconName: 'plane',
                 prefix: 'Dalam penerbangan ke',
                 color: '#0284c7',
                 vehicle: shipmentData.vehicle_identifier || 'Boeing 747-400F Cargo Express',
@@ -1011,7 +1017,7 @@
             },
             ROAD: {
                 label: 'Darat (Mobil Truk)',
-                icon: '🚛',
+                iconName: 'truck',
                 prefix: 'Dalam perjalanan darat ke',
                 color: '#059669',
                 vehicle: shipmentData.vehicle_identifier || 'Truk Wingbox Volvo FMX 440',
@@ -1106,9 +1112,9 @@
             const speedBadge = document.getElementById('telemetrySpeedBadge');
             const headerBadge = document.getElementById('headerModeBadge');
 
-            if (headerIcon) headerIcon.textContent = cfg.icon;
+            if (headerIcon) headerIcon.innerHTML = window.ctSvgIcon(cfg.iconName, 'h-3.5 w-3.5');
             if (headerLabel) headerLabel.textContent = cfg.label;
-            if (headerVehicle) headerVehicle.innerHTML = `${cfg.icon} ${cfg.vehicle}`;
+            if (headerVehicle) headerVehicle.innerHTML = `<span class="inline-flex items-center gap-1.5">${window.ctSvgIcon(cfg.iconName, 'h-4 w-4')} ${cfg.vehicle}</span>`;
             if (speedBadge) speedBadge.textContent = cfg.speed;
             if (headerBadge) {
                 headerBadge.className = `inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-bold shadow-xs ring-1 ring-inset ${cfg.badgeBg}`;
@@ -1132,7 +1138,7 @@
 
         // 4. Origin & Destination Markers
         const originIcon = L.divIcon({
-            html: `<div class="port-pin bg-emerald-600 text-white w-8 h-8">🏭</div>`,
+            html: `<div class="port-pin bg-emerald-600 text-white w-8 h-8">${window.ctSvgIcon('factory', 'h-4 w-4')}</div>`,
             className: '',
             iconSize: [32, 32],
             iconAnchor: [16, 16]
@@ -1141,7 +1147,7 @@
             .bindPopup(`<strong>Origin:</strong> ${telemetryData.origin.name}<br><small>${telemetryData.origin.city}, ${telemetryData.origin.country_code}</small>`);
 
         const destIcon = L.divIcon({
-            html: `<div class="port-pin bg-rose-600 text-white w-8 h-8">⚓</div>`,
+            html: `<div class="port-pin bg-rose-600 text-white w-8 h-8">${window.ctSvgIcon('anchor', 'h-4 w-4')}</div>`,
             className: '',
             iconSize: [32, 32],
             iconAnchor: [16, 16]
@@ -1216,7 +1222,7 @@
                     
                     // Update weather card
                     if (data.weather) {
-                        document.getElementById('weatherCondition').innerHTML = `${data.weather.condition_icon || '⛅'} ${data.weather.condition_text || 'Fair'}`;
+                        document.getElementById('weatherCondition').innerHTML = `<span class="inline-flex items-center gap-1.5">${window.ctSvgIcon(data.weather.condition_icon || 'cloud-sun', 'h-4 w-4 text-amber-500')} ${data.weather.condition_text || 'Fair'}</span>`;
                         document.getElementById('weatherTemp').textContent = `${data.weather.temperature} °C`;
                         document.getElementById('weatherWind').innerHTML = `${data.weather.wind_speed_knots} kts <span class="text-[10px] font-normal text-slate-500">(${data.weather.wind_speed_kmh} km/h)</span>`;
                         document.getElementById('weatherSea').textContent = data.weather.sea_state;
@@ -1609,8 +1615,8 @@
                 .arcLabel(() => `
                     <div style="background: rgba(7, 26, 45, 0.95); border: 1px solid rgba(56, 189, 248, 0.4); padding: 10px 14px; border-radius: 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
                         <div style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase;">{{ $shipment->shipment_number }}</div>
-                        <div style="font-size: 13px; font-weight: 700; margin-top: 2px;">📍 {{ $shipment->origin?->city ?? 'Origin' }} ➔ {{ $shipment->destination?->city ?? 'Destination' }}</div>
-                        <div style="font-size: 11px; color: #2dd4bf; margin-top: 4px;">{{ $shipment->transport_mode_icon }} {{ $shipment->vehicle_identifier ?? $shipment->vessel_name }}</div>
+                        <div style="display:flex;align-items:center;gap:5px;font-size: 13px; font-weight: 700; margin-top: 2px;">${window.ctSvgIcon('map-pin', 'h-3.5 w-3.5 text-cyan-400')} <span>{{ $shipment->origin?->city ?? 'Origin' }} ➔ {{ $shipment->destination?->city ?? 'Destination' }}</span></div>
+                        <div style="display:flex;align-items:center;gap:5px;font-size: 11px; color: #2dd4bf; margin-top: 4px;">${window.ctSvgIcon(isAir ? 'plane' : (isRoad ? 'truck' : 'ship'), 'h-3.5 w-3.5')} <span>{{ $shipment->vehicle_identifier ?? $shipment->vessel_name }}</span></div>
                     </div>
                 `);
 
@@ -1659,7 +1665,7 @@
                 .ringRepeatPeriod(d => d.repeatPeriod);
 
             // 4. HTML Surface Markers (Origin, Destination & Live Directional Vehicle)
-            const vehicleIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+            const vehicleIcon = window.ctSvgIcon(isAir ? 'plane' : (isRoad ? 'truck' : 'ship'), 'h-3.5 w-3.5');
             const markers = [];
 
             // Detect if vehicle is very close to destination (< 15km / 0.15 deg) to prevent label overlap
@@ -1736,7 +1742,7 @@
                         el.innerHTML = `
                             <div style="cursor: default; text-align: center; transform: translate(-50%, -100%);">
                                 <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 8px; border-radius: 16px; color: #6ee7b7; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);">
-                                    <span>🏭</span>
+                                    ${window.ctSvgIcon('factory', 'h-3 w-3')}
                                     <span>ORIGIN</span>
                                 </div>
                                 <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">
@@ -1751,7 +1757,7 @@
                         el.innerHTML = `
                             <div style="cursor: default; text-align: center; transform: translate(${xOffset}, -100%);">
                                 <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.95); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 16px; color: #7dd3fc; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);">
-                                    <span>🏁</span>
+                                    ${window.ctSvgIcon('map-pin', 'h-3 w-3')}
                                     <span>DEST</span>
                                 </div>
                                 <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">

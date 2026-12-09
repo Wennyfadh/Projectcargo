@@ -10,7 +10,7 @@
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold tracking-wide text-[#DFC57B] backdrop-blur">
-                    <span>☕ PT Mayora Indah Tbk</span>
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="building" class="h-3.5 w-3.5" /> PT Mayora Indah Tbk</span>
                     <span>•</span>
                     <span>{{ __('messages.shipments_page.badge') }}</span>
                 </div>
@@ -35,13 +35,13 @@
     </div>
 
     @if(session('status'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
-            ✓ {{ session('status') }}
+        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs">
+            <x-icon name="check-circle" class="h-4 w-4 text-emerald-600" /> <span>{{ session('status') }}</span>
         </div>
     @endif
     @if(session('error'))
-        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 shadow-xs">
-            ⚠ {{ session('error') }}
+        <div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 shadow-xs">
+            <x-icon name="alert-triangle" class="h-4 w-4 text-rose-600" /> <span>{{ session('error') }}</span>
         </div>
     @endif
 
@@ -53,7 +53,7 @@
                 <div class="relative">
                     <input name="search" value="{{ request('search') }}" placeholder="{{ __('messages.shipments_page.search_placeholder') }}"
                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 pl-10 text-sm font-medium text-slate-800 placeholder-slate-400 outline-none transition focus:border-ocean-500 focus:bg-white focus:ring-4 focus:ring-ocean-500/10">
-                    <span class="absolute left-3.5 top-3 text-slate-400">🔍</span>
+                    <span class="pointer-events-none absolute left-3.5 top-3 text-slate-400"><x-icon name="search" class="h-4 w-4" /></span>
                 </div>
             </div>
 
@@ -129,11 +129,11 @@
             </div>
             <p class="text-xs font-semibold text-slate-500">
                 @if(auth()->user()->isAdmin())
-                    <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 border border-indigo-200">🛡️ {{ __('messages.rbac.admin_full_badge') }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 border border-indigo-200"><x-icon name="shield" class="h-3.5 w-3.5" /> {{ __('messages.rbac.admin_full_badge') }}</span>
                 @elseif(auth()->user()->isOperator())
-                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 border border-amber-200">📦 {{ __('messages.rbac.operator_ops_badge') }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 border border-amber-200"><x-icon name="package" class="h-3.5 w-3.5" /> {{ __('messages.rbac.operator_ops_badge') }}</span>
                 @else
-                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800 border border-emerald-200">👁️ {{ __('messages.rbac.customer_readonly_badge') }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800 border border-emerald-200"><x-icon name="eye" class="h-3.5 w-3.5" /> {{ __('messages.rbac.customer_readonly_badge') }}</span>
                 @endif
             </p>
         </div>
@@ -153,6 +153,10 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-normal">
                     @forelse($shipments as $shipment)
+                        @php
+                            $mode = strtoupper((string) ($shipment->transport_mode ?? 'SEA'));
+                            $modeIconName = $mode === 'ROAD' ? 'truck' : ($mode === 'AIR' ? 'plane' : 'ship');
+                        @endphp
                         <tr class="transition hover:bg-slate-50/80">
                             <!-- Shipment & Container -->
                             <td class="whitespace-nowrap px-6 py-4">
@@ -162,11 +166,11 @@
                                     </a>
                                     @if($shipment->transport_mode === 'ROAD')
                                         <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-extrabold text-emerald-500">
-                                            {{ __('messages.dashboard.map.filter_road') }}
+                                            <x-icon name="truck" class="h-3 w-3" /> {{ __('messages.dashboard.map.filter_road') }}
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 px-2 py-0.5 text-[10px] font-extrabold text-cyan-500">
-                                            {{ __('messages.dashboard.map.filter_sea') }}
+                                            <x-icon name="ship" class="h-3 w-3" /> {{ __('messages.dashboard.map.filter_sea') }}
                                         </span>
                                     @endif
                                 </div>
@@ -195,8 +199,9 @@
                                     </span>
                                     <span class="font-semibold text-slate-700">{{ $shipment->carrier?->name }}</span>
                                 </div>
-                                <div class="mt-1 text-xs text-slate-500 italic">
-                                    {{ $shipment->transport_mode_icon }} {{ $shipment->vehicle_identifier ?? $shipment->vessel_name ?? 'Fleet' }} ({{ $shipment->voyage_number ?? '—' }})
+                                <div class="mt-1 flex items-center gap-1.5 text-xs text-slate-500 italic">
+                                    <x-icon :name="$modeIconName" class="h-3.5 w-3.5 text-[#7D1530]" />
+                                    <span>{{ $shipment->vehicle_identifier ?? $shipment->vessel_name ?? 'Fleet' }} ({{ $shipment->voyage_number ?? '—' }})</span>
                                 </div>
                             </td>
 
@@ -204,7 +209,7 @@
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center gap-2">
                                     <div class="text-right">
-                                        <div class="text-xs font-bold text-slate-800">🇮🇩 {{ $shipment->origin?->city ?? 'Jakarta' }}</div>
+                                        <div class="text-xs font-bold text-slate-800"><span class="rounded bg-[#5B0E20]/10 px-1 py-0.5 font-mono text-[9px] text-[#5B0E20]">ID</span> {{ $shipment->origin?->city ?? 'Jakarta' }}</div>
                                         <div class="text-[10px] font-mono text-slate-400">{{ $shipment->origin?->unlocode }}</div>
                                     </div>
                                     <span class="text-slate-300">➔</span>
@@ -219,8 +224,9 @@
 
                             <!-- ETA & Delay Status -->
                             <td class="whitespace-nowrap px-6 py-4">
-                                <div class="text-xs font-semibold text-slate-800">
-                                    📅 {{ $shipment->estimated_arrival_at?->format('d M Y, H:i') ?? '—' }}
+                                <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                                    <x-icon name="calendar" class="h-3.5 w-3.5 text-slate-400" />
+                                    <span>{{ $shipment->estimated_arrival_at?->format('d M Y, H:i') ?? '—' }}</span>
                                 </div>
                                 <div class="mt-1">
                                     <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold border {{ $shipment->delay_status === 'HIGH_DELAY' ? 'bg-rose-100 text-rose-700 border-rose-300' : ($shipment->delay_status === 'MEDIUM_DELAY' ? 'bg-amber-100 text-amber-800 border-amber-300' : ($shipment->delay_status === 'LOW_DELAY' ? 'bg-yellow-100 text-yellow-800 border-yellow-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300')) }}">

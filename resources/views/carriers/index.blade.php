@@ -10,7 +10,7 @@
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-300 backdrop-blur">
-                    <span>⚓ {{ __('messages.carriers_page.badge') }}</span>
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="anchor" class="h-3.5 w-3.5" /> {{ __('messages.carriers_page.badge') }}</span>
                     <span>•</span>
                     <span>{{ __('messages.carriers_page.port_hub') }}</span>
                 </div>
@@ -48,11 +48,11 @@
 
                     <div class="mt-3 space-y-1.5 text-xs text-slate-600">
                         <div class="flex items-center gap-2">
-                            <span class="text-slate-400">✉️</span>
+                            <span class="text-slate-400 inline-flex items-center"><x-icon name="message-square" class="h-3.5 w-3.5" /></span>
                             <span class="truncate">{{ $carrier->contact_email ?? 'operations@carrier.com' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-slate-400">📞</span>
+                            <span class="text-slate-400 inline-flex items-center"><x-icon name="phone" class="h-3.5 w-3.5" /></span>
                             <span>{{ $carrier->contact_phone ?? '+62-21-5000' }}</span>
                         </div>
                     </div>
@@ -121,7 +121,7 @@
                             </td>
                             <td class="whitespace-nowrap px-6 py-4">
                                 <span class="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-bold text-cyan-800 border border-cyan-200">
-                                    🚢 {{ $carrier->shipments_count }}
+                                    <x-icon name="ship" class="h-3.5 w-3.5" /> {{ $carrier->shipments_count }}
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-6 py-4 text-right">

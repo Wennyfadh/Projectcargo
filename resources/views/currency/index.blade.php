@@ -71,7 +71,7 @@
     <div id="simulationActiveNotice" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500 text-white text-lg">🧪</span>
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-500 text-white"><x-icon name="flask" class="h-5 w-5" /></span>
                 <div>
                     <h4 class="text-sm font-extrabold text-amber-950">{{ __('messages.currency_page.sim_active_title') }}</h4>
                     <p class="text-xs text-amber-800">
@@ -92,8 +92,8 @@
         <div class="alert-pulse-box rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/80 p-5 shadow-lg">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="flex items-start gap-3.5">
-                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-500 text-white shadow-md text-xl">
-                        ⚠️
+                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-500 text-white shadow-md">
+                        <x-icon name="alert-triangle" class="h-6 w-6" />
                     </span>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -305,8 +305,8 @@
                             <button type="button" onclick="setCheckerAmount(100)" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-0.5 font-mono font-bold text-slate-700 transition">100</button>
                             <button type="button" onclick="setCheckerAmount(1000)" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-0.5 font-mono font-bold text-slate-700 transition">1.000</button>
                             <button type="button" onclick="setCheckerAmount(10000)" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-0.5 font-mono font-bold text-slate-700 transition">10.000</button>
-                            <button type="button" onclick="setPresetCargo(32000, 'USD', 'IDR')" class="rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 px-2 py-0.5 font-bold transition">🍬 $32K Kopiko</button>
-                            <button type="button" onclick="setPresetCargo(38500, 'USD', 'EUR')" class="rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 px-2 py-0.5 font-bold transition">🍪 $38.5K Danisa</button>
+                            <button type="button" onclick="setPresetCargo(32000, 'USD', 'IDR')" class="inline-flex items-center gap-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 px-2 py-0.5 font-bold transition"><x-icon name="package" class="h-3 w-3" /> $32K Kopiko</button>
+                            <button type="button" onclick="setPresetCargo(38500, 'USD', 'EUR')" class="inline-flex items-center gap-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 px-2 py-0.5 font-bold transition"><x-icon name="package" class="h-3 w-3" /> $38.5K Danisa</button>
                         </div>
                     </div>
 
@@ -380,23 +380,23 @@
                             <div class="grid grid-cols-2 gap-2 text-[11px]">
                                 <button type="button" onclick="setPresetCargo(32000, 'USD', 'IDR')"
                                         class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-200 p-2 text-left transition">
-                                    <span class="font-bold text-slate-800 block">🍬 1 FCL Kopiko 100g</span>
-                                    <span class="text-[10px] text-slate-500">1.600 Karton · $32.000</span>
+                                    <span class="font-bold text-slate-800 inline-flex items-center gap-1.5"><x-icon name="package" class="h-3.5 w-3.5 text-ocean-600" /> 1 FCL Kopiko 100g</span>
+                                    <span class="text-[10px] text-slate-500 block">1.600 Karton · $32.000</span>
                                 </button>
                                 <button type="button" onclick="setPresetCargo(38500, 'USD', 'EUR')"
                                         class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-200 p-2 text-left transition">
-                                    <span class="font-bold text-slate-800 block">🍪 1 FCL Danisa 454g</span>
-                                    <span class="text-[10px] text-slate-500">1.400 Karton · $38.500</span>
+                                    <span class="font-bold text-slate-800 inline-flex items-center gap-1.5"><x-icon name="package" class="h-3.5 w-3.5 text-amber-600" /> 1 FCL Danisa 454g</span>
+                                    <span class="text-[10px] text-slate-500 block">1.400 Karton · $38.500</span>
                                 </button>
                                 <button type="button" onclick="setPresetCargo(9500, 'USD', 'IDR')"
                                         class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-200 p-2 text-left transition">
-                                    <span class="font-bold text-slate-800 block">✈️ Air Express Kopiko</span>
-                                    <span class="text-[10px] text-slate-500">500 Kg Sample · $9.500</span>
+                                    <span class="font-bold text-slate-800 inline-flex items-center gap-1.5"><x-icon name="truck" class="h-3.5 w-3.5 text-emerald-600" /> Express Kopiko</span>
+                                    <span class="text-[10px] text-slate-500 block">500 Kg Sample · $9.500</span>
                                 </button>
                                 <button type="button" onclick="setPresetCargo(185000000, 'IDR', 'USD')"
                                         class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-cyan-50 hover:border-cyan-200 p-2 text-left transition">
-                                    <span class="font-bold text-slate-800 block">🚛 1 Truk Tronton</span>
-                                    <span class="text-[10px] text-slate-500">12 Ton Domestik · Rp 185Jt</span>
+                                    <span class="font-bold text-slate-800 inline-flex items-center gap-1.5"><x-icon name="truck" class="h-3.5 w-3.5 text-emerald-600" /> 1 Truk Tronton</span>
+                                    <span class="text-[10px] text-slate-500 block">12 Ton Domestik · Rp 185Jt</span>
                                 </button>
                             </div>
                         </div>

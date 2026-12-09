@@ -70,8 +70,8 @@
             <div>
                 <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">Preferensi Moda Pengiriman</label>
                 <select name="preferred_transport_mode" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold">
-                    <option value="SEA" @selected(old('preferred_transport_mode') === 'SEA')>🚢 {{ __('messages.transport_modes.SEA') }}</option>
-                    <option value="ROAD" @selected(old('preferred_transport_mode') === 'ROAD')>🚛 {{ __('messages.transport_modes.ROAD') }}</option>
+                    <option value="SEA" @selected(old('preferred_transport_mode') === 'SEA')>{{ __('messages.transport_modes.SEA') }}</option>
+                    <option value="ROAD" @selected(old('preferred_transport_mode') === 'ROAD')>{{ __('messages.transport_modes.ROAD') }}</option>
                 </select>
             </div>
         </div>

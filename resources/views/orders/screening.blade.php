@@ -8,7 +8,10 @@
     <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-4 sm:p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-bold text-white md:text-3xl">✅ {{ __('messages.screening_page.title') }}</h2>
+                <h2 class="inline-flex items-center gap-2 text-2xl font-bold text-white md:text-3xl">
+                    <x-icon name="check-circle" class="h-6 w-6 text-[#DFC57B]" />
+                    <span>{{ __('messages.screening_page.title') }}</span>
+                </h2>
                 <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.screening_page.sub') }}</p>
             </div>
             <span class="rounded-xl border border-[#C9A24B]/50 bg-[#430917]/60 px-4 py-2 text-center">
@@ -19,19 +22,22 @@
     </div>
 
     @if(session('status'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-            ✓ {{ session('status') }}
+        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            <x-icon name="check-circle" class="h-4 w-4 text-emerald-600" /> <span>{{ session('status') }}</span>
         </div>
     @endif
     @if(session('error'))
-        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
-            ⚠ {{ session('error') }}
+        <div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+            <x-icon name="alert-triangle" class="h-4 w-4 text-rose-600" /> <span>{{ session('error') }}</span>
         </div>
     @endif
 
     <!-- Pending Screening Queue -->
     <section class="space-y-4">
-        <h3 class="text-base font-bold text-slate-900">⏳ {{ __('messages.screening_page.pending_queue') }}</h3>
+        <h3 class="inline-flex items-center gap-2 text-base font-bold text-slate-900">
+            <x-icon name="hourglass" class="h-4 w-4 text-amber-600" />
+            <span>{{ __('messages.screening_page.pending_queue') }}</span>
+        </h3>
 
         @forelse($pendingOrders as $order)
             <div class="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
@@ -43,17 +49,18 @@
                         </div>
                         <p class="mt-1 text-sm font-semibold text-ocean-700">{{ $order->customer?->company_name ?? $order->customer?->name }}</p>
                         @if($order->customer)
-                            <p class="text-xs text-slate-500">
-                                👤 {{ $order->customer->name }}@if($order->customer->job_title) ({{ $order->customer->job_title }})@endif
-                                @if($order->customer->phone) · 📞 {{ $order->customer->phone }}@endif
+                            <p class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                <span class="inline-flex items-center gap-1"><x-icon name="user" class="h-3.5 w-3.5" /> {{ $order->customer->name }}@if($order->customer->job_title) ({{ $order->customer->job_title }})@endif</span>
+                                @if($order->customer->phone) <span class="inline-flex items-center gap-1">· <x-icon name="phone" class="h-3.5 w-3.5" /> {{ $order->customer->phone }}</span> @endif
                             </p>
                         @endif
-                        <p class="mt-0.5 text-xs text-slate-600">
-                            📦 <strong>{{ $order->product_name }}</strong> ({{ number_format($order->quantity) }} Karton · {{ number_format($order->gross_weight_kg) }} Kg)
-                            ➔ 📍 <strong>{{ $order->destination?->name }}</strong> ({{ $order->preferred_transport_mode }})
+                        <p class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+                            <span class="inline-flex items-center gap-1"><x-icon name="package" class="h-3.5 w-3.5 text-[#7D1530]" /> <strong>{{ $order->product_name }}</strong> ({{ number_format($order->quantity) }} Karton · {{ number_format($order->gross_weight_kg) }} Kg)</span>
+                            <span>➔</span>
+                            <span class="inline-flex items-center gap-1"><x-icon name="map-pin" class="h-3.5 w-3.5 text-teal-600" /> <strong>{{ $order->destination?->name }}</strong> ({{ $order->preferred_transport_mode }})</span>
                         </p>
                         @if($order->customer_notes)
-                            <p class="mt-1.5 rounded-lg bg-slate-50 px-3 py-1.5 text-xs text-slate-600">💬 "{{ $order->customer_notes }}"</p>
+                            <p class="mt-1.5 flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1.5 text-xs text-slate-600"><x-icon name="message-square" class="h-3.5 w-3.5 text-slate-400" /> "{{ $order->customer_notes }}"</p>
                         @endif
                     </div>
                     <span class="text-xs text-slate-400">{{ $order->created_at?->format('d M Y H:i') }}</span>
@@ -82,8 +89,8 @@
                         <div>
                             <label class="mb-1 block text-[11px] font-bold uppercase text-slate-600">Moda</label>
                             <select name="transport_mode" required class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold">
-                                <option value="SEA" @selected($order->preferred_transport_mode === 'SEA')>🚢 SEA</option>
-                                <option value="ROAD" @selected($order->preferred_transport_mode === 'ROAD')>🚛 ROAD</option>
+                                <option value="SEA" @selected($order->preferred_transport_mode === 'SEA')>SEA</option>
+                                <option value="ROAD" @selected($order->preferred_transport_mode === 'ROAD')>ROAD</option>
                             </select>
                         </div>
                         <div>
@@ -92,8 +99,8 @@
                         </div>
                         <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
                             <input name="review_notes" placeholder="Catatan verifikasi (opsional)..." class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
-                            <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer">
-                                ✅ {{ __('messages.screening_page.btn_approve') }}
+                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer">
+                                <x-icon name="check-circle" class="h-3.5 w-3.5" /> {{ __('messages.screening_page.btn_approve') }}
                             </button>
                         </div>
                     </form>
@@ -105,8 +112,8 @@
                             <label class="mb-1 block text-[11px] font-bold uppercase text-rose-800">{{ __('messages.screening_page.btn_reject') }}</label>
                             <textarea name="review_notes" rows="3" required placeholder="{{ __('messages.screening_page.reject_placeholder') }}" class="w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs"></textarea>
                         </div>
-                        <button type="submit" class="w-full rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer">
-                            ✕ {{ __('messages.screening_page.btn_reject') }}
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer">
+                            <x-icon name="x-circle" class="h-3.5 w-3.5" /> {{ __('messages.screening_page.btn_reject') }}
                         </button>
                     </form>
                 </div>
@@ -121,7 +128,10 @@
     <!-- Screened History -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-            <h3 class="font-bold text-slate-900">📋 {{ __('messages.screening_page.screened_history') }}</h3>
+            <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                <x-icon name="layers" class="h-4 w-4 text-[#7D1530]" />
+                <span>{{ __('messages.screening_page.screened_history') }}</span>
+            </h3>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">

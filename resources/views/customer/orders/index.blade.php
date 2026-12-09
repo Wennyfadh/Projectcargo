@@ -10,14 +10,14 @@
             <h2 class="text-2xl font-bold text-slate-900">{{ __('messages.nav.customer_orders') }}</h2>
             <p class="text-sm text-slate-500">Pantau status penyaringan pesanan dan pengiriman aktif milik {{ auth()->user()->company_name ?? auth()->user()->name }}.</p>
         </div>
-        <a href="{{ route('customer.orders.create') }}" class="rounded-xl bg-ocean-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-ocean-700">
-            🛒 {{ __('messages.nav.customer_create_order') }}
+        <a href="{{ route('customer.orders.create') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-ocean-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-ocean-700">
+            <x-icon name="shopping-cart" class="h-4 w-4" /> {{ __('messages.nav.customer_create_order') }}
         </a>
     </div>
 
     @if(session('status'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-            ✓ {{ session('status') }}
+        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            <x-icon name="check-circle" class="h-4 w-4 text-emerald-600" /> <span>{{ session('status') }}</span>
         </div>
     @endif
 
@@ -51,11 +51,11 @@
                             </td>
                             <td class="whitespace-nowrap px-5 py-4">
                                 @if($order->status === 'pending_review')
-                                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">⏳ {{ __('messages.orders_page.status_pending_review') }}</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"><x-icon name="hourglass" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_pending_review') }}</span>
                                 @elseif($order->status === 'approved')
-                                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">✅ {{ __('messages.orders_page.status_approved') }}</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800"><x-icon name="check-circle" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_approved') }}</span>
                                 @else
-                                    <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800">✕ {{ __('messages.orders_page.status_rejected') }}</span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800"><x-icon name="x-circle" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_rejected') }}</span>
                                 @endif
                             </td>
                             <td class="px-5 py-4 text-xs text-slate-600 max-w-xs">
@@ -67,11 +67,11 @@
                             <td class="whitespace-nowrap px-5 py-4 text-right">
                                 @if($order->shipment)
                                     <div class="inline-flex items-center gap-1.5">
-                                        <a href="{{ route('timeline.show', $order->shipment) }}" class="rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
-                                            ⏱️ Timeline
+                                        <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
+                                            <x-icon name="clock" class="h-3.5 w-3.5" /> Timeline
                                         </a>
-                                        <a href="{{ route('tracking.show', $order->shipment) }}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
-                                            ⌖ Peta
+                                        <a href="{{ route('tracking.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
+                                            <x-icon name="crosshair" class="h-3.5 w-3.5" /> Peta
                                         </a>
                                     </div>
                                 @else

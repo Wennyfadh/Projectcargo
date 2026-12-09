@@ -11,7 +11,7 @@
             <div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-bold text-[#DFC57B]">
-                        <span>🛡️</span>
+                        <x-icon name="shield" class="h-3.5 w-3.5" />
                         <span>{{ __('messages.rbac.admin_full_badge') }}</span>
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
@@ -23,8 +23,8 @@
                 <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.rbac.oversight_sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('orders.screening.index') }}" class="rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
-                    ✅ {{ __('messages.nav.order_screening') }}
+                <a href="{{ route('orders.screening.index') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
+                    <x-icon name="check-circle" class="h-4 w-4 text-[#DFC57B]" /> {{ __('messages.nav.order_screening') }}
                 </a>
                 <a href="{{ route('shipments.create') }}" class="rounded-xl bg-[#C9A24B] px-4 py-2.5 text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
                     {{ __('messages.rbac.btn_create_shipment') }}
@@ -34,13 +34,13 @@
     </div>
 
     @if(session('status'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-            ✓ {{ session('status') }}
+        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            <x-icon name="check-circle" class="h-4 w-4 text-emerald-600" /> <span>{{ session('status') }}</span>
         </div>
     @endif
     @if(session('error'))
-        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
-            ⚠ {{ session('error') }}
+        <div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+            <x-icon name="alert-triangle" class="h-4 w-4 text-rose-600" /> <span>{{ session('error') }}</span>
         </div>
     @endif
 
@@ -86,8 +86,9 @@
                     </a>
                 </div>
 
-                <p class="mt-3 text-[11px] text-slate-400">
-                    🕒 Aktivitas terakhir: {{ $sum['last_action_at'] ? $sum['last_action_at']->format('d M Y H:i') . ' (' . $sum['last_action_at']->diffForHumans() . ')' : 'Belum ada aktivitas' }}
+                <p class="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <x-icon name="clock" class="h-3.5 w-3.5" />
+                    <span>Aktivitas terakhir: {{ $sum['last_action_at'] ? $sum['last_action_at']->format('d M Y H:i') . ' (' . $sum['last_action_at']->diffForHumans() . ')' : 'Belum ada aktivitas' }}</span>
                 </p>
             </div>
         @endforeach
@@ -97,7 +98,10 @@
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
             <div>
-                <h3 class="font-bold text-slate-900">📋 {{ __('messages.rbac.operator_activity') }}</h3>
+                <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                    <x-icon name="layers" class="h-4 w-4 text-[#7D1530]" />
+                    <span>{{ __('messages.rbac.operator_activity') }}</span>
+                </h3>
                 <p class="text-xs text-slate-500">Memantau setiap aksi operator: konfirmasi/tolak pesanan customer, pembuatan shipment, perubahan status, dan input timeline.</p>
             </div>
             <form method="GET" action="{{ route('admin.oversight') }}" class="flex flex-wrap items-center gap-2">
@@ -113,11 +117,11 @@
 
                 <select name="action" onchange="this.form.submit()" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
                     <option value="">Semua Jenis Aksi</option>
-                    <option value="ORDER_APPROVED" @selected(request('action') === 'ORDER_APPROVED')>✅ Konfirmasi Pesanan</option>
-                    <option value="ORDER_REJECTED" @selected(request('action') === 'ORDER_REJECTED')>❌ Tolak Pesanan</option>
-                    <option value="CREATED" @selected(request('action') === 'CREATED')>📦 Buat Shipment</option>
-                    <option value="SHIPMENT_UPDATES" @selected(request('action') === 'SHIPMENT_UPDATES')>🔄 Ubah Status / ETA / Kendala</option>
-                    <option value="TIMELINE_EVENT_ADDED" @selected(request('action') === 'TIMELINE_EVENT_ADDED')>⏱️ Tambah Timeline</option>
+                    <option value="ORDER_APPROVED" @selected(request('action') === 'ORDER_APPROVED')>Konfirmasi Pesanan</option>
+                    <option value="ORDER_REJECTED" @selected(request('action') === 'ORDER_REJECTED')>Tolak Pesanan</option>
+                    <option value="CREATED" @selected(request('action') === 'CREATED')>Buat Shipment</option>
+                    <option value="SHIPMENT_UPDATES" @selected(request('action') === 'SHIPMENT_UPDATES')>Ubah Status / ETA / Kendala</option>
+                    <option value="TIMELINE_EVENT_ADDED" @selected(request('action') === 'TIMELINE_EVENT_ADDED')>Tambah Timeline</option>
                 </select>
 
                 <button type="submit" class="rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700 cursor-pointer">Filter</button>
@@ -150,8 +154,9 @@
                                 <div class="text-[11px] text-slate-400">{{ $entry['operator_email'] }}</div>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5">
-                                <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $entry['action_badge'] }}">
-                                    {{ $entry['action_label'] }}
+                                <span class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $entry['action_badge'] }}">
+                                    <x-icon :name="$entry['action_icon'] ?? 'edit'" class="h-3 w-3" />
+                                    <span>{{ $entry['action_label'] }}</span>
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5">
@@ -167,7 +172,7 @@
                             <td class="px-5 py-3.5 text-xs text-slate-700 max-w-md">
                                 <p class="font-medium leading-relaxed">{{ $entry['summary'] }}</p>
                                 @if($entry['notes'])
-                                    <p class="mt-1 text-[11px] text-slate-500 italic">💬 Catatan: "{{ $entry['notes'] }}"</p>
+                                    <p class="mt-1 flex items-center gap-1 text-[11px] text-slate-500 italic"><x-icon name="message-square" class="h-3 w-3 shrink-0" /> Catatan: "{{ $entry['notes'] }}"</p>
                                 @endif
                             </td>
                         </tr>
@@ -185,7 +190,10 @@
     <!-- 2. Customer Orders Monitoring -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-            <h3 class="font-bold text-slate-900">🛒 {{ __('messages.rbac.customer_orders') }}</h3>
+            <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                <x-icon name="shopping-cart" class="h-4 w-4 text-[#7D1530]" />
+                <span>{{ __('messages.rbac.customer_orders') }}</span>
+            </h3>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
@@ -231,7 +239,10 @@
     <!-- 3. User & Role Management -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 bg-slate-50/70 px-6 py-4">
-            <h3 class="font-bold text-slate-900">👥 {{ __('messages.rbac.user_management') }}</h3>
+            <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                <x-icon name="user" class="h-4 w-4 text-[#7D1530]" />
+                <span>{{ __('messages.rbac.user_management') }}</span>
+            </h3>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
@@ -313,7 +324,7 @@
                         ? `<div class="text-[11px] text-slate-500 max-w-[200px] truncate">${esc(item.target_sub)}</div>`
                         : '';
                     const noteHtml = item.notes
-                        ? `<p class="mt-1 text-[11px] text-slate-500 italic">💬 Catatan: "${esc(item.notes)}"</p>`
+                        ? `<p class="mt-1 flex items-center gap-1 text-[11px] text-slate-500 italic">${window.ctSvgIcon('message-square', 'h-3 w-3 shrink-0')} Catatan: "${esc(item.notes)}"</p>`
                         : '';
 
                     return `<tr class="hover:bg-slate-50 transition">
@@ -326,7 +337,7 @@
                             <div class="text-[11px] text-slate-400">${esc(item.operator_email)}</div>
                         </td>
                         <td class="whitespace-nowrap px-5 py-3.5">
-                            <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${esc(item.action_badge)}">${esc(item.action_label)}</span>
+                            <span class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${esc(item.action_badge)}">${window.ctSvgIcon(item.action_icon || 'edit', 'h-3 w-3')}<span>${esc(item.action_label)}</span></span>
                         </td>
                         <td class="whitespace-nowrap px-5 py-3.5">${targetHtml}${subHtml}</td>
                         <td class="px-5 py-3.5 text-xs text-slate-700 max-w-md">

@@ -17,20 +17,20 @@ class CurrencyController extends Controller
      * Currencies actively tracked for PT Mayora Indah Tbk global export supply chain.
      */
     public const SUPPORTED_CURRENCIES = [
-        'IDR' => ['code' => 'IDR', 'name' => 'Indonesian Rupiah', 'symbol' => 'Rp', 'flag' => '🇮🇩', 'country' => 'Indonesia', 'region' => 'Domestic Hub'],
-        'USD' => ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$', 'flag' => '🇺🇸', 'country' => 'United States', 'region' => 'Americas & Global'],
-        'EUR' => ['code' => 'EUR', 'name' => 'Euro', 'symbol' => '€', 'flag' => '🇪🇺', 'country' => 'European Union', 'region' => 'Europe'],
-        'SGD' => ['code' => 'SGD', 'name' => 'Singapore Dollar', 'symbol' => 'S$', 'flag' => '🇸🇬', 'country' => 'Singapore', 'region' => 'ASEAN Hub'],
-        'CNY' => ['code' => 'CNY', 'name' => 'Chinese Yuan Renminbi', 'symbol' => '¥', 'flag' => '🇨🇳', 'country' => 'China', 'region' => 'East Asia'],
-        'SAR' => ['code' => 'SAR', 'name' => 'Saudi Riyal', 'symbol' => '﷼', 'flag' => '🇸🇦', 'country' => 'Saudi Arabia', 'region' => 'Middle East'],
-        'AED' => ['code' => 'AED', 'name' => 'UAE Dirham', 'symbol' => 'د.إ', 'flag' => '🇦🇪', 'country' => 'United Arab Emirates', 'region' => 'Middle East'],
-        'PHP' => ['code' => 'PHP', 'name' => 'Philippine Peso', 'symbol' => '₱', 'flag' => '🇵🇭', 'country' => 'Philippines', 'region' => 'ASEAN Core Market'],
-        'MYR' => ['code' => 'MYR', 'name' => 'Malaysian Ringgit', 'symbol' => 'RM', 'flag' => '🇲🇾', 'country' => 'Malaysia', 'region' => 'ASEAN'],
-        'JPY' => ['code' => 'JPY', 'name' => 'Japanese Yen', 'symbol' => '¥', 'flag' => '🇯🇵', 'country' => 'Japan', 'region' => 'East Asia'],
-        'GBP' => ['code' => 'GBP', 'name' => 'British Pound Sterling', 'symbol' => '£', 'flag' => '🇬🇧', 'country' => 'United Kingdom', 'region' => 'Europe'],
-        'AUD' => ['code' => 'AUD', 'name' => 'Australian Dollar', 'symbol' => 'A$', 'flag' => '🇦🇺', 'country' => 'Australia', 'region' => 'Oceania'],
-        'THB' => ['code' => 'THB', 'name' => 'Thai Baht', 'symbol' => '฿', 'flag' => '🇹🇭', 'country' => 'Thailand', 'region' => 'ASEAN'],
-        'VND' => ['code' => 'VND', 'name' => 'Vietnamese Dong', 'symbol' => '₫', 'flag' => '🇻🇳', 'country' => 'Vietnam', 'region' => 'ASEAN'],
+        'IDR' => ['code' => 'IDR', 'name' => 'Indonesian Rupiah', 'symbol' => 'Rp', 'flag' => 'ID', 'country' => 'Indonesia', 'region' => 'Domestic Hub'],
+        'USD' => ['code' => 'USD', 'name' => 'US Dollar', 'symbol' => '$', 'flag' => 'US', 'country' => 'United States', 'region' => 'Americas & Global'],
+        'EUR' => ['code' => 'EUR', 'name' => 'Euro', 'symbol' => '€', 'flag' => 'EU', 'country' => 'European Union', 'region' => 'Europe'],
+        'SGD' => ['code' => 'SGD', 'name' => 'Singapore Dollar', 'symbol' => 'S$', 'flag' => 'SG', 'country' => 'Singapore', 'region' => 'ASEAN Hub'],
+        'CNY' => ['code' => 'CNY', 'name' => 'Chinese Yuan Renminbi', 'symbol' => '¥', 'flag' => 'CN', 'country' => 'China', 'region' => 'East Asia'],
+        'SAR' => ['code' => 'SAR', 'name' => 'Saudi Riyal', 'symbol' => '﷼', 'flag' => 'SA', 'country' => 'Saudi Arabia', 'region' => 'Middle East'],
+        'AED' => ['code' => 'AED', 'name' => 'UAE Dirham', 'symbol' => 'د.إ', 'flag' => 'AE', 'country' => 'United Arab Emirates', 'region' => 'Middle East'],
+        'PHP' => ['code' => 'PHP', 'name' => 'Philippine Peso', 'symbol' => '₱', 'flag' => 'PH', 'country' => 'Philippines', 'region' => 'ASEAN Core Market'],
+        'MYR' => ['code' => 'MYR', 'name' => 'Malaysian Ringgit', 'symbol' => 'RM', 'flag' => 'MY', 'country' => 'Malaysia', 'region' => 'ASEAN'],
+        'JPY' => ['code' => 'JPY', 'name' => 'Japanese Yen', 'symbol' => '¥', 'flag' => 'JP', 'country' => 'Japan', 'region' => 'East Asia'],
+        'GBP' => ['code' => 'GBP', 'name' => 'British Pound Sterling', 'symbol' => '£', 'flag' => 'GB', 'country' => 'United Kingdom', 'region' => 'Europe'],
+        'AUD' => ['code' => 'AUD', 'name' => 'Australian Dollar', 'symbol' => 'A$', 'flag' => 'AU', 'country' => 'Australia', 'region' => 'Oceania'],
+        'THB' => ['code' => 'THB', 'name' => 'Thai Baht', 'symbol' => '฿', 'flag' => 'TH', 'country' => 'Thailand', 'region' => 'ASEAN'],
+        'VND' => ['code' => 'VND', 'name' => 'Vietnamese Dong', 'symbol' => '₫', 'flag' => 'VN', 'country' => 'Vietnam', 'region' => 'ASEAN'],
     ];
 
     public function __construct(protected ExternalApiService $externalApiService)

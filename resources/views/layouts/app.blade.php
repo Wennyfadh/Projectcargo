@@ -32,6 +32,43 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     @stack('head')
+    <script>
+        window.ctSvgIcon = function(name, className = 'w-4 h-4 shrink-0') {
+            const paths = {
+                'home': '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/>',
+                'dashboard': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+                'shopping-cart': '<circle cx="8" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/>',
+                'package': '<path d="m12 2 8.5 4.8v10.4L12 22l-8.5-4.8V6.8L12 2Z"/><path d="M12 22V12"/><path d="M20.5 6.8 12 12 3.5 6.8"/><path d="m16.25 4.4-8.5 4.9"/>',
+                'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+                'user': '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+                'shield': '<path d="M12 2 4 5.5v6c0 5 3.4 9.2 8 10.5 4.6-1.3 8-5.5 8-10.5v-6L12 2Z"/><path d="m9 12 2 2 4-4"/>',
+                'check-circle': '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.3 2.3 4.7-5"/>',
+                'check': '<path d="M5 12.5 9.5 17 19 7"/>',
+                'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+                'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/>',
+                'map': '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+                'map-pin': '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/>',
+                'crosshair': '<circle cx="12" cy="12" r="7"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><circle cx="12" cy="12" r="2"/>',
+                'ship': '<path d="M3 18c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="m4 15 1.5-5.5h13L20 15"/><path d="M7.5 9.5V5.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4"/><path d="M12 4.5V2.5"/>',
+                'truck': '<path d="M1 4h12v11H1z"/><path d="M13 8h4l4 3.5V15h-8z"/><circle cx="5.5" cy="17.5" r="2.2"/><circle cx="17.5" cy="17.5" r="2.2"/>',
+                'plane': '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2a1 1 0 0 0-.9.3l-.9.9a.7.7 0 0 0 .2 1.1L10 12l-3.5 3.5-2.7-.5-.8.8 2.2 2 2 2.2.8-.8-.5-2.7L11 13l3.5 6.8a.7.7 0 0 0 1.1.2l.9-.9a1 1 0 0 0 .3-.9Z"/>',
+                'anchor': '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M5 13H3a9 9 0 0 0 18 0h-2"/>',
+                'factory': '<path d="M2 20V9l6 4V9l6 4V4h6v16H2Z"/><path d="M17 10h.01"/><path d="M17 14h.01"/>',
+                'store': '<path d="m3 9 1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+                'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>',
+                'sparkles': '<path d="m12 3-1.6 4.4L6 9l4.4 1.6L12 15l1.6-4.4L18 9l-4.4-1.6L12 3Z"/><path d="M5 17l-.8 2.2L2 20l2.2.8L5 23l.8-2.2L8 20l-2.2-.8L5 17Z"/>',
+                'cloud-sun': '<path d="M12 2v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="M20 12h2"/><path d="m19.1 4.9-1.4 1.4"/><path d="M16 12a4 4 0 0 0-7.5-2"/><path d="M7 18h10a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 7 10.5 3.7 3.7 0 0 0 7 18Z"/>',
+                'cloud': '<path d="M7 19h10a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 7 11a4 4 0 0 0 0 8Z"/>',
+                'cloud-fog': '<path d="M7 16h10a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 7 8a4 4 0 0 0 0 8Z"/><path d="M5 19h14"/>',
+                'cloud-drizzle': '<path d="M7 16h10a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 7 8a4 4 0 0 0 0 8Z"/><path d="M8 19v3"/><path d="M12 19v3"/><path d="M16 19v3"/>',
+                'cloud-rain': '<path d="M7 16h10a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 7 8a4 4 0 0 0 0 8Z"/><path d="M8 19v3"/><path d="M12 19v3"/><path d="M16 19v3"/>',
+                'cloud-lightning': '<path d="M7 16h10a4 4 0 0 0 .6-7.9A5.5 5.5 0 0 0 7 8a4 4 0 0 0 0 8Z"/><path d="m13 13-2 4h3l-2 4"/>',
+                'refresh-cw': '<path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M21 21v-5h-5"/>'
+            };
+            const d = paths[name] || '<circle cx="12" cy="12" r="9"/>';
+            return `<svg class="${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+        };
+    </script>
     <style>
         body { font-family: 'DM Sans', sans-serif; }
         .font-mono-numbers { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
@@ -340,24 +377,24 @@
 
                     if (auth()->user()->isCustomer()) {
                         $navigation = [
-                            ['route' => 'customer.portal', 'label' => __('messages.nav.customer_portal'), 'icon' => '🏠', 'badge' => 0],
-                            ['route' => 'customer.orders.create', 'label' => __('messages.nav.customer_create_order'), 'icon' => '🛒', 'badge' => 0],
-                            ['route' => 'customer.orders.index', 'label' => __('messages.nav.customer_orders'), 'icon' => '📦', 'badge' => 0],
-                            ['route' => 'timeline.index', 'label' => __('messages.nav.customer_timeline'), 'icon' => '⏱️', 'badge' => 0],
-                            ['route' => 'customer.profile', 'label' => __('messages.nav.customer_profile'), 'icon' => '👤', 'badge' => 0],
+                            ['route' => 'customer.portal', 'label' => __('messages.nav.customer_portal'), 'icon' => 'home', 'badge' => 0],
+                            ['route' => 'customer.orders.create', 'label' => __('messages.nav.customer_create_order'), 'icon' => 'shopping-cart', 'badge' => 0],
+                            ['route' => 'customer.orders.index', 'label' => __('messages.nav.customer_orders'), 'icon' => 'package', 'badge' => 0],
+                            ['route' => 'timeline.index', 'label' => __('messages.nav.customer_timeline'), 'icon' => 'clock', 'badge' => 0],
+                            ['route' => 'customer.profile', 'label' => __('messages.nav.customer_profile'), 'icon' => 'user', 'badge' => 0],
                         ];
                     } else {
                         $allInternalNav = [
-                            ['route' => 'dashboard', 'label' => __('messages.nav.dashboard'), 'icon' => '▦', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'orders.screening.index', 'label' => __('messages.nav.order_screening'), 'icon' => '✅', 'roles' => ['admin', 'operator'], 'badge' => $pendingOrderCount],
-                            ['route' => 'shipments.index', 'label' => __('messages.nav.shipments'), 'icon' => '◇', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'currency.index', 'label' => __('messages.nav.currency'), 'icon' => '💱', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'tracking.index', 'label' => __('messages.nav.tracking'), 'icon' => '⌖', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'timeline.index', 'label' => __('messages.nav.timeline'), 'icon' => '⏱️', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'exceptions.index', 'label' => __('messages.nav.exceptions'), 'icon' => '△', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'carriers.index', 'label' => __('messages.nav.carriers'), 'icon' => '▱', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'reports.index', 'label' => __('messages.nav.reports'), 'icon' => '▤', 'roles' => ['admin', 'operator'], 'badge' => 0],
-                            ['route' => 'admin.oversight', 'label' => __('messages.nav.admin_oversight'), 'icon' => '🛡️', 'roles' => ['admin'], 'badge' => 0],
+                            ['route' => 'dashboard', 'label' => __('messages.nav.dashboard'), 'icon' => 'dashboard', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'orders.screening.index', 'label' => __('messages.nav.order_screening'), 'icon' => 'check-circle', 'roles' => ['admin', 'operator'], 'badge' => $pendingOrderCount],
+                            ['route' => 'shipments.index', 'label' => __('messages.nav.shipments'), 'icon' => 'package', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'currency.index', 'label' => __('messages.nav.currency'), 'icon' => 'coins', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'tracking.index', 'label' => __('messages.nav.tracking'), 'icon' => 'crosshair', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'timeline.index', 'label' => __('messages.nav.timeline'), 'icon' => 'clock', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'exceptions.index', 'label' => __('messages.nav.exceptions'), 'icon' => 'alert-triangle', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'carriers.index', 'label' => __('messages.nav.carriers'), 'icon' => 'layers', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'reports.index', 'label' => __('messages.nav.reports'), 'icon' => 'bar-chart', 'roles' => ['admin', 'operator'], 'badge' => 0],
+                            ['route' => 'admin.oversight', 'label' => __('messages.nav.admin_oversight'), 'icon' => 'shield', 'roles' => ['admin'], 'badge' => 0],
                         ];
                         $navigation = array_filter($allInternalNav, fn ($item) => in_array(auth()->user()->role, $item['roles'], true));
                     }
@@ -366,7 +403,7 @@
                     <a href="{{ route($item['route']) }}"
                        class="nav-link flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs($item['route']) || ($item['route'] === 'tracking.index' && request()->routeIs('tracking.show')) || ($item['route'] === 'timeline.index' && request()->routeIs('timeline.show')) ? 'active' : '' }}">
                         <span class="flex items-center gap-3">
-                            <span class="w-5 text-center text-lg">{{ $item['icon'] }}</span>
+                            <x-icon :name="$item['icon']" class="h-4 w-4 shrink-0" />
                             <span>{{ $item['label'] }}</span>
                         </span>
                         @if(($item['badge'] ?? 0) > 0)
@@ -380,7 +417,10 @@
                 <div class="mb-3 text-xs capitalize text-slate-400">{{ __('messages.roles.' . auth()->user()->role) ?? str_replace('_', ' ', auth()->user()->role) }}</div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">↪ &nbsp; {{ __('messages.nav.logout') }}</button>
+                    <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white cursor-pointer">
+                        <x-icon name="log-out" class="h-3.5 w-3.5 shrink-0" />
+                        <span>{{ __('messages.nav.logout') }}</span>
+                    </button>
                 </form>
             </div>
         </aside>
@@ -395,7 +435,7 @@
                 </a>
                 <button type="button" id="btnCloseMobileMenu" onclick="closeMobileMenu()" aria-label="Tutup Menu"
                         class="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
-                    ✕
+                    <x-icon name="x" class="h-4 w-4" />
                 </button>
             </div>
 
@@ -404,7 +444,7 @@
                     <div class="relative">
                         <input name="search" value="{{ request('search') }}" placeholder="{{ __('messages.nav.search_placeholder') }}"
                                class="w-full rounded-xl border border-white/15 bg-navy-950/80 px-3.5 py-2.5 pl-9 text-xs text-white placeholder-rose-200/60 outline-none focus:border-[#C9A24B]">
-                        <span class="pointer-events-none absolute left-3 top-2.5 text-xs text-[#DFC57B]">🔍</span>
+                        <span class="pointer-events-none absolute left-3 top-2.5 text-[#DFC57B]"><x-icon name="search" class="h-4 w-4" /></span>
                     </div>
                 </form>
             @endif
@@ -414,7 +454,7 @@
                     <a href="{{ route($item['route']) }}" onclick="closeMobileMenu()"
                        class="nav-link flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium {{ request()->routeIs($item['route']) || ($item['route'] === 'tracking.index' && request()->routeIs('tracking.show')) || ($item['route'] === 'timeline.index' && request()->routeIs('timeline.show')) ? 'active' : '' }}">
                         <span class="flex items-center gap-3">
-                            <span class="w-5 text-center text-lg">{{ $item['icon'] }}</span>
+                            <x-icon :name="$item['icon']" class="h-4 w-4 shrink-0" />
                             <span>{{ $item['label'] }}</span>
                         </span>
                         @if(($item['badge'] ?? 0) > 0)
@@ -429,8 +469,9 @@
                 <div class="mb-3 text-xs capitalize text-[#DFC57B]">{{ __('messages.roles.' . auth()->user()->role) ?? str_replace('_', ' ', auth()->user()->role) }}</div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs font-semibold text-white transition hover:bg-white/20 cursor-pointer">
-                        ↪ &nbsp; {{ __('messages.nav.logout') }}
+                    <button type="submit" class="flex w-full items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs font-semibold text-white transition hover:bg-white/20 cursor-pointer">
+                        <x-icon name="log-out" class="h-3.5 w-3.5 shrink-0" />
+                        <span>{{ __('messages.nav.logout') }}</span>
                     </button>
                 </form>
             </div>
@@ -457,20 +498,20 @@
                             <!-- Content Group 1 -->
                             <div class="inline-flex items-center gap-6">
                                 <!-- A. Real-Time World Clocks -->
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    🕒 {{ __('messages.ticker.world_clocks') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="clock" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.world_clocks') }}:
                                 </span>
-                                <span class="font-mono-numbers text-slate-200">🇮🇩 JKT <strong id="clock-jkt" class="text-white">--:--:-- WIB</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇬🇧 LON <strong id="clock-lon" class="text-white">--:--:-- GMT</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇺🇸 NYC <strong id="clock-nyc" class="text-white">--:--:-- EST</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇦🇪 DXB <strong id="clock-dxb" class="text-white">--:--:-- GST</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇨🇳 SHA <strong id="clock-sha" class="text-white">--:--:-- CST</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">ID</span> JKT <strong id="clock-jkt" class="text-white">--:--:-- WIB</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">GB</span> LON <strong id="clock-lon" class="text-white">--:--:-- GMT</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">US</span> NYC <strong id="clock-nyc" class="text-white">--:--:-- EST</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">AE</span> DXB <strong id="clock-dxb" class="text-white">--:--:-- GST</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">CN</span> SHA <strong id="clock-sha" class="text-white">--:--:-- CST</strong></span>
 
                                 <span class="text-slate-600">|</span>
 
                                 <!-- B. Real-Time Exchange Rates -->
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    💱 {{ __('messages.ticker.fx_rates') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="coins" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.fx_rates') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['fx']['pairs']))
                                     @foreach($marketTelemetry['fx']['pairs'] as $pair)
@@ -478,55 +519,56 @@
                                             <span class="text-slate-400">{{ $pair['pair'] }}</span>
                                             <strong class="text-white">{{ $pair['formatted'] }}</strong>
                                             <span class="{{ $pair['direction'] === 'up' ? 'text-emerald-400' : 'text-rose-400' }} text-[10px] font-bold">
-                                                {{ $pair['direction'] === 'up' ? '▲' : '▼' }} {{ $pair['change'] }}
+                                                {{ $pair['direction'] === 'up' ? '+' : '-' }} {{ str_replace(['+', '-'], '', $pair['change']) }}
                                             </span>
                                         </span>
                                     @endforeach
                                 @else
-                                    <span class="font-mono-numbers">USD/IDR <strong class="text-white">Rp 15.845</strong> <span class="text-emerald-400 text-[10px]">▲ +0.15%</span></span>
-                                    <span class="font-mono-numbers">EUR/IDR <strong class="text-white">Rp 17.230</strong> <span class="text-rose-400 text-[10px]">▼ -0.08%</span></span>
-                                    <span class="font-mono-numbers">CNY/IDR <strong class="text-white">Rp 2.185</strong> <span class="text-emerald-400 text-[10px]">▲ +0.05%</span></span>
+                                    <span class="font-mono-numbers">USD/IDR <strong class="text-white">Rp 15.845</strong> <span class="text-emerald-400 text-[10px]">+0.15%</span></span>
+                                    <span class="font-mono-numbers">EUR/IDR <strong class="text-white">Rp 17.230</strong> <span class="text-rose-400 text-[10px]">-0.08%</span></span>
+                                    <span class="font-mono-numbers">CNY/IDR <strong class="text-white">Rp 2.185</strong> <span class="text-emerald-400 text-[10px]">+0.05%</span></span>
                                     <span class="font-mono-numbers">SAR/IDR <strong class="text-white">Rp 4.225</strong></span>
                                 @endif
 
                                 <span class="text-slate-600">|</span>
 
                                 <!-- C. Central Bank Policy Rates -->
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    📈 {{ __('messages.ticker.policy_rates') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="trending-up" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.policy_rates') }}:
                                 </span>
-                                <span class="font-mono-numbers text-slate-200">🇮🇩 BI-Rate <strong class="text-cyan-300">6.00%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇺🇸 Fed Funds <strong class="text-cyan-300">4.75%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇪🇺 ECB <strong class="text-cyan-300">3.40%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🌐 SOFR <strong class="text-cyan-300">4.58%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇨🇳 PBOC 1Y <strong class="text-cyan-300">3.10%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">ID</span> BI-Rate <strong class="text-cyan-300">6.00%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">US</span> Fed Funds <strong class="text-cyan-300">4.75%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">EU</span> ECB <strong class="text-cyan-300">3.40%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">GLB</span> SOFR <strong class="text-cyan-300">4.58%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">CN</span> PBOC 1Y <strong class="text-cyan-300">3.10%</strong></span>
 
                                 <span class="text-slate-600">|</span>
 
                                 <!-- D. Major Ports Live Weather -->
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    🌡️ {{ __('messages.ticker.port_weather') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="thermometer" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.port_weather') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['port_weathers']))
                                     @foreach($marketTelemetry['port_weathers'] as $pw)
                                         <span class="inline-flex items-center gap-1 font-mono-numbers text-slate-200">
-                                            <span>{{ $pw['flag'] }} {{ $pw['port'] }}</span>
+                                            <span class="text-[9px] font-bold text-[#DFC57B]">{{ $pw['flag'] }}</span>
+                                            <span>{{ $pw['port'] }}</span>
                                             <strong class="text-amber-300">{{ $pw['temp'] }}°C</strong>
-                                            <span>{{ $pw['icon'] }}</span>
+                                            <x-icon :name="$pw['icon'] ?? 'cloud-sun'" class="h-3.5 w-3.5 text-amber-200" />
                                         </span>
                                     @endforeach
                                 @else
-                                    <span class="font-mono-numbers text-slate-200">🇮🇩 Tanjung Priok <strong class="text-amber-300">29°C</strong> ⛅</span>
-                                    <span class="font-mono-numbers text-slate-200">🇳🇱 Rotterdam <strong class="text-amber-300">12°C</strong> ☁️</span>
-                                    <span class="font-mono-numbers text-slate-200">🇺🇸 Los Angeles <strong class="text-amber-300">19°C</strong> ☀️</span>
-                                    <span class="font-mono-numbers text-slate-200">🇦🇪 Dubai <strong class="text-amber-300">31°C</strong> ☀️</span>
+                                    <span class="inline-flex items-center gap-1 font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">ID</span> Tanjung Priok <strong class="text-amber-300">29°C</strong> <x-icon name="cloud-sun" class="h-3.5 w-3.5 text-amber-200" /></span>
+                                    <span class="inline-flex items-center gap-1 font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">NL</span> Rotterdam <strong class="text-amber-300">12°C</strong> <x-icon name="cloud" class="h-3.5 w-3.5 text-amber-200" /></span>
+                                    <span class="inline-flex items-center gap-1 font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">US</span> Los Angeles <strong class="text-amber-300">19°C</strong> <x-icon name="sun" class="h-3.5 w-3.5 text-amber-200" /></span>
+                                    <span class="inline-flex items-center gap-1 font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">AE</span> Dubai <strong class="text-amber-300">31°C</strong> <x-icon name="sun" class="h-3.5 w-3.5 text-amber-200" /></span>
                                 @endif
 
                                 <span class="text-slate-600">|</span>
 
                                 <!-- E. Real-Time Shipping & Trade News -->
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    📰 {{ __('messages.ticker.news') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="newspaper" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.news') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['news']))
                                     @foreach(array_slice($marketTelemetry['news'], 0, 5) as $item)
@@ -547,19 +589,19 @@
 
                             <!-- Duplicate Copy for Seamless Infinite Scrolling -->
                             <div class="inline-flex items-center gap-6" aria-hidden="true">
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    🕒 {{ __('messages.ticker.world_clocks') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="clock" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.world_clocks') }}:
                                 </span>
-                                <span class="font-mono-numbers text-slate-200">🇮🇩 JKT <strong class="text-white clock-jkt-dup">--:--:-- WIB</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇬🇧 LON <strong class="text-white clock-lon-dup">--:--:-- GMT</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇺🇸 NYC <strong class="text-white clock-nyc-dup">--:--:-- EST</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇦🇪 DXB <strong class="text-white clock-dxb-dup">--:--:-- GST</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇨🇳 SHA <strong class="text-white clock-sha-dup">--:--:-- CST</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">ID</span> JKT <strong class="text-white clock-jkt-dup">--:--:-- WIB</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">GB</span> LON <strong class="text-white clock-lon-dup">--:--:-- GMT</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">US</span> NYC <strong class="text-white clock-nyc-dup">--:--:-- EST</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">AE</span> DXB <strong class="text-white clock-dxb-dup">--:--:-- GST</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">CN</span> SHA <strong class="text-white clock-sha-dup">--:--:-- CST</strong></span>
 
                                 <span class="text-slate-600">|</span>
 
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    💱 {{ __('messages.ticker.fx_rates') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="coins" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.fx_rates') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['fx']['pairs']))
                                     @foreach($marketTelemetry['fx']['pairs'] as $pair)
@@ -567,7 +609,7 @@
                                             <span class="text-slate-400">{{ $pair['pair'] }}</span>
                                             <strong class="text-white">{{ $pair['formatted'] }}</strong>
                                             <span class="{{ $pair['direction'] === 'up' ? 'text-emerald-400' : 'text-rose-400' }} text-[10px] font-bold">
-                                                {{ $pair['direction'] === 'up' ? '▲' : '▼' }} {{ $pair['change'] }}
+                                                {{ $pair['direction'] === 'up' ? '+' : '-' }} {{ str_replace(['+', '-'], '', $pair['change']) }}
                                             </span>
                                         </span>
                                     @endforeach
@@ -575,33 +617,34 @@
 
                                 <span class="text-slate-600">|</span>
 
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    📈 {{ __('messages.ticker.policy_rates') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="trending-up" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.policy_rates') }}:
                                 </span>
-                                <span class="font-mono-numbers text-slate-200">🇮🇩 BI-Rate <strong class="text-cyan-300">6.00%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇺🇸 Fed Funds <strong class="text-cyan-300">4.75%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🇪🇺 ECB <strong class="text-cyan-300">3.40%</strong></span>
-                                <span class="font-mono-numbers text-slate-200">🌐 SOFR <strong class="text-cyan-300">4.58%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">ID</span> BI-Rate <strong class="text-cyan-300">6.00%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">US</span> Fed Funds <strong class="text-cyan-300">4.75%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">EU</span> ECB <strong class="text-cyan-300">3.40%</strong></span>
+                                <span class="font-mono-numbers text-slate-200"><span class="text-[9px] font-bold text-[#DFC57B]">GLB</span> SOFR <strong class="text-cyan-300">4.58%</strong></span>
 
                                 <span class="text-slate-600">|</span>
 
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    🌡️ {{ __('messages.ticker.port_weather') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="thermometer" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.port_weather') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['port_weathers']))
                                     @foreach($marketTelemetry['port_weathers'] as $pw)
                                         <span class="inline-flex items-center gap-1 font-mono-numbers text-slate-200">
-                                            <span>{{ $pw['flag'] }} {{ $pw['port'] }}</span>
+                                            <span class="text-[9px] font-bold text-[#DFC57B]">{{ $pw['flag'] }}</span>
+                                            <span>{{ $pw['port'] }}</span>
                                             <strong class="text-amber-300">{{ $pw['temp'] }}°C</strong>
-                                            <span>{{ $pw['icon'] }}</span>
+                                            <x-icon :name="$pw['icon'] ?? 'cloud-sun'" class="h-3.5 w-3.5 text-amber-200" />
                                         </span>
                                     @endforeach
                                 @endif
 
                                 <span class="text-slate-600">|</span>
 
-                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                    📰 {{ __('messages.ticker.news') }}:
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <x-icon name="newspaper" class="h-3 w-3 text-[#DFC57B]" /> {{ __('messages.ticker.news') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['news']))
                                     @foreach(array_slice($marketTelemetry['news'], 0, 5) as $item)
@@ -626,7 +669,7 @@
                     <div class="shrink-0 pl-2 sm:pl-3 md:pl-4 border-l border-[#C9A24B]/25 z-10 bg-navy-950">
                         <button type="button" onclick="openMarketModal('tab-fx')"
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-[#73132B] hover:bg-[#8C1D3A] text-white border border-[#C9A24B]/45 px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition shadow-sm cursor-pointer">
-                            <span>📊</span>
+                            <x-icon name="bar-chart" class="h-3.5 w-3.5 text-[#DFC57B]" />
                             <span class="hidden sm:inline">{{ __('messages.ticker.detail_modal') }}</span>
                             <span class="sm:hidden">Pasar</span>
                         </button>
@@ -662,22 +705,22 @@
                     <div class="relative" id="langDropdownWrapper">
                         @php
                             $locales = [
-                                'id' => ['name' => 'Bahasa Indonesia', 'native' => 'Indonesia', 'flag' => '🇮🇩', 'code' => 'ID'],
-                                'en' => ['name' => 'English', 'native' => 'English (UN)', 'flag' => '🇬🇧', 'code' => 'EN'],
-                                'zh' => ['name' => 'Chinese (Mandarin)', 'native' => '中文 (UN)', 'flag' => '🇨🇳', 'code' => 'ZH'],
-                                'es' => ['name' => 'Spanish', 'native' => 'Español (UN)', 'flag' => '🇪🇸', 'code' => 'ES'],
-                                'ar' => ['name' => 'Arabic', 'native' => 'العربية (UN)', 'flag' => '🇸🇦', 'code' => 'AR'],
-                                'fr' => ['name' => 'French', 'native' => 'Français (UN)', 'flag' => '🇫🇷', 'code' => 'FR'],
-                                'ru' => ['name' => 'Russian', 'native' => 'Русский (UN)', 'flag' => '🇷🇺', 'code' => 'RU'],
+                                'id' => ['name' => 'Bahasa Indonesia', 'native' => 'Indonesia', 'code' => 'ID'],
+                                'en' => ['name' => 'English', 'native' => 'English (UN)', 'code' => 'EN'],
+                                'zh' => ['name' => 'Chinese (Mandarin)', 'native' => '中文 (UN)', 'code' => 'ZH'],
+                                'es' => ['name' => 'Spanish', 'native' => 'Español (UN)', 'code' => 'ES'],
+                                'ar' => ['name' => 'Arabic', 'native' => 'العربية (UN)', 'code' => 'AR'],
+                                'fr' => ['name' => 'French', 'native' => 'Français (UN)', 'code' => 'FR'],
+                                'ru' => ['name' => 'Russian', 'native' => 'Русский (UN)', 'code' => 'RU'],
                             ];
                             $currentLocale = app()->getLocale();
                             $activeLang = $locales[$currentLocale] ?? $locales['id'];
                         @endphp
                         <button type="button" id="btnLangDropdown"
                                 class="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 sm:px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition cursor-pointer">
-                            <span class="text-base">{{ $activeLang['flag'] }}</span>
+                            <x-icon name="globe" class="h-4 w-4 text-[#7D1530]" />
                             <span class="hidden md:inline">{{ $activeLang['native'] }}</span>
-                            <span class="md:hidden font-mono text-[11px]">{{ $activeLang['code'] }}</span>
+                            <span class="font-mono text-[11px] {{ app()->getLocale() ? 'md:hidden' : '' }}">{{ $activeLang['code'] }}</span>
                             <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
@@ -694,14 +737,14 @@
                                     <a href="{{ route('locale.switch', $code) }}"
                                        class="flex items-center justify-between px-3.5 py-2 text-xs font-medium transition hover:bg-[#FAF2F4] hover:text-[#5B0E20] {{ $currentLocale === $code ? 'bg-[#FAF2F4] font-bold text-[#5B0E20]' : 'text-[#2A2A2A]' }}">
                                         <div class="flex items-center gap-2.5">
-                                            <span class="text-lg">{{ $lang['flag'] }}</span>
+                                            <span class="grid h-6 w-7 shrink-0 place-items-center rounded bg-[#5B0E20]/10 font-mono text-[10px] font-bold text-[#5B0E20]">{{ $lang['code'] }}</span>
                                             <div>
                                                 <div class="leading-tight">{{ $lang['native'] }}</div>
                                                 <div class="text-[10px] text-slate-400">{{ $lang['name'] }}</div>
                                             </div>
                                         </div>
                                         @if($currentLocale === $code)
-                                            <span class="text-ocean-600 font-bold">✓</span>
+                                            <x-icon name="check" class="h-3.5 w-3.5 text-[#7D1530]" />
                                         @endif
                                     </a>
                                 @endforeach
@@ -712,7 +755,7 @@
                     <!-- User Avatar & Global Theme Switcher -->
                     <button type="button" id="btn-global-theme-toggle" onclick="toggleGlobalTheme()"
                             class="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#2A2A2A] shadow-sm transition cursor-pointer">
-                        <span id="global-theme-icon">🌌</span>
+                        <span id="global-theme-icon" class="inline-flex items-center"><x-icon name="sparkles" class="h-4 w-4 text-[#7D1530]" /></span>
                         <span id="global-theme-label" class="hidden sm:inline">{{ __('messages.auth.theme_galaxy') }}</span>
                     </button>
 
@@ -754,8 +797,8 @@
             <!-- Modal Header -->
             <div class="shrink-0 flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-6 sm:py-4">
                 <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                    <div class="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-navy-950 text-white shadow-md">
-                        <span class="text-lg sm:text-xl">📈</span>
+                    <div class="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-navy-950 text-[#DFC57B] shadow-md">
+                        <x-icon name="trending-up" class="h-5 w-5" />
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -775,20 +818,20 @@
             <!-- Tab Buttons -->
             <div class="no-scrollbar shrink-0 flex flex-nowrap overflow-x-auto border-b border-slate-200 bg-white px-3 sm:px-6">
                 <button type="button" onclick="switchModalTab('tab-fx')" id="btn-tab-fx"
-                        class="tab-btn active shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-bold border-b-2 border-ocean-600 text-ocean-700 cursor-pointer">
-                    💱 {{ __('messages.modal.tab_fx') }}
+                        class="tab-btn active shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-bold border-b-2 border-ocean-600 text-ocean-700 cursor-pointer">
+                    <x-icon name="coins" class="h-3.5 w-3.5" /> {{ __('messages.modal.tab_fx') }}
                 </button>
                 <button type="button" onclick="switchModalTab('tab-interest')" id="btn-tab-interest"
-                        class="tab-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
-                    📈 {{ __('messages.modal.tab_interest') }}
+                        class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
+                    <x-icon name="trending-up" class="h-3.5 w-3.5" /> {{ __('messages.modal.tab_interest') }}
                 </button>
                 <button type="button" onclick="switchModalTab('tab-weather')" id="btn-tab-weather"
-                        class="tab-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
-                    🌡️ {{ __('messages.modal.tab_weather') }}
+                        class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
+                    <x-icon name="thermometer" class="h-3.5 w-3.5" /> {{ __('messages.modal.tab_weather') }}
                 </button>
                 <button type="button" onclick="switchModalTab('tab-news')" id="btn-tab-news"
-                        class="tab-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
-                    📰 {{ __('messages.modal.tab_news') }}
+                        class="tab-btn shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
+                    <x-icon name="newspaper" class="h-3.5 w-3.5" /> {{ __('messages.modal.tab_news') }}
                 </button>
             </div>
 
@@ -854,12 +897,12 @@
                                     @foreach($marketTelemetry['fx']['pairs'] as $p)
                                         <tr class="hover:bg-slate-50">
                                             <td class="px-4 py-3 font-bold text-slate-900 flex items-center gap-2">
-                                                <span>{{ $p['flag'] }}</span>
+                                                <span class="rounded bg-[#5B0E20]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#5B0E20]">{{ $p['flag'] }}</span>
                                                 <span>{{ $p['pair'] }}</span>
                                             </td>
                                             <td class="px-4 py-3 font-mono font-bold text-slate-800">{{ $p['formatted'] }}</td>
                                             <td class="px-4 py-3 font-bold {{ $p['direction'] === 'up' ? 'text-emerald-600' : 'text-rose-600' }}">
-                                                {{ $p['direction'] === 'up' ? '▲' : '▼' }} {{ $p['change'] }}
+                                                {{ $p['direction'] === 'up' ? '+' : '-' }} {{ str_replace(['+', '-'], '', $p['change']) }}
                                             </td>
                                             <td class="px-4 py-3 text-slate-500">Pasar Ekspor Mayora</td>
                                         </tr>
@@ -890,7 +933,7 @@
                                         <tr class="hover:bg-slate-50">
                                             <td class="px-4 py-3 font-bold text-slate-900">
                                                 <div class="flex items-center gap-2">
-                                                    <span>{{ $ir['flag'] }}</span>
+                                                    <span class="rounded bg-[#5B0E20]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#5B0E20]">{{ $ir['flag'] }}</span>
                                                     <span>{{ $ir['bank'] }}</span>
                                                 </div>
                                                 <div class="text-[10px] text-slate-400 font-normal">{{ $ir['country'] }}</div>
@@ -919,12 +962,14 @@
                                     <div class="flex items-start justify-between">
                                         <div>
                                             <div class="flex items-center gap-1.5 font-bold text-slate-900 text-xs">
-                                                <span>{{ $w['flag'] }}</span>
+                                                <span class="rounded bg-[#5B0E20]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#5B0E20]">{{ $w['flag'] }}</span>
                                                 <span>{{ $w['port'] }}</span>
                                             </div>
                                             <div class="text-[11px] text-slate-400">{{ $w['city'] }}, {{ $w['country'] }} ({{ $w['code'] }})</div>
                                         </div>
-                                        <span class="text-2xl">{{ $w['icon'] }}</span>
+                                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70">
+                                            <x-icon :name="$w['icon'] ?? 'cloud-sun'" class="h-5 w-5" />
+                                        </span>
                                     </div>
                                     <div class="mt-3 flex items-baseline justify-between border-t border-slate-200/60 pt-2">
                                         <span class="text-xl font-black text-slate-800">{{ $w['temp'] }}°C</span>
@@ -1283,12 +1328,12 @@
 
             if (btn && icon && label) {
                 if (isGalaxy) {
-                    icon.textContent = '☀️';
+                    icon.innerHTML = window.ctSvgIcon('sun', 'h-4 w-4 text-amber-300');
                     label.textContent = GLOBAL_LABEL_LIGHT;
                     btn.classList.remove('bg-slate-50', 'text-[#2A2A2A]', 'border-slate-200');
                     btn.classList.add('bg-slate-900/90', 'text-cyan-200', 'border-cyan-400/40');
                 } else {
-                    icon.textContent = '🌌';
+                    icon.innerHTML = window.ctSvgIcon('sparkles', 'h-4 w-4 text-[#7D1530]');
                     label.textContent = GLOBAL_LABEL_GALAXY;
                     btn.classList.add('bg-slate-50', 'text-[#2A2A2A]', 'border-slate-200');
                     btn.classList.remove('bg-slate-900/90', 'text-cyan-200', 'border-cyan-400/40');

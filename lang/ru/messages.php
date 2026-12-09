@@ -4,8 +4,7 @@ return array (
   'app_title' => 'CargoTrace',
   'app_subtitle' => 'Глобальная платформа мониторинга логистики · PT Mayora Indah Tbk',
   'brand_tagline' => 'Глобальная экспортная цепочка поставок PT Mayora Indah Tbk',
-  'page_titles' => 
-  array (
+  'page_titles' =>   array (
     'dashboard' => 'Панель управления',
     'shipments' => 'Реестр глобальных отправлений',
     'currency' => 'Мониторинг курсов валют в реальном времени',
@@ -24,8 +23,7 @@ return array (
     'customer_profile' => 'Профиль клиента',
     'order_screening' => 'Проверка заказов клиентов',
   ),
-  'nav' => 
-  array (
+  'nav' =>   array (
     'dashboard' => 'Панель управления',
     'shipments' => 'Отправления',
     'currency' => 'Курсы валют',
@@ -46,14 +44,12 @@ return array (
     'languages' => 'Официальные языки мира',
     'un_official' => 'Официальные языки ООН',
   ),
-  'roles' => 
-  array (
+  'roles' =>   array (
     'admin' => 'Администратор',
     'operator' => 'Логистический оператор',
     'customer' => 'Глобальный покупатель / Получатель',
   ),
-  'statuses' => 
-  array (
+  'statuses' =>   array (
     'CREATED' => 'Создано',
     'BOOKED' => 'Забронировано',
     'PICKED_UP' => 'Принято к перевозке',
@@ -62,41 +58,35 @@ return array (
     'CANCELLED' => 'Отменено',
     'EXCEPTION' => 'Инцидент',
   ),
-  'delays' => 
-  array (
+  'delays' =>   array (
     'ON_TIME' => 'По графику',
     'LOW_DELAY' => 'Незначительная задержка',
     'MEDIUM_DELAY' => 'Умеренная задержка',
     'HIGH_DELAY' => 'Критическая задержка',
   ),
-  'transport_modes' => 
-  array (
+  'transport_modes' =>   array (
     'ALL' => 'Все виды транспорта',
     'SEA' => 'Морской фрахт',
     'AIR' => 'Авиаперевозки',
     'ROAD' => 'Автоперевозки',
-    'labels' => 
-    array (
+    'labels' =>     array (
       'SEA' => 'Морской (Контейнеровоз)',
       'AIR' => 'Авиа (Грузовой самолет)',
       'ROAD' => 'Авто (Магистральный тягач)',
     ),
-    'callouts' => 
-    array (
+    'callouts' =>     array (
       'SEA' => 'Следует морем в',
       'AIR' => 'В полете в',
       'ROAD' => 'Следует по суше в',
     ),
   ),
-  'topbar' => 
-  array (
+  'topbar' =>   array (
     'live_feed' => 'ПРЯМОЙ ЭФИР',
     'mayora_ops' => 'MAYORA OPS',
     'detail_modal_btn' => 'Рынки и курсы валют',
     'user_logged_in' => 'Вход выполнен как',
   ),
-  'ticker' => 
-  array (
+  'ticker' =>   array (
     'live' => 'ГЛОБАЛЬНЫЙ РЫНОК И ОПЕРАЦИИ В РЕАЛЬНОМ ВРЕМЕНИ',
     'world_clocks' => 'МИРОВОЕ ВРЕМЯ',
     'port_weather' => 'ПОГОДА В ПОРТАХ',
@@ -105,29 +95,25 @@ return array (
     'news' => 'НОВОСТИ МОРСКОГО СУДОХОДСТВА И ТОРГОВЛИ',
     'detail_modal' => 'Подробности рынков и валют',
   ),
-  'dashboard' => 
-  array (
+  'dashboard' =>   array (
     'title' => 'Панель управления',
     'overview_title' => 'Обзор поставок',
     'overview_subtitle' => 'Оперативная сводка цепочки экспортных поставок PT Mayora Indah Tbk в реальном времени.',
     'view_shipments' => 'Посмотреть отправления →',
-    'stats' => 
-    array (
+    'stats' =>     array (
       'total_shipments' => 'Всего отправлений',
       'in_transit' => 'В пути',
       'delivered' => 'Доставлено',
       'delayed' => 'С задержкой',
       'open_exceptions' => 'Активные инциденты',
     ),
-    'charts' => 
-    array (
+    'charts' =>     array (
       'shipments_by_status' => 'Отправления по статусам',
       'shipments_by_status_sub' => 'Текущее распределение объемов по этапам жизненного цикла',
       'carrier_distribution' => 'Распределение по перевозчикам',
       'carrier_distribution_sub' => 'Объем грузов по судоходным линиям',
     ),
-    'performance' => 
-    array (
+    'performance' =>     array (
       'title' => 'Эффективность доставки',
       'sub' => 'Операционные показатели логистики (KPI)',
       'on_time_rate' => 'Доставка вовремя',
@@ -135,18 +121,17 @@ return array (
       'open_issues' => 'ТРЕБУЮТ ВНИМАНИЯ ОПЕРАТОРА',
       'review_exceptions' => 'Открыть инциденты →',
     ),
-    'map' => 
-    array (
+    'map' =>     array (
       'title' => 'Карта поставок (Мультимодальное слежение)',
-      'sub' => 'Спутниковые траектории в реальном времени: Морское судно 🚢 и Грузовик 🚛',
+      'sub' => 'Спутниковые траектории в реальном времени: Морское судно и Грузовик',
       'recenter' => 'Центрировать карту',
-      'filter_all' => '🌐 Все',
-      'filter_sea' => '🚢 Море',
-      'filter_air' => '✈️ Авиа',
-      'filter_road' => '🚛 Авто',
+      'filter_all' => 'Все',
+      'filter_sea' => 'Море',
+      'filter_air' => 'Авиа',
+      'filter_road' => 'Авто',
       'en_route_to' => 'Следует в',
-      'view_2d' => '🗺️ 2D Карта',
-      'view_3d' => '🌍 3D Глобус',
+      'view_2d' => '2D Карта',
+      'view_3d' => '3D Глобус',
       'view_2d_title' => 'Переключить на 2D карту',
       'view_3d_title' => 'Переключить на интерактивный 3D глобус',
       'auto_rotate' => 'Автоповорот',
@@ -162,13 +147,12 @@ return array (
       'status' => 'Статус',
       'click_to_view' => 'Нажмите для подробностей',
       'globe_hint' => 'Тяните для поворота 360° · Колесо для масштабирования · Нажмите на маршрут для деталей',
-      'view_satellite' => '🛰️ Спутник HD',
+      'view_satellite' => 'Спутник HD',
       'view_satellite_title' => 'Переключить на спутниковые снимки высокого разрешения',
       'satellite_hybrid' => 'Спутник HD (World Imagery)',
       'satellite_fallback' => 'Спутниковые тайлы недоступны, переключение на стандартную карту.',
     ),
-    'operations_context' => 
-    array (
+    'operations_context' =>     array (
       'title' => 'Операционный контекст',
       'sub' => 'Внешние отраслевые и погодные данные для планирования',
       'port_weather' => 'Погода в портах',
@@ -182,8 +166,7 @@ return array (
       'source' => 'Источник',
       'read_more' => 'Читать далее →',
     ),
-    'recent_shipments' => 
-    array (
+    'recent_shipments' =>     array (
       'title' => 'Последние активные отправления',
       'sub' => 'Свежие обновления статусов мультимодальных маршрутов',
       'th_shipment' => 'Отправление и реф.',
@@ -196,8 +179,7 @@ return array (
       'no_data' => 'Для данной учетной записи отправления не найдены.',
     ),
   ),
-  'shipments_page' => 
-  array (
+  'shipments_page' =>   array (
     'badge' => 'Глобальный экспортный мониторинг',
     'banner_title' => 'Активные экспортные поставки',
     'banner_sub' => 'Отслеживание контейнеров в реальном времени, этапы мультимодальных рейсов и графики прибытия на 5 континентов.',
@@ -222,8 +204,7 @@ return array (
     'btn_track' => 'Отследить ➔',
     'no_results' => 'По вашему запросу отправления не найдены.',
   ),
-  'currency_page' => 
-  array (
+  'currency_page' =>   array (
     'badge_stream' => 'Поток API 100% реального времени',
     'badge_agnostic' => 'Мультивалютный глобальный охват',
     'banner_title' => 'Мониторинг курсов валют и волатильности',
@@ -239,7 +220,7 @@ return array (
     'alert_dismiss' => 'Закрыть предупреждение',
     'sim_active_title' => 'Включен режим имитации волатильности',
     'sim_active_sub' => 'Отображаемые ниже значения сгенерированы в тестовых целях и не являются реальными рыночными котировками.',
-    'btn_reset_sim' => '🔄 Вернуть реальные котировки API',
+    'btn_reset_sim' => 'Вернуть реальные котировки API',
     'base_currency' => 'Базовая валюта',
     'threshold_select' => 'Порог волатильности (Threshold)',
     'data_source' => 'Источник данных',
@@ -249,7 +230,7 @@ return array (
     'btn_refreshing' => 'Синхронизация...',
     'btn_refreshed' => 'Синхронизировано!',
     'count_pairs_triggered' => ':count Пар Превысили Порог (≥ :threshold%)',
-    'sim_label' => '🧪 Тест:',
+    'sim_label' => 'Тест:',
     'btn_surge' => '+1.5% Рост',
     'btn_drop' => '-1.2% Спад',
     'btn_reset' => 'Сброс',
@@ -260,8 +241,8 @@ return array (
     'chart_current' => 'Текущий курс',
     'checker_title' => 'Конвертер и проверка обменных курсов',
     'checker_sub' => 'Проверяйте валютные пары 1-к-1 точечно или одновременно по мировым рынкам.',
-    'tab_1to1' => '🎯 1-к-1',
-    'tab_1toMany' => '🌐 1-ко-Многим',
+    'tab_1to1' => '1-к-1',
+    'tab_1toMany' => '1-ко-Многим',
     'amount_label' => 'Сумма / Стоимость груза',
     'default_amount_hint' => 'По умолчанию: 1 единица валюты',
     'quick_chips_label' => 'Быстро:',
@@ -272,11 +253,11 @@ return array (
     'inverse_rate' => 'Обратный курс:',
     'presets_title' => 'Пресеты грузов Mayora Logistics:',
     'multi_market_prompt' => 'Выберите целевые экспортные рынки:',
-    'region_all' => '✅ Все',
-    'region_asean' => '🌏 АСЕАН',
-    'region_europe' => '🇪🇺 Европа',
-    'region_mideast' => '🕌 Ближний Восток',
-    'region_eastasia' => '🇨🇳 Восточная Азия',
+    'region_all' => 'Все',
+    'region_asean' => 'АСЕАН',
+    'region_europe' => 'Европа',
+    'region_mideast' => 'Ближний Восток',
+    'region_eastasia' => 'Восточная Азия',
     'multi_grid_title' => 'Конвертация в реальном времени по рынкам сбыта:',
     'multi_grid_ref' => 'База:',
     'focus_btn' => 'Выбрать ➔',
@@ -293,7 +274,7 @@ return array (
     'th_action' => 'Действие',
     'btn_convert_row' => 'Конвертировать ➔',
     'status_stable' => 'Стабильно',
-    'status_volatility' => '⚠️ Волатильность превышена',
+    'status_volatility' => 'Волатильность превышена',
     'policy_rates_title' => 'Ключевые ставки ведущих центральных банков',
     'policy_rates_sub' => 'Индикативные процентные ставки для экспортных контрактов, аккредитивов (LC) и финансирования фрахта.',
     'th_central_bank' => 'Центробанк / Институт',
@@ -302,8 +283,7 @@ return array (
     'th_policy_stance' => 'Курс политики',
     'th_export_impact' => 'Влияние на экспортное финансирование',
   ),
-  'tracking_page' => 
-  array (
+  'tracking_page' =>   array (
     'badge' => 'Спутник AIS и точные координаты активны',
     'banner_title' => 'Отслеживание судов и контейнеров Mayora',
     'banner_sub' => 'Мониторинг кондитерских грузов (Kopiko, Danisa, Torabika) с фабрики в Джаянте и порта Танджунг-Приок в международные порты на 5 континентах.',
@@ -312,8 +292,7 @@ return array (
     'active_fleet_sub' => 'Фильтруйте по видам транспорта или нажмите "Открыть живую карту" для интерактивных анимаций траекторий.',
     'btn_open_map' => 'Открыть живую карту ➔',
   ),
-  'exceptions_page' => 
-  array (
+  'exceptions_page' =>   array (
     'title' => 'Логистические инциденты и задержки',
     'sub' => 'Анализ сообщений о задержках рейсов, погодных условиях, таможенных проверках и статусе оперативного устранения.',
     'th_shipment' => 'Груз',
@@ -324,8 +303,7 @@ return array (
     'th_status' => 'Статус',
     'no_exceptions' => 'В настоящее время зафиксированных инцидентов нет.',
   ),
-  'carriers_page' => 
-  array (
+  'carriers_page' =>   array (
     'badge' => 'Морские логистические альянсы',
     'port_hub' => 'Контейнерный терминал Танджунг-Приок',
     'banner_title' => 'Судоходные линии-партнеры',
@@ -337,8 +315,7 @@ return array (
     'contact_phone' => 'Служба поддержки',
     'tracking_portal' => 'Портал отслеживания линии ➔',
   ),
-  'reports_page' => 
-  array (
+  'reports_page' =>   array (
     'title' => 'Отчеты по логистическим операциям',
     'sub' => 'Сводное распределение объемов и показатели надежности по видам транспорта и судоходным линиям.',
     'by_status' => 'Отправления по статусам жизненного цикла',
@@ -346,8 +323,7 @@ return array (
     'disclaimer' => 'Отчеты сформированы на основе проверенных данных в соответствии с вашей ролью доступа.',
     'no_data' => 'Данные для отчета отсутствуют.',
   ),
-  'modal' => 
-  array (
+  'modal' =>   array (
     'title' => 'Глобальная телеметрия рынков, погоды и валют',
     'close' => 'Закрыть',
     'tab_fx' => 'Курсы валют экспорта',
@@ -356,8 +332,7 @@ return array (
     'tab_news' => 'Морские новости',
     'tab_converter' => 'Валютный калькулятор',
   ),
-  'rbac' => 
-  array (
+  'rbac' =>   array (
     'btn_create_shipment' => '+ Новая отправка',
     'btn_update_status' => 'Обновить статус',
     'btn_delete' => 'Удалить',
@@ -387,8 +362,7 @@ return array (
     'login_demo_title' => 'Mayora 3-Role Demo Accounts · Password:',
     'login_fill' => 'Fill Form',
   ),
-  'timeline_page' => 
-  array (
+  'timeline_page' =>   array (
     'title' => 'Хронология отслеживания',
     'sub' => 'Следите за каждым этапом сортировки, транзита и доставки в реальном времени.',
     'live_badge' => 'Автосинхронизация (5с)',
@@ -408,8 +382,7 @@ return array (
     'no_events' => 'No tracking milestones recorded for this shipment yet.',
     'empty_shipments' => 'No shipments available for your account.',
     'last_synced' => 'Last synced',
-    'presets' => 
-    array (
+    'presets' =>     array (
       'arrived_transit' => 'Arrived at Transit Hub',
       'sorting_process' => 'Processing at Sorting Hub',
       'sorted_done' => 'Sorted at Hub',
@@ -419,8 +392,7 @@ return array (
       'delivered' => 'Order Delivered',
     ),
   ),
-  'orders_page' => 
-  array (
+  'orders_page' =>   array (
     'portal_welcome' => 'Официальный портал покупателей PT Mayora Indah Tbk',
     'portal_sub' => 'Оформляйте заказы продукции Mayora, следите за проверкой и отслеживайте грузы на 2D-карте и 3D-глобусе.',
     'stat_pending' => 'Ожидает проверки',
@@ -438,8 +410,7 @@ return array (
     'profile_updated' => 'Ваш профиль клиента обновлён.',
     'no_orders' => 'Вы ещё не оформили ни одного заказа.',
   ),
-  'screening_page' => 
-  array (
+  'screening_page' =>   array (
     'title' => 'Очередь проверки заказов',
     'sub' => 'Проверяйте входящие заказы перед их активацией на 2D-карте и 3D-глобусе.',
     'pending_queue' => 'Ожидает проверки',
@@ -453,8 +424,7 @@ return array (
     'already_screened' => 'This order has already been screened.',
     'empty_pending' => 'Новых заказов на проверку сейчас нет.',
   ),
-  'auth' => 
-  array (
+  'auth' =>   array (
     'tab_login' => 'Вход в систему',
     'tab_customer_register' => 'Регистрация клиента',
     'email' => 'Электронная почта',

@@ -11,8 +11,9 @@
     </div>
 
     @if(session('status'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-            ✓ {{ session('status') }}
+        <div class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            <x-icon name="check-circle" class="h-4 w-4 text-emerald-600" />
+            <span>{{ session('status') }}</span>
         </div>
     @endif
 

@@ -113,8 +113,9 @@
 
                             <!-- ETA & Date -->
                             <td class="whitespace-nowrap px-6 py-4">
-                                <div class="text-xs font-semibold text-slate-800">
-                                    📅 {{ $shipment->estimated_arrival_at?->format('d M Y, H:i') ?? '—' }}
+                                <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                                    <x-icon name="calendar" class="h-3.5 w-3.5 text-slate-400" />
+                                    <span>{{ $shipment->estimated_arrival_at?->format('d M Y, H:i') ?? '—' }}</span>
                                 </div>
                             </td>
 
@@ -127,8 +128,9 @@
                                     {{ __('messages.statuses.' . $shipment->status) ?? str_replace('_', ' ', $shipment->status) }}
                                 </span>
                                 @if($shipment->delay_status && $shipment->delay_status !== 'ON_TIME')
-                                    <div class="mt-1 text-[11px] font-semibold text-rose-600">
-                                        ⚠️ {{ __('messages.delays.' . $shipment->delay_status) ?? str_replace('_', ' ', $shipment->delay_status) }}
+                                    <div class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600">
+                                        <x-icon name="alert-triangle" class="h-3 w-3" />
+                                        <span>{{ __('messages.delays.' . $shipment->delay_status) ?? str_replace('_', ' ', $shipment->delay_status) }}</span>
                                     </div>
                                 @endif
                             </td>

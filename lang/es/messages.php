@@ -4,8 +4,7 @@ return array (
   'app_title' => 'CargoTrace',
   'app_subtitle' => 'Plataforma de Visibilidad Logística Global · PT Mayora Indah Tbk',
   'brand_tagline' => 'Cadena de Suministro de Exportación Global PT Mayora Indah Tbk',
-  'page_titles' => 
-  array (
+  'page_titles' =>   array (
     'dashboard' => 'Panel de Control',
     'shipments' => 'Directorio de Envíos Globales',
     'currency' => 'Monitoreo de Divisas en Tiempo Real',
@@ -24,8 +23,7 @@ return array (
     'customer_profile' => 'Perfil del Cliente',
     'order_screening' => 'Verificación de Pedidos',
   ),
-  'nav' => 
-  array (
+  'nav' =>   array (
     'dashboard' => 'Panel de Control',
     'shipments' => 'Envíos',
     'currency' => 'Divisas en Vivo',
@@ -46,14 +44,12 @@ return array (
     'languages' => 'Idiomas Oficiales del Mundo',
     'un_official' => 'Idiomas Oficiales de la ONU',
   ),
-  'roles' => 
-  array (
+  'roles' =>   array (
     'admin' => 'Administrador',
     'operator' => 'Operador Logístico',
     'customer' => 'Comprador Global / Consignatario',
   ),
-  'statuses' => 
-  array (
+  'statuses' =>   array (
     'CREATED' => 'Creado',
     'BOOKED' => 'Reservado',
     'PICKED_UP' => 'Recogido',
@@ -62,41 +58,35 @@ return array (
     'CANCELLED' => 'Cancelado',
     'EXCEPTION' => 'Excepción Activa',
   ),
-  'delays' => 
-  array (
+  'delays' =>   array (
     'ON_TIME' => 'A Tiempo',
     'LOW_DELAY' => 'Retraso Leve',
     'MEDIUM_DELAY' => 'Retraso Moderado',
     'HIGH_DELAY' => 'Retraso Crítico',
   ),
-  'transport_modes' => 
-  array (
+  'transport_modes' =>   array (
     'ALL' => 'Todos los Modos de Transporte',
     'SEA' => 'Transporte Marítimo',
     'AIR' => 'Transporte Aéreo',
     'ROAD' => 'Transporte Terrestre',
-    'labels' => 
-    array (
+    'labels' =>     array (
       'SEA' => 'Marítimo (Buque Portacontenedores)',
       'AIR' => 'Aéreo (Avión de Carga)',
       'ROAD' => 'Terrestre (Camión Pesado)',
     ),
-    'callouts' => 
-    array (
+    'callouts' =>     array (
       'SEA' => 'En ruta marítima hacia',
       'AIR' => 'En vuelo hacia',
       'ROAD' => 'En tránsito terrestre hacia',
     ),
   ),
-  'topbar' => 
-  array (
+  'topbar' =>   array (
     'live_feed' => 'EN VIVO',
     'mayora_ops' => 'MAYORA OPS',
     'detail_modal_btn' => 'Detalles de Mercado y FX',
     'user_logged_in' => 'Sesión iniciada como',
   ),
-  'ticker' => 
-  array (
+  'ticker' =>   array (
     'live' => 'MERCADOS Y OPERACIONES EN VIVO',
     'world_clocks' => 'RELOJES MUNDIALES',
     'port_weather' => 'CLIMA PORTUARIO',
@@ -105,29 +95,25 @@ return array (
     'news' => 'NOTICIAS MARÍTIMAS Y COMERCIO GLOBAL',
     'detail_modal' => 'Detalles de Mercado y FX',
   ),
-  'dashboard' => 
-  array (
+  'dashboard' =>   array (
     'title' => 'Panel de Control',
     'overview_title' => 'Resumen Global de Envíos',
     'overview_subtitle' => 'Vista operativa en tiempo real de la cadena de suministro de exportación de PT Mayora Indah Tbk.',
     'view_shipments' => 'Ver Envíos →',
-    'stats' => 
-    array (
+    'stats' =>     array (
       'total_shipments' => 'Envíos Totales',
       'in_transit' => 'En Tránsito',
       'delivered' => 'Entregados',
       'delayed' => 'Con Retraso',
       'open_exceptions' => 'Excepciones Abiertas',
     ),
-    'charts' => 
-    array (
+    'charts' =>     array (
       'shipments_by_status' => 'Envíos por Estado',
       'shipments_by_status_sub' => 'Distribución actual del volumen en las distintas etapas',
       'carrier_distribution' => 'Distribución por Naviera',
       'carrier_distribution_sub' => 'Volumen de carga asignado por naviera asociada',
     ),
-    'performance' => 
-    array (
+    'performance' =>     array (
       'title' => 'Rendimiento de Entregas',
       'sub' => 'KPIs Operativos de la Cadena de Suministro',
       'on_time_rate' => 'Tasa de Puntualidad',
@@ -135,18 +121,17 @@ return array (
       'open_issues' => 'INCIDENCIAS ABIERTAS QUE REQUIEREN ATENCIÓN',
       'review_exceptions' => 'Revisar Excepciones →',
     ),
-    'map' => 
-    array (
+    'map' =>     array (
       'title' => 'Mapa de Envíos (Rastreo Multimodal en Vivo)',
-      'sub' => 'Trayectorias satelitales en tiempo real: Buque Oceánico 🚢 y Camión Terrestre 🚛',
+      'sub' => 'Trayectorias satelitales en tiempo real: Buque Oceánico y Camión Terrestre',
       'recenter' => 'Centrar Mapa',
-      'filter_all' => '🌐 Todos',
-      'filter_sea' => '🚢 Marítimo',
-      'filter_air' => '✈️ Aéreo',
-      'filter_road' => '🚛 Terrestre',
+      'filter_all' => 'Todos',
+      'filter_sea' => 'Marítimo',
+      'filter_air' => 'Aéreo',
+      'filter_road' => 'Terrestre',
       'en_route_to' => 'En camino a',
-      'view_2d' => '🗺️ Mapa 2D',
-      'view_3d' => '🌍 Globo 3D',
+      'view_2d' => 'Mapa 2D',
+      'view_3d' => 'Globo 3D',
       'view_2d_title' => 'Cambiar a Mapa Plano 2D',
       'view_3d_title' => 'Cambiar a Globo Terráqueo 3D Interactivo',
       'auto_rotate' => 'Rotación Automática',
@@ -162,13 +147,12 @@ return array (
       'status' => 'Estado',
       'click_to_view' => 'Clic para Ver Detalles',
       'globe_hint' => 'Arrastre para rotar 360° · Rueda para zoom · Clic en ruta para detalles',
-      'view_satellite' => '🛰️ Satélite HD',
+      'view_satellite' => 'Satélite HD',
       'view_satellite_title' => 'Cambiar a imágenes satelitales de alta resolución',
       'satellite_hybrid' => 'Satélite HD (Imágenes Mundiales)',
       'satellite_fallback' => 'Teselas satelitales no disponibles aquí, cambiando al mapa estándar.',
     ),
-    'operations_context' => 
-    array (
+    'operations_context' =>     array (
       'title' => 'Contexto de Operaciones',
       'sub' => 'Datos externos para planificación logística',
       'port_weather' => 'Clima en Puertos',
@@ -182,8 +166,7 @@ return array (
       'source' => 'Fuente',
       'read_more' => 'Leer Más →',
     ),
-    'recent_shipments' => 
-    array (
+    'recent_shipments' =>     array (
       'title' => 'Envíos Activos Recientes',
       'sub' => 'Últimas actualizaciones de estado en trayectos multimodales',
       'th_shipment' => 'Envío y Ref.',
@@ -196,8 +179,7 @@ return array (
       'no_data' => 'No se encontraron envíos para esta cuenta.',
     ),
   ),
-  'shipments_page' => 
-  array (
+  'shipments_page' =>   array (
     'badge' => 'Visibilidad de Exportación Global',
     'banner_title' => 'Envíos de Exportación Activos',
     'banner_sub' => 'Visibilidad de contenedores en tiempo real, hitos de viajes multimodales y fechas estimadas de llegada a los 5 continentes.',
@@ -222,8 +204,7 @@ return array (
     'btn_track' => 'Rastrear en Vivo ➔',
     'no_results' => 'No hay envíos que coincidan con sus criterios de búsqueda.',
   ),
-  'currency_page' => 
-  array (
+  'currency_page' =>   array (
     'badge_stream' => 'Transmisión API en Tiempo Real 100% en Vivo',
     'badge_agnostic' => 'Agnóstico Multidivisa Global',
     'banner_title' => 'Monitoreo de Divisas y Detección de Volatilidad',
@@ -239,7 +220,7 @@ return array (
     'alert_dismiss' => 'Descartar Alerta',
     'sim_active_title' => 'Modo de Simulación de Volatilidad Activo',
     'sim_active_sub' => 'Los valores que se muestran son simulados con fines de prueba y no representan cotizaciones reales del mercado.',
-    'btn_reset_sim' => '🔄 Restaurar Cotizaciones de API en Tiempo Real',
+    'btn_reset_sim' => 'Restaurar Cotizaciones de API en Tiempo Real',
     'base_currency' => 'Divisa Base',
     'threshold_select' => 'Umbral de Detección (Threshold)',
     'data_source' => 'Fuente de Datos',
@@ -249,7 +230,7 @@ return array (
     'btn_refreshing' => 'Sincronizando...',
     'btn_refreshed' => '¡Sincronizado!',
     'count_pairs_triggered' => ':count Pares Superaron el Umbral (≥ :threshold%)',
-    'sim_label' => '🧪 Prueba:',
+    'sim_label' => 'Prueba:',
     'btn_surge' => '+1.5% Alza',
     'btn_drop' => '-1.2% Baja',
     'btn_reset' => 'Restablecer',
@@ -260,8 +241,8 @@ return array (
     'chart_current' => 'Tasa Actual en Vivo',
     'checker_title' => 'Verificador de Tipos de Cambio y Conversor',
     'checker_sub' => 'Consulte tipos de cambio 1 a 1 de forma específica o simultánea en múltiples mercados mundiales.',
-    'tab_1to1' => '🎯 1 a 1',
-    'tab_1toMany' => '🌐 1 a Varios',
+    'tab_1to1' => '1 a 1',
+    'tab_1toMany' => '1 a Varios',
     'amount_label' => 'Monto Nominal / Importe FX',
     'default_amount_hint' => 'Por defecto: 1 unidad monetaria',
     'quick_chips_label' => 'Rápido:',
@@ -272,11 +253,11 @@ return array (
     'inverse_rate' => 'Tasa Inversa:',
     'presets_title' => 'Preajustes de Carga Mayora Logistics:',
     'multi_market_prompt' => 'Seleccione Mercados de Exportación de Destino:',
-    'region_all' => '✅ Todos',
-    'region_asean' => '🌏 ASEAN',
-    'region_europe' => '🇪🇺 Europa',
-    'region_mideast' => '🕌 Medio Oriente',
-    'region_eastasia' => '🇨🇳 Asia Oriental',
+    'region_all' => 'Todos',
+    'region_asean' => 'ASEAN',
+    'region_europe' => 'Europa',
+    'region_mideast' => 'Medio Oriente',
+    'region_eastasia' => 'Asia Oriental',
     'multi_grid_title' => 'Conversión en Tiempo Real a Mercados de Exportación:',
     'multi_grid_ref' => 'Referencia:',
     'focus_btn' => 'Enfocar ➔',
@@ -293,7 +274,7 @@ return array (
     'th_action' => 'Acción',
     'btn_convert_row' => 'Convertir ➔',
     'status_stable' => 'Estable',
-    'status_volatility' => '⚠️ Volatilidad Activada',
+    'status_volatility' => 'Volatilidad Activada',
     'policy_rates_title' => 'Tasas de Política Monetaria de Bancos Centrales',
     'policy_rates_sub' => 'Tasas de interés de referencia para contratos de exportación, facilidades de Cartas de Crédito (LC) y financiamiento de flete marítimo.',
     'th_central_bank' => 'Banco Central / Institución',
@@ -302,8 +283,7 @@ return array (
     'th_policy_stance' => 'Postura de Política',
     'th_export_impact' => 'Impacto en Financiamiento de Exportación',
   ),
-  'tracking_page' => 
-  array (
+  'tracking_page' =>   array (
     'badge' => 'Satélite AIS y Coordenadas Reales Activas',
     'banner_title' => 'Rastreo en Vivo de Buques y Contenedores Mayora',
     'banner_sub' => 'Monitoree cargamentos de confitería (Kopiko, Danisa, Torabika) desde la fábrica de Jayanti Tangerang y el puerto de Tanjung Priok hacia puertos de los 5 continentes.',
@@ -312,8 +292,7 @@ return array (
     'active_fleet_sub' => 'Filtre por modo de transporte o pulse "Abrir Mapa en Vivo" para inspeccionar trayectorias animadas.',
     'btn_open_map' => 'Abrir Mapa en Vivo ➔',
   ),
-  'exceptions_page' => 
-  array (
+  'exceptions_page' =>   array (
     'title' => 'Excepciones y Disrupciones de Envíos',
     'sub' => 'Revise incidentes de transporte reportados, afectaciones climáticas, retenciones aduaneras y estado de resolución.',
     'th_shipment' => 'Envío',
@@ -324,8 +303,7 @@ return array (
     'th_status' => 'Estado',
     'no_exceptions' => 'No hay excepciones de transporte registradas en este momento.',
   ),
-  'carriers_page' => 
-  array (
+  'carriers_page' =>   array (
     'badge' => 'Alianzas de Logística Marítima',
     'port_hub' => 'Terminal de Contenedores Tanjung Priok',
     'banner_title' => 'Líneas Navieras Asociadas',
@@ -337,8 +315,7 @@ return array (
     'contact_phone' => 'Atención al Cliente',
     'tracking_portal' => 'Portal de Rastreo de la Naviera ➔',
   ),
-  'reports_page' => 
-  array (
+  'reports_page' =>   array (
     'title' => 'Informes de Operaciones y Flota',
     'sub' => 'Distribución consolidada de volumen y rendimiento por modo de transporte y navieras.',
     'by_status' => 'Envíos por Estado del Ciclo',
@@ -346,8 +323,7 @@ return array (
     'disclaimer' => 'Los informes reflejan registros de datos verificados según la autorización de su rol de usuario.',
     'no_data' => 'No hay datos de informe disponibles.',
   ),
-  'modal' => 
-  array (
+  'modal' =>   array (
     'title' => 'Telemetría Global de Mercados, Clima y Divisas',
     'close' => 'Cerrar',
     'tab_fx' => 'Tipos de Cambio FX',
@@ -356,8 +332,7 @@ return array (
     'tab_news' => 'Noticias Marítimas',
     'tab_converter' => 'Calculadora de Divisas',
   ),
-  'rbac' => 
-  array (
+  'rbac' =>   array (
     'btn_create_shipment' => '+ Nuevo Envío',
     'btn_update_status' => 'Actualizar Estado',
     'btn_delete' => 'Eliminar',
@@ -387,8 +362,7 @@ return array (
     'login_demo_title' => 'Mayora 3-Role Demo Accounts · Password:',
     'login_fill' => 'Fill Form',
   ),
-  'timeline_page' => 
-  array (
+  'timeline_page' =>   array (
     'title' => 'Línea de Tiempo Cronológica',
     'sub' => 'Supervise cada hito de clasificación, tránsito y entrega de PT Mayora Indah Tbk en tiempo real.',
     'live_badge' => 'Sincronización en Vivo (5s)',
@@ -408,8 +382,7 @@ return array (
     'no_events' => 'No tracking milestones recorded for this shipment yet.',
     'empty_shipments' => 'No shipments available for your account.',
     'last_synced' => 'Last synced',
-    'presets' => 
-    array (
+    'presets' =>     array (
       'arrived_transit' => 'Arrived at Transit Hub',
       'sorting_process' => 'Processing at Sorting Hub',
       'sorted_done' => 'Sorted at Hub',
@@ -419,8 +392,7 @@ return array (
       'delivered' => 'Order Delivered',
     ),
   ),
-  'orders_page' => 
-  array (
+  'orders_page' =>   array (
     'portal_welcome' => 'Portal Oficial de Compradores de PT Mayora Indah Tbk',
     'portal_sub' => 'Envíe pedidos de productos Mayora, supervise la verificación y rastree sus envíos en el Mapa 2D y Globo 3D.',
     'stat_pending' => 'Pendiente de Revisión',
@@ -438,8 +410,7 @@ return array (
     'profile_updated' => 'Su perfil de cliente ha sido actualizado.',
     'no_orders' => 'Aún no ha enviado ningún pedido.',
   ),
-  'screening_page' => 
-  array (
+  'screening_page' =>   array (
     'title' => 'Cola de Verificación de Pedidos',
     'sub' => 'Verifique los pedidos entrantes antes de activarlos como envíos oficiales.',
     'pending_queue' => 'Pendiente de Revisión',
@@ -453,8 +424,7 @@ return array (
     'already_screened' => 'This order has already been screened.',
     'empty_pending' => 'No hay pedidos nuevos esperando verificación.',
   ),
-  'auth' => 
-  array (
+  'auth' =>   array (
     'tab_login' => 'Iniciar Sesión',
     'tab_customer_register' => 'Registro de Cliente',
     'email' => 'Correo Electrónico',

@@ -140,16 +140,18 @@
 
     <section class="grid grid-cols-2 gap-3 xl:grid-cols-5">
         @foreach([
-            [__('messages.dashboard.stats.total_shipments'), $dashboard['total_shipments'], '◇', 'bg-[#FAF2F4] text-[#5B0E20] border border-[#C9A24B]/40'],
-            [__('messages.dashboard.stats.in_transit'), $dashboard['in_transit'], '⇢', 'bg-[#FBF6EA] text-[#5B0E20] border border-[#B8963E]/40'],
-            [__('messages.dashboard.stats.delivered'), $dashboard['delivered'], '✓', 'bg-emerald-50 text-emerald-800 border border-emerald-200'],
-            [__('messages.dashboard.stats.delayed'), $dashboard['delayed'], '◷', 'bg-amber-50 text-amber-800 border border-amber-200'],
-            [__('messages.dashboard.stats.open_exceptions'), $dashboard['open_exceptions'], '△', 'bg-rose-50 text-rose-800 border border-rose-200']
+            [__('messages.dashboard.stats.total_shipments'), $dashboard['total_shipments'], 'package', 'bg-[#FAF2F4] text-[#5B0E20] border border-[#C9A24B]/40'],
+            [__('messages.dashboard.stats.in_transit'), $dashboard['in_transit'], 'truck', 'bg-[#FBF6EA] text-[#5B0E20] border border-[#B8963E]/40'],
+            [__('messages.dashboard.stats.delivered'), $dashboard['delivered'], 'check-circle', 'bg-emerald-50 text-emerald-800 border border-emerald-200'],
+            [__('messages.dashboard.stats.delayed'), $dashboard['delayed'], 'clock', 'bg-amber-50 text-amber-800 border border-amber-200'],
+            [__('messages.dashboard.stats.open_exceptions'), $dashboard['open_exceptions'], 'alert-triangle', 'bg-rose-50 text-rose-800 border border-rose-200']
         ] as [$label, $value, $icon, $color])
             <article class="rounded-xl border border-[#E8DFE1] border-t-2 border-t-[#B8963E]/70 bg-white p-4 shadow-sm md:p-5">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-semibold text-[#5C5457] md:text-sm">{{ $label }}</p>
-                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full {{ $color }}">{{ $icon }}</span>
+                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full {{ $color }}">
+                        <x-icon :name="$icon" class="h-4 w-4" />
+                    </span>
                 </div>
                 <p class="mt-3 text-2xl font-bold text-[#2A2A2A] md:text-3xl">{{ number_format($value) }}</p>
             </article>
@@ -206,17 +208,20 @@
                     <div class="inline-flex flex-wrap items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-[11px] sm:text-xs shadow-inner">
                         <button type="button" id="btnDashMap2D" onclick="switchDashboardView('2D')"
                                 title="{{ __('messages.dashboard.map.view_2d_title') }}"
-                                class="map-view-btn flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                                class="map-view-btn flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                            <x-icon name="map" class="h-3.5 w-3.5" />
                             <span>{{ __('messages.dashboard.map.view_2d') }}</span>
                         </button>
                         <button type="button" id="btnDashMapSat" onclick="switchDashboardView('SATELLITE')"
                                 title="{{ __('messages.dashboard.map.view_satellite_title') }}"
-                                class="map-view-btn flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                                class="map-view-btn flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            <x-icon name="satellite" class="h-3.5 w-3.5" />
                             <span>{{ __('messages.dashboard.map.view_satellite') }}</span>
                         </button>
                         <button type="button" id="btnDashMap3D" onclick="switchDashboardView('3D')"
                                 title="{{ __('messages.dashboard.map.view_3d_title') }}"
-                                class="map-view-btn flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                                class="map-view-btn flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            <x-icon name="globe" class="h-3.5 w-3.5" />
                             <span>{{ __('messages.dashboard.map.view_3d') }}</span>
                             <span class="rounded bg-teal-500/20 px-1.5 py-0.5 text-[9px] font-black text-teal-700 uppercase">3D</span>
                         </button>
@@ -225,16 +230,19 @@
                     <!-- Filter Moda Bar -->
                     <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-[11px] sm:text-xs">
                         <button type="button" onclick="filterDashboardModa('ALL')" id="dashModa-ALL"
-                                class="dash-moda-btn rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs">
-                            {{ __('messages.dashboard.map.filter_all') }}
+                                class="dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs">
+                            <x-icon name="globe" class="h-3.5 w-3.5" />
+                            <span>{{ __('messages.dashboard.map.filter_all') }}</span>
                         </button>
                         <button type="button" onclick="filterDashboardModa('SEA')" id="dashModa-SEA"
-                                class="dash-moda-btn rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
-                            {{ __('messages.dashboard.map.filter_sea') }}
+                                class="dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
+                            <x-icon name="ship" class="h-3.5 w-3.5" />
+                            <span>{{ __('messages.dashboard.map.filter_sea') }}</span>
                         </button>
                         <button type="button" onclick="filterDashboardModa('ROAD')" id="dashModa-ROAD"
-                            class="dash-moda-btn rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
-                            {{ __('messages.dashboard.map.filter_road') }}
+                            class="dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900">
+                            <x-icon name="truck" class="h-3.5 w-3.5" />
+                            <span>{{ __('messages.dashboard.map.filter_road') }}</span>
                         </button>
                     </div>
 
@@ -256,19 +264,19 @@
                     <!-- Globe Controls in Top-Right (z-30 ensures permanently visible & clickable above 3D canvas) -->
                     <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex items-center gap-1.5 sm:gap-2">
                         <div class="hidden sm:flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3.5 py-1.5 text-xs text-white/90 shadow-xl backdrop-blur-md select-none font-medium">
-                            <span>🖱️</span>
+                            <x-icon name="mouse-pointer" class="h-3.5 w-3.5 text-cyan-300" />
                             <span>Drag untuk putar bola dunia • Scroll untuk zoom</span>
                         </div>
                         <button type="button" id="btnGlobeAutoRotate" onclick="toggleGlobeAutoRotate()"
                                 title="{{ __('messages.dashboard.map.auto_rotate') }}"
                                 class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-cyan-300 shadow-xl backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
-                            <span id="globeAutoRotateIcon" class="inline-block transition-transform duration-500 animate-spin">🔄</span>
+                            <span id="globeAutoRotateIcon" class="inline-flex items-center transition-transform duration-500 animate-spin"><x-icon name="refresh-cw" class="h-3.5 w-3.5" /></span>
                             <span id="globeAutoRotateText">{{ __('messages.dashboard.map.auto_rotate') }}</span>
                         </button>
                         <button type="button" id="btnGlobeResetView" onclick="resetGlobeView()"
                                 title="{{ __('messages.dashboard.map.reset_view') }}"
                                 class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-200 shadow-xl backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
-                            <span>🎯</span>
+                            <x-icon name="target" class="h-3.5 w-3.5 text-[#DFC57B]" />
                             <span>{{ __('messages.dashboard.map.reset_view') }}</span>
                         </button>
                     </div>
@@ -280,9 +288,9 @@
                             <span>Mayora Hub (ID)</span>
                         </span>
                         <span class="text-white/20">|</span>
-                        <span class="flex items-center gap-1.5 text-[11px]">
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> 🚢</span>
-                            <span class="inline-flex items-center gap-0.5"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> 🚛</span>
+                        <span class="flex items-center gap-2 text-[11px]">
+                            <span class="inline-flex items-center gap-1"><span class="h-2 w-2.5 rounded-xs bg-[#1d4ed8]"></span> <x-icon name="ship" class="h-3.5 w-3.5 text-blue-300" /></span>
+                            <span class="inline-flex items-center gap-1"><span class="h-2 w-2.5 rounded-xs bg-[#10b981]"></span> <x-icon name="truck" class="h-3.5 w-3.5 text-emerald-300" /></span>
                         </span>
                         <span class="text-white/20 hidden md:inline">|</span>
                         <span class="text-[11px] text-slate-400 hidden md:inline">{{ __('messages.dashboard.map.globe_hint') }}</span>
@@ -292,13 +300,15 @@
                     <div id="globeShipmentCard" style="z-index: 9999;" class="hidden pointer-events-auto absolute top-12 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-auto sm:w-[300px] sm:max-w-[320px] max-h-[calc(100%-6.25rem)] sm:max-h-[calc(100%-4rem)] overflow-y-auto rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-3 sm:p-4 text-white shadow-2xl backdrop-blur-md transition-all">
                         <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span id="globeCardModeIcon" class="text-lg shrink-0">🚢</span>
+                                <span id="globeCardModeIcon" class="inline-flex items-center justify-center text-cyan-300 shrink-0"><x-icon name="ship" class="h-5 w-5" /></span>
                                 <div class="min-w-0 truncate">
                                     <span id="globeCardCarrier" class="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300 font-mono">CARRIER</span>
                                     <h4 id="globeCardShipmentNo" class="text-sm font-black text-white truncate">CT-SHIPMENT</h4>
                                 </div>
                             </div>
-                            <button type="button" onclick="closeGlobeShipmentCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer shrink-0">✕</button>
+                            <button type="button" onclick="closeGlobeShipmentCard()" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer shrink-0">
+                                <x-icon name="x" class="h-4 w-4" />
+                            </button>
                         </div>
                         <div class="mt-2.5 space-y-1.5 text-xs text-slate-300">
                             <div class="flex items-center justify-between gap-2">
@@ -456,7 +466,10 @@
         <section class="overflow-hidden rounded-xl border border-indigo-200/80 bg-white shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-indigo-50/40 px-5 py-4">
                 <div>
-                    <h3 class="font-bold text-slate-900">🛡️ Pantauan Aktivitas Operator Terbaru</h3>
+                    <h3 class="inline-flex items-center gap-2 font-bold text-slate-900">
+                        <x-icon name="shield" class="h-4 w-4 text-[#7D1530]" />
+                        <span>Pantauan Aktivitas Operator Terbaru</span>
+                    </h3>
                     <p class="text-xs text-slate-500">Menampilkan aksi konfirmasi pesanan, pembaruan shipment, dan input timeline terbaru yang dikerjakan Operator.</p>
                 </div>
                 <a href="{{ route('admin.oversight') }}" class="rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-bold text-white border-b-2 border-[#C9A24B] shadow-xs transition hover:bg-navy-800">
@@ -467,8 +480,9 @@
                 @forelse($recentOperatorActivities as $act)
                     <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs hover:bg-slate-50">
                         <div class="flex items-start gap-3 min-w-0 flex-1">
-                            <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $act['action_badge'] }}">
-                                {{ $act['action_label'] }}
+                            <span class="inline-flex items-center gap-1 shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $act['action_badge'] }}">
+                                <x-icon :name="$act['action_icon'] ?? 'edit'" class="h-3 w-3" />
+                                <span>{{ $act['action_label'] }}</span>
                             </span>
                             <div class="min-w-0">
                                 <p class="font-semibold text-slate-800">{{ $act['operator_name'] }}</p>
@@ -593,7 +607,7 @@
             'Voyager (Carto)': voyagerTiles,
             'OpenStreetMap': osmTiles,
             [satLayerLabel]: satelliteTiles
-        }, places2DLayer ? { '🏪 Tempat & Toko Terdaftar': places2DLayer } : null, { position: 'topleft' }).addTo(map);
+        }, places2DLayer ? { 'Tempat & Toko Terdaftar': places2DLayer } : null, { position: 'topleft' }).addTo(map);
 
         map.on('baselayerchange', (e) => {
             if (e.layer === satelliteTiles) {
@@ -618,7 +632,7 @@
             const bg = isAir ? 'linear-gradient(135deg, #0284c7, #0369a1)' : (isRoad ? 'linear-gradient(135deg, #059669, #047857)' : 'linear-gradient(135deg, #1d4ed8, #1e3a8a)');
             const border = isAir ? '#7dd3fc' : (isRoad ? '#6ee7b7' : '#93c5fd');
             const glow = isAir ? 'rgba(56, 189, 248, 0.45)' : (isRoad ? 'rgba(52, 211, 153, 0.45)' : 'rgba(29, 78, 216, 0.45)');
-            const icon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+            const icon = isAir ? window.ctSvgIcon('plane', 'h-3.5 w-3.5') : (isRoad ? window.ctSvgIcon('truck', 'h-3.5 w-3.5') : window.ctSvgIcon('ship', 'h-3.5 w-3.5'));
             const iconRot = isAir ? (heading - 45) : heading;
 
             let badgeText = `${progress}%`;
@@ -629,10 +643,10 @@
                 badgeBg = 'bg-emerald-50 text-emerald-900 border-emerald-300';
             }
             if (isDelivered) {
-                badgeText = '✓ Tiba';
+                badgeText = 'Tiba';
                 badgeBg = 'bg-emerald-50 text-emerald-700 border-emerald-300';
             } else if (isPending) {
-                badgeText = '🏭 Siap';
+                badgeText = 'Siap';
                 badgeBg = 'bg-slate-50 text-slate-600 border-slate-300';
             }
 
@@ -643,7 +657,7 @@
                     ${pulseHtml}
                     <div class="relative flex items-center justify-center w-7 h-7 rounded-full shadow-md text-white transition-all duration-300"
                          style="background: ${bg}; border: 1.5px solid ${border}; box-shadow: 0 4px 10px ${glow};">
-                        <span class="dash-v-icon transform transition-transform duration-100 text-xs leading-none" style="display:inline-block; transform: rotate(${iconRot.toFixed(1)}deg);">${icon}</span>
+                        <span class="dash-v-icon inline-flex items-center justify-center transform transition-transform duration-100 leading-none" style="transform: rotate(${iconRot.toFixed(1)}deg);">${icon}</span>
                     </div>
                     <div class="mt-0.5 whitespace-nowrap rounded-md px-1 py-0.2 text-[9px] font-bold border shadow-xs transition-all ${badgeBg}">
                         ${badgeText}
@@ -1109,7 +1123,7 @@
                 <span class="absolute inline-flex h-11 w-11 rounded-full bg-emerald-400 opacity-60 animate-ping"></span>
                 <span class="absolute inline-flex h-9 w-9 rounded-full bg-emerald-500 opacity-40 animate-pulse"></span>
                 <div class="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-700 via-teal-600 to-emerald-500 shadow-xl border-2 border-white text-white">
-                    <span class="text-base select-none">🏭</span>
+                    <span class="inline-flex items-center justify-center select-none">${window.ctSvgIcon('factory', 'h-4 w-4')}</span>
                 </div>
                 <div class="absolute -top-7 left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide bg-slate-900/90 text-emerald-300 border border-emerald-500/50 shadow-lg backdrop-blur-sm">
                     MAYORA HUB
@@ -1128,7 +1142,7 @@
         const centralHubPopupContent = `
             <div class="p-3 text-slate-800 text-xs min-w-[210px]">
                 <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-slate-100">
-                    <span class="text-lg">🏭</span>
+                    <span class="grid h-7 w-7 place-items-center rounded-lg bg-emerald-50 text-emerald-700">${window.ctSvgIcon('factory', 'h-4 w-4')}</span>
                     <div>
                         <div class="font-black text-slate-900 text-[13px] leading-tight">Mayora Logistics Hub</div>
                         <div class="text-[10px] text-emerald-600 font-semibold tracking-wider uppercase">Global Headquarters & Origin</div>
@@ -1373,9 +1387,9 @@
                 const btn = document.getElementById(`dashModa-${m}`);
                 if (!btn) return;
                 if (m === selectedMode) {
-                    btn.className = 'dash-moda-btn rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs ring-1 ring-slate-200';
+                    btn.className = 'dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs ring-1 ring-slate-200';
                 } else {
-                    btn.className = 'dash-moda-btn rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900';
+                    btn.className = 'dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900';
                 }
             });
 
@@ -1660,9 +1674,9 @@
                 const btn = document.getElementById(`dashModa-${m}`);
                 if (!btn) return;
                 if (m === 'ALL') {
-                    btn.className = 'dash-moda-btn rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs ring-1 ring-slate-200';
+                    btn.className = 'dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs ring-1 ring-slate-200';
                 } else {
-                    btn.className = 'dash-moda-btn rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900';
+                    btn.className = 'dash-moda-btn inline-flex items-center gap-1 rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900';
                 }
             });
             updateGlobeData('ALL');
@@ -1687,7 +1701,8 @@
             const card = document.getElementById('globeShipmentCard');
             if (!card) return;
 
-            document.getElementById('globeCardModeIcon').textContent = point.transport_mode_icon || '🚢';
+            const modeName = point.transport_mode === 'AIR' ? 'plane' : (point.transport_mode === 'ROAD' ? 'truck' : 'ship');
+            document.getElementById('globeCardModeIcon').innerHTML = window.ctSvgIcon(modeName, 'h-5 w-5');
             document.getElementById('globeCardCarrier').textContent = point.carrier || 'CARRIER';
             document.getElementById('globeCardShipmentNo').textContent = point.shipment_number;
             document.getElementById('globeCardOrigin').textContent = point.origin_city || point.origin || 'Tangerang / Tanjung Priok (ID)';
@@ -2124,20 +2139,23 @@
                 .arcDashLength(d => d.dashLength)
                 .arcDashGap(d => d.dashGap)
                 .arcDashAnimateTime(d => d.dashAnimateTime)
-                .arcLabel(d => `
+                .arcLabel(d => {
+                    const mName = d.point.transport_mode === 'AIR' ? 'plane' : (d.point.transport_mode === 'ROAD' ? 'truck' : 'ship');
+                    return `
                     <div style="background: rgba(7, 26, 45, 0.95); border: 1px solid rgba(56, 189, 248, 0.4); padding: 10px 14px; border-radius: 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.5); min-width: 220px; text-align: left;">
                         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px; margin-bottom: 6px;">
                             <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #38bdf8;">${safeText(d.point.transport_mode)} · ${safeText(d.point.carrier)}</span>
-                            <span style="font-size: 14px;">${d.point.transport_mode_icon || '🚢'}</span>
+                            <span style="color: #7dd3fc; display: inline-flex; align-items: center;">${window.ctSvgIcon(mName, 'h-4 w-4')}</span>
                         </div>
                         <div style="font-size: 14px; font-weight: 800; color: #fff; font-family: monospace;">${safeText(d.point.shipment_number)}</div>
-                        <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">📍 ${safeText(d.point.origin_city || 'Jakarta')} ➔ <strong style="color: #67e8f9;">${safeText(d.point.destination_label)}</strong></div>
+                        <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px; display: flex; align-items: center; gap: 4px;">${window.ctSvgIcon('map-pin', 'h-3.5 w-3.5 text-cyan-300')} <span>${safeText(d.point.origin_city || 'Jakarta')} &rarr; <strong style="color: #67e8f9;">${safeText(d.point.destination_label)}</strong></span></div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px;">
                             <span style="color: #94a3b8;">${safeText(d.point.vehicle_name)}</span>
                             <span style="color: #34d399; font-weight: 700;">${statusTranslations[d.point.status] || d.point.status}</span>
                         </div>
                     </div>
-                `)
+                `;
+                })
                 .onArcClick(d => {
                     selectShipmentRoute(d.point);
                 });
@@ -2261,7 +2279,7 @@
 
                 const speedRate = isAir ? 0.000075 : (isRoad ? 0.000055 : 0.000038);
                 const initialPos = trajectory.eval3D(baseProgress);
-                const vIcon = isAir ? '✈️' : (isRoad ? '🚛' : '🚢');
+                const vIcon = isAir ? window.ctSvgIcon('plane', 'h-3 w-3') : (isRoad ? window.ctSvgIcon('truck', 'h-3 w-3') : window.ctSvgIcon('ship', 'h-3 w-3'));
 
                 const vehicle = {
                     type: 'moving_vehicle',
@@ -2304,7 +2322,7 @@
                         el.innerHTML = `
                             <div style="text-align: center; transform: translate(-50%, -100%); pointer-events: none;">
                                 <div style="display: inline-flex; align-items: center; gap: 4px; background: rgba(6, 78, 59, 0.95); border: 1.5px solid #10b981; padding: 2px 7px; border-radius: 20px; color: #6ee7b7; font-size: 10px; font-weight: 800; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); backdrop-filter: blur(4px); pointer-events: auto; cursor: pointer;">
-                                    <span>🏭</span>
+                                    <span style="display:inline-flex;align-items:center;">${window.ctSvgIcon('factory', 'h-3 w-3')}</span>
                                     <span>MAYORA HUB</span>
                                 </div>
                                 <div style="display: flex; flex-direction: column; align-items: center; margin-top: 1px;">
@@ -2334,7 +2352,7 @@
 
                                 <!-- Tooltip only visible on hover -->
                                 <div class="dest-hover-tooltip" style="display: none; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.95); border: 1.5px solid ${pinColor}; border-radius: 12px; padding: 4px 10px; color: ${pinColor}; font-size: 11px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.7), 0 0 12px ${pinColor}; backdrop-filter: blur(4px); white-space: nowrap; pointer-events: none; z-index: 60;">
-                                    <span>📍 ${safeText(d.title)}</span>
+                                    <span style="display:inline-flex;align-items:center;gap:4px;">${window.ctSvgIcon('map-pin', 'h-3 w-3')} ${safeText(d.title)}</span>
                                 </div>
                             </div>
                         `;
@@ -2402,18 +2420,18 @@
                             badgeBg = 'background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);';
                         }
                         if (isDelivered) {
-                            badgeText = '✓ Tiba';
+                            badgeText = 'Tiba';
                             badgeBg = 'background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);';
                         } else if (isPending) {
-                            badgeText = '🏭 Siap';
+                            badgeText = 'Siap';
                             badgeBg = 'background: rgba(148, 163, 184, 0.25); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4);';
                         }
 
                         el.innerHTML = `
                             <div class="vehicle-token-wrapper" style="position: relative; transform: translate(-50%, -50%); pointer-events: none; user-select: none; text-align: center; transition: transform 0.12s ease-out;">
                                 <!-- Compact Circular Token with Tangent Heading -->
-                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: ${bg}; border: 1.5px solid ${border}; box-shadow: 0 3px 10px rgba(0,0,0,0.65), 0 0 8px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto; pointer-events: auto; cursor: pointer;">
-                                    <span class="vehicle-heading-icon" style="display: inline-block; transform: rotate(${rot.toFixed(1)}deg); font-size: 12px; line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
+                                <div class="vehicle-circle-pill" style="display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: ${bg}; border: 1.5px solid ${border}; box-shadow: 0 3px 10px rgba(0,0,0,0.65), 0 0 8px ${glowColor}; backdrop-filter: blur(4px); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; margin: 0 auto; pointer-events: auto; cursor: pointer; color: #ffffff;">
+                                    <span class="vehicle-heading-icon" style="display: inline-flex; align-items: center; justify-content: center; transform: rotate(${rot.toFixed(1)}deg); line-height: 1; transition: transform 0.1s linear;">${d.icon}</span>
                                 </div>
                                 <!-- Mini Lifecycle Status Badge -->
                                 <div class="vehicle-mini-badge" style="margin-top: 2px; display: ${isSelected || !isPending ? 'inline-block' : 'none'}; padding: 0.5px 4px; border-radius: 4px; font-size: 8px; font-weight: 800; font-family: monospace; white-space: nowrap; ${badgeBg}">
@@ -2424,10 +2442,10 @@
                                 <div class="vehicle-hover-tooltip" style="display: none; position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); background: rgba(7, 26, 45, 0.96); border: 1.5px solid ${border}; border-radius: 12px; padding: 6px 12px; color: #fff; font-family: 'DM Sans', sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 12px ${glowColor}; backdrop-filter: blur(6px); white-space: nowrap; pointer-events: none; z-index: 60; text-align: left; min-width: 170px;">
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 3px; margin-bottom: 3px;">
                                         <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: ${glowColor};">${safeText(d.mode)} · ${safeText(d.carrier)}</span>
-                                        <span style="font-size: 11px;">${d.icon}</span>
+                                        <span style="color:#ffffff;display:inline-flex;align-items:center;">${d.icon}</span>
                                     </div>
                                     <div style="font-size: 11px; font-weight: 800; font-family: monospace; color: #fff;">${safeText(d.title)}</div>
-                                    <div style="font-size: 10px; color: #cbd5e1; margin-top: 2px;">📍 ➔ <strong style="color: #67e8f9;">${safeText(d.point.destination_label)}</strong></div>
+                                    <div style="font-size: 10px; color: #cbd5e1; margin-top: 2px; display:flex; align-items:center; gap:4px;">${window.ctSvgIcon('map-pin', 'h-3 w-3')} &rarr; <strong style="color: #67e8f9;">${safeText(d.point.destination_label)}</strong></div>
                                     <div style="margin-top: 4px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; font-size: 9px; color: #94a3b8;">
                                         <span>Progres: <strong style="color: #6ee7b7;">${progress}%</strong></span>
                                         <span>ETA: <strong style="color: #cbd5e1;">${safeText(d.point.eta || '—')}</strong></span>
