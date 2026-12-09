@@ -380,9 +380,29 @@
                 <p class="text-sm font-semibold">{{ __('messages.dashboard.operations_context.shipping_news') }}</p>
                 <div class="mt-2 space-y-3">
                     @forelse(($news ?? []) as $item)
-                        <a href="{{ $item['url'] ?? '#' }}" target="_blank" rel="noopener noreferrer" class="block rounded-lg bg-slate-50 p-3 hover:bg-cyan-50">
-                            <span class="line-clamp-2 text-sm font-medium text-slate-800">{{ $item['title'] ?? 'Shipping industry update' }}</span>
-                            <span class="mt-1 block text-xs text-slate-500">{{ $item['source']['name'] ?? 'Industry source' }}</span>
+                        <a href="{{ $item['url'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
+                           class="group flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-2.5 hover:border-[#7D1530]/40 hover:bg-[#FAF2F4]/60 transition">
+                            <img src="{{ $item['image'] ?? asset('images/news-fallback.svg') }}"
+                                 referrerpolicy="no-referrer"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/news-fallback.svg') }}'"
+                                 alt="{{ $item['title'] ?? 'Shipping news' }}"
+                                 class="h-16 w-24 shrink-0 rounded-lg object-cover border border-slate-200 bg-slate-200 transition duration-300 group-hover:scale-[1.03]">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                    <span class="rounded bg-[#7D1530]/10 px-1.5 py-0.5 font-bold text-[#7D1530]">
+                                        {{ $item['source']['name'] ?? 'Industry source' }}
+                                    </span>
+                                    @if(!empty($item['published_at']))
+                                        <span class="text-slate-400">{{ $item['published_at'] }}</span>
+                                    @endif
+                                </div>
+                                <span class="mt-1 line-clamp-2 block text-xs font-semibold leading-snug text-slate-800 group-hover:text-[#7D1530]">
+                                    {{ $item['title'] ?? 'Shipping industry update' }}
+                                </span>
+                                <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#7D1530]">
+                                    {{ parse_url($item['url'] ?? '', PHP_URL_HOST) ?: 'Official Site' }} ↗
+                                </span>
+                            </div>
                         </a>
                     @empty
                         <p class="text-sm text-slate-500">{{ __('messages.dashboard.operations_context.news_empty') }}</p>

@@ -429,11 +429,18 @@
                                     📰 {{ __('messages.ticker.news') }}:
                                 </span>
                                 @if(!empty($marketTelemetry['news']))
-                                    @foreach(array_slice($marketTelemetry['news'], 0, 4) as $item)
-                                        <span class="inline-flex items-center gap-1.5 text-slate-200">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
-                                            <span class="hover:text-cyan-300 transition cursor-pointer" onclick="openMarketModal('tab-news')">{{ $item['title'] ?? 'Shipping Update' }}</span>
-                                        </span>
+                                    @foreach(array_slice($marketTelemetry['news'], 0, 5) as $item)
+                                        <a href="{{ $item['url'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-2 text-slate-200 hover:text-[#DFC57B] transition group">
+                                            <img src="{{ $item['image'] ?? asset('images/news-fallback.svg') }}"
+                                                 referrerpolicy="no-referrer"
+                                                 onerror="this.onerror=null;this.src='{{ asset('images/news-fallback.svg') }}'"
+                                                 alt="{{ $item['title'] ?? 'News' }}"
+                                                 class="h-5 w-7 rounded object-cover border border-[#C9A24B]/40 shrink-0 bg-navy-900">
+                                            <span class="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#DFC57B] shrink-0">{{ $item['source']['name'] ?? 'News' }}</span>
+                                            <span class="group-hover:underline">{{ $item['title'] ?? 'Shipping Update' }}</span>
+                                            <span class="text-[10px] text-[#DFC57B]/80">↗</span>
+                                        </a>
                                     @endforeach
                                 @endif
                             </div>
@@ -488,6 +495,27 @@
                                             <strong class="text-amber-300">{{ $pw['temp'] }}°C</strong>
                                             <span>{{ $pw['icon'] }}</span>
                                         </span>
+                                    @endforeach
+                                @endif
+
+                                <span class="text-slate-600">|</span>
+
+                                <span class="text-slate-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1">
+                                    📰 {{ __('messages.ticker.news') }}:
+                                </span>
+                                @if(!empty($marketTelemetry['news']))
+                                    @foreach(array_slice($marketTelemetry['news'], 0, 5) as $item)
+                                        <a href="{{ $item['url'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-2 text-slate-200 hover:text-[#DFC57B] transition group">
+                                            <img src="{{ $item['image'] ?? asset('images/news-fallback.svg') }}"
+                                                 referrerpolicy="no-referrer"
+                                                 onerror="this.onerror=null;this.src='{{ asset('images/news-fallback.svg') }}'"
+                                                 alt="{{ $item['title'] ?? 'News' }}"
+                                                 class="h-5 w-7 rounded object-cover border border-[#C9A24B]/40 shrink-0 bg-navy-900">
+                                            <span class="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#DFC57B] shrink-0">{{ $item['source']['name'] ?? 'News' }}</span>
+                                            <span class="group-hover:underline">{{ $item['title'] ?? 'Shipping Update' }}</span>
+                                            <span class="text-[10px] text-[#DFC57B]/80">↗</span>
+                                        </a>
                                     @endforeach
                                 @endif
                             </div>
@@ -810,11 +838,33 @@
                     @if(!empty($marketTelemetry['news']))
                         @foreach($marketTelemetry['news'] as $n)
                             <a href="{{ $n['url'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
-                               class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-ocean-500 hover:bg-cyan-50/30 transition">
-                                <h4 class="font-bold text-slate-900 text-sm hover:text-ocean-700">{{ $n['title'] }}</h4>
-                                <div class="mt-2 flex items-center justify-between text-xs text-slate-400">
-                                    <span>{{ __('messages.dashboard.operations_context.source') }}: <strong class="text-slate-600">{{ $n['source']['name'] ?? 'Logistics Wire' }}</strong></span>
-                                    <span class="font-semibold text-ocean-600">{{ __('messages.dashboard.operations_context.read_more') }}</span>
+                               class="group flex flex-col sm:flex-row gap-4 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm hover:border-[#7D1530] hover:bg-[#FAF2F4]/50 transition">
+                                <div class="relative w-full sm:w-40 h-36 sm:h-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                                    <img src="{{ $n['image'] ?? asset('images/news-fallback.svg') }}"
+                                         referrerpolicy="no-referrer"
+                                         onerror="this.onerror=null;this.src='{{ asset('images/news-fallback.svg') }}'"
+                                         alt="{{ $n['title'] ?? 'Berita Resmi' }}"
+                                         class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                                </div>
+                                <div class="flex min-w-0 flex-1 flex-col justify-between">
+                                    <div>
+                                        <div class="mb-1 flex flex-wrap items-center gap-2 text-[11px]">
+                                            <span class="rounded-full bg-[#FAF2F4] border border-[#7D1530]/20 px-2 py-0.5 font-bold text-[#7D1530]">
+                                                {{ $n['source']['name'] ?? 'Official Wire' }}
+                                            </span>
+                                            @if(!empty($n['published_at']))
+                                                <span class="text-slate-400">{{ $n['published_at'] }}</span>
+                                            @endif
+                                        </div>
+                                        <h4 class="font-bold text-slate-900 text-sm leading-snug group-hover:text-[#7D1530] transition">{{ $n['title'] }}</h4>
+                                        @if(!empty($n['description']))
+                                            <p class="mt-1 line-clamp-2 text-xs text-slate-500">{{ $n['description'] }}</p>
+                                        @endif
+                                    </div>
+                                    <div class="mt-2 flex items-center justify-between text-xs">
+                                        <span class="truncate max-w-[240px] text-[11px] text-slate-400">{{ parse_url($n['url'] ?? '', PHP_URL_HOST) }}</span>
+                                        <span class="font-bold text-[#7D1530] group-hover:underline">{{ __('messages.dashboard.operations_context.read_more') }} ↗</span>
+                                    </div>
                                 </div>
                             </a>
                         @endforeach
@@ -824,7 +874,7 @@
 
             <!-- Modal Footer -->
             <div class="border-t border-slate-100 bg-slate-50 px-6 py-3 flex items-center justify-between text-xs text-slate-400">
-                <span>Sumber Data: <strong>Open-Meteo, European Central Bank, & Mayora Supply Chain Wire</strong></span>
+                <span>Sumber Data: <strong>Open-Meteo, European Central Bank, ANTARA, CNBC Indonesia &amp; Splash247</strong></span>
                 <button type="button" onclick="closeMarketModal()" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
                     {{ __('messages.modal.close') }}
                 </button>

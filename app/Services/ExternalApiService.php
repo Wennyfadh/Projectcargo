@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Models\Location;
+use Carbon\Carbon;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class ExternalApiService
 {
@@ -146,34 +149,261 @@ class ExternalApiService
 
     public function fetchGlobalNews(): array
     {
-        $key = 'cargo-trace:news:shipping';
+        $key = 'cargo-trace:news:shipping:v2';
 
-        return Cache::remember($key, 600, function () {
+        return Cache::remember($key, 900, function () {
             $apiKey = env('GNEWS_API_KEY', '');
-            if (empty($apiKey)) {
-                return $this->defaultShippingNews();
+            if (!empty($apiKey)) {
+                try {
+                    $query = 'shipping OR port congestion OR Red Sea shipping OR logistics supply chain';
+
+                    $response = Http::timeout(3)
+                        ->get('https://gnews.io/api/v4/search', [
+                            'q' => $query,
+                            'lang' => 'en',
+                            'max' => 6,
+                            'apikey' => $apiKey,
+                        ]);
+
+                    if ($response->successful()) {
+                        $articles = $response->json()['articles'] ?? [];
+                        if (!empty($articles)) {
+                            return array_map(fn ($article) => $this->normalizeNewsItem(
+                                (string) ($article['title'] ?? ''),
+                                (string) ($article['url'] ?? ''),
+                                (string) ($article['image'] ?? ''),
+                                (string) ($article['source']['name'] ?? 'Global Shipping Wire'),
+                                (string) ($article['description'] ?? ''),
+                                (string) ($article['publishedAt'] ?? '')
+                            ), $articles);
+                        }
+                    }
+                } catch (\Throwable $exception) {
+                    // Fallback to official RSS feeds when GNews is unavailable.
+                }
             }
 
-            try {
-                $query = 'shipping OR port congestion OR Red Sea shipping OR logistics supply chain';
-
-                $response = Http::timeout(2)
-                    ->get('https://gnews.io/api/v4/search', [
-                        'q' => $query,
-                        'lang' => 'en',
-                        'max' => 5,
-                        'apikey' => $apiKey,
-                    ]);
-
-                if ($response->successful()) {
-                    return $response->json()['articles'] ?? [];
-                }
-            } catch (\Throwable $exception) {
-                // Fallback to default dataset when news upstream is unavailable.
+            $rssArticles = $this->fetchLiveOfficialRssNews();
+            if (!empty($rssArticles)) {
+                return $rssArticles;
             }
 
             return $this->defaultShippingNews();
         });
+    }
+
+    /**
+     * Fetch live official maritime, trade, and economy news articles with thumbnails via RSS.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function fetchLiveOfficialRssNews(): array
+    {
+        $feeds = [
+            'antara' => [
+                'name' => 'ANTARA Ekonomi',
+                'url' => 'https://www.antaranews.com/rss/ekonomi-bisnis.xml',
+            ],
+            'splash' => [
+                'name' => 'Splash247 Maritime',
+                'url' => 'https://splash247.com/feed/',
+            ],
+            'cnbc' => [
+                'name' => 'CNBC Indonesia',
+                'url' => 'https://www.cnbcindonesia.com/news/rss',
+            ],
+        ];
+
+        try {
+            $responses = Http::pool(fn (Pool $pool) => collect($feeds)->map(
+                fn (array $feed, string $alias) => $pool->as($alias)
+                    ->connectTimeout(2)
+                    ->timeout(3)
+                    ->withHeaders(['User-Agent' => 'CargoTrace-Mayora/1.0 (+https://mayora.com)'])
+                    ->get($feed['url'])
+            )->all());
+
+            $buckets = [];
+            foreach ($feeds as $alias => $feed) {
+                $response = $responses[$alias] ?? null;
+                if (!$response instanceof \Illuminate\Http\Client\Response || !$response->successful()) {
+                    $buckets[$alias] = [];
+                    continue;
+                }
+
+                $buckets[$alias] = $this->parseRssFeedItems($response->body(), $feed['name']);
+            }
+
+            // Interleave sources (ANTARA -> Splash247 -> CNBC) so Indonesian & maritime updates balance cleanly.
+            $merged = [];
+            $seenUrls = [];
+            $maxPerFeed = 5;
+
+            for ($i = 0; $i < $maxPerFeed; $i++) {
+                foreach (array_keys($feeds) as $alias) {
+                    $item = $buckets[$alias][$i] ?? null;
+                    if (!$item) {
+                        continue;
+                    }
+
+                    $urlKey = strtolower($item['url']);
+                    if (isset($seenUrls[$urlKey])) {
+                        continue;
+                    }
+
+                    $seenUrls[$urlKey] = true;
+                    $merged[] = $item;
+                }
+            }
+
+            // Rank shipping/export/port/trade headlines lightly upward while preserving source diversity.
+            usort($merged, fn (array $a, array $b) => ($b['_score'] <=> $a['_score']));
+
+            return array_map(function (array $item) {
+                unset($item['_score']);
+
+                return $item;
+            }, array_slice($merged, 0, 6));
+        } catch (\Throwable $exception) {
+            return [];
+        }
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function parseRssFeedItems(string $xmlBody, string $sourceName): array
+    {
+        if (trim($xmlBody) === '') {
+            return [];
+        }
+
+        $previousUseErrors = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($xmlBody, 'SimpleXMLElement', LIBXML_NOCDATA);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousUseErrors);
+
+        if (!$xml || !isset($xml->channel->item)) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($xml->channel->item as $node) {
+            $title = $this->cleanNewsText((string) $node->title);
+            $url = trim((string) $node->link);
+
+            if ($title === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+                continue;
+            }
+
+            $rawDescription = (string) $node->description;
+            $image = $this->extractRssImageUrl($node, $rawDescription);
+            $description = Str::limit($this->cleanNewsText($rawDescription), 145);
+            $publishedAt = (string) $node->pubDate;
+
+            $normalized = $this->normalizeNewsItem($title, $url, $image, $sourceName, $description, $publishedAt);
+            $normalized['_score'] = $this->scoreLogisticsRelevance($title.' '.$description, $image !== '');
+            $items[] = $normalized;
+
+            if (count($items) >= 8) {
+                break;
+            }
+        }
+
+        return $items;
+    }
+
+    protected function extractRssImageUrl(\SimpleXMLElement $node, string $rawDescription): string
+    {
+        if (isset($node->enclosure['url'])) {
+            $enc = trim((string) $node->enclosure['url']);
+            if (filter_var($enc, FILTER_VALIDATE_URL)) {
+                return $enc;
+            }
+        }
+
+        $media = $node->children('media', true);
+        if (isset($media->content)) {
+            $attrs = $media->content->attributes();
+            $url = trim((string) ($attrs['url'] ?? ''));
+            if (filter_var($url, FILTER_VALIDATE_URL)) {
+                return $url;
+            }
+        }
+        if (isset($media->thumbnail)) {
+            $attrs = $media->thumbnail->attributes();
+            $url = trim((string) ($attrs['url'] ?? ''));
+            if (filter_var($url, FILTER_VALIDATE_URL)) {
+                return $url;
+            }
+        }
+
+        if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawDescription, $match)) {
+            $imgUrl = html_entity_decode(trim($match[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (filter_var($imgUrl, FILTER_VALIDATE_URL)) {
+                return $imgUrl;
+            }
+        }
+
+        return '';
+    }
+
+    protected function scoreLogisticsRelevance(string $text, bool $hasImage): int
+    {
+        $haystack = strtolower($text);
+        $score = $hasImage ? 10 : 0;
+        $keywords = [
+            'ekspor', 'impor', 'pelabuhan', 'kapal', 'kargo', 'logistik', 'peti kemas', 'kontainer',
+            'pelni', 'pelindo', 'tol laut', 'perdagangan', 'industri', 'ekonomi', 'rupiah',
+            'shipping', 'port', 'vessel', 'container', 'freight', 'cargo', 'supply chain', 'maritime', 'tanker', 'trade',
+        ];
+
+        foreach ($keywords as $keyword) {
+            if (str_contains($haystack, $keyword)) {
+                $score += 3;
+            }
+        }
+
+        return $score;
+    }
+
+    protected function cleanNewsText(string $text): string
+    {
+        $decoded = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/\s+/', ' ', $decoded));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function normalizeNewsItem(
+        string $title,
+        string $url,
+        string $image,
+        string $sourceName,
+        string $description = '',
+        string $publishedAt = ''
+    ): array {
+        $formattedDate = '';
+        if ($publishedAt !== '') {
+            try {
+                $formattedDate = Carbon::parse($publishedAt)
+                    ->setTimezone('Asia/Jakarta')
+                    ->format('d M Y, H:i').' WIB';
+            } catch (\Throwable $e) {
+                $formattedDate = $publishedAt;
+            }
+        }
+
+        return [
+            'title' => $title,
+            'source' => ['name' => $sourceName],
+            'url' => $url,
+            'image' => $image !== '' ? $image : asset('images/news-fallback.svg'),
+            'description' => $description,
+            'published_at' => $formattedDate,
+        ];
     }
 
     public function fetchLocalPortTime(Location $location): array
@@ -187,31 +417,41 @@ class ExternalApiService
     public function defaultShippingNews(): array
     {
         return [
-            [
-                'title' => 'PT Mayora Indah Tbk Perluas Penetrasi Ekspor Kopiko & Danisa ke 100+ Negara di Asia, Eropa & Timur Tengah',
-                'source' => ['name' => 'Mayora Investor Relations'],
-                'url' => 'https://www.mayora.com',
-            ],
-            [
-                'title' => 'Pelabuhan Tanjung Priok Percepat Gate-In Terotomasi Digital Menuju Zero Container Yard Congestion',
-                'source' => ['name' => 'IPC Pelindo News'],
-                'url' => 'https://www.pelindo.co.id',
-            ],
-            [
-                'title' => 'Bank Indonesia: Stabilitas Nilai Tukar Rupiah Terus Terjaga Menopang Daya Saing Komoditas Ekspor Non-Migas',
-                'source' => ['name' => 'Bank Indonesia'],
-                'url' => 'https://www.bi.go.id',
-            ],
-            [
-                'title' => 'World Container Index: Tarif Angkutan Peti Kemas Rute Shanghai - Rotterdam Berada pada Level Stabil Q4',
-                'source' => ['name' => 'Drewry Maritime Research'],
-                'url' => 'https://www.drewry.co.uk',
-            ],
-            [
-                'title' => 'Bea Cukai Tanjung Priok Rilis Kemudahan Ekspor Jalur Hijau untuk Korporasi Manufaktur Nasional Berprestasi',
-                'source' => ['name' => 'Direktorat Jenderal Bea dan Cukai'],
-                'url' => 'https://www.beacukai.go.id',
-            ],
+            $this->normalizeNewsItem(
+                'ANTARA Ekonomi: Pembaruan Ekspor Manufaktur, Perdagangan & Distribusi Nasional',
+                'https://www.antaranews.com/ekonomi',
+                asset('images/news-fallback.svg'),
+                'ANTARA Ekonomi',
+                'Portal berita resmi Kantor Berita ANTARA kanal ekonomi, ekspor-impor, pelabuhan, dan logistik nasional.'
+            ),
+            $this->normalizeNewsItem(
+                'Splash247 Maritime: Global Container Shipping, Port Operations & Vessel Telemetry',
+                'https://splash247.com/category/sectors/containers/',
+                asset('images/news-fallback.svg'),
+                'Splash247 Maritime',
+                'Berita maritim internasional terkini seputar kapal peti kemas, pelabuhan dunia, dan rute pelayaran global.'
+            ),
+            $this->normalizeNewsItem(
+                'CNBC Indonesia: Kebijakan Ekonomi, Nilai Tukar & Arus Perdagangan Komoditas Ekspor',
+                'https://www.cnbcindonesia.com/market',
+                asset('images/news-fallback.svg'),
+                'CNBC Indonesia',
+                'Update pasar keuangan, nilai tukar valuta asing, serta perkembangan logistik dan ekspor korporasi Indonesia.'
+            ),
+            $this->normalizeNewsItem(
+                'Pelindo Newsroom: Digitalisasi Operasional Terminal Peti Kemas & Layanan Kepelabuhanan',
+                'https://www.pelindo.co.id/media/berita',
+                asset('images/news-fallback.svg'),
+                'IPC Pelindo News',
+                'Informasi resmi PT Pelabuhan Indonesia (Persero) terkait operasional terminal peti kemas dan arus ekspor.'
+            ),
+            $this->normalizeNewsItem(
+                'Bank Indonesia: Siaran Pers Stabilitas Rupiah & Kebijakan Moneter Ekspor-Impor',
+                'https://www.bi.go.id/id/publikasi/ruang-media/news-release/default.aspx',
+                asset('images/news-fallback.svg'),
+                'Bank Indonesia',
+                'Publikasi resmi Bank Indonesia mengenai BI-Rate, stabilitas kurs, dan dukungan pembiayaan ekspor.'
+            ),
         ];
     }
 
@@ -523,33 +763,7 @@ class ExternalApiService
         $news = $this->fetchGlobalNews();
 
         if (empty($news)) {
-            $news = [
-                [
-                    'title' => 'PT Mayora Indah Tbk Perluas Penetrasi Ekspor Kopiko & Danisa ke 100+ Negara di Asia, Eropa & Timur Tengah',
-                    'source' => ['name' => 'Mayora Investor Relations'],
-                    'url' => 'https://www.mayora.com',
-                ],
-                [
-                    'title' => 'Pelabuhan Tanjung Priok Percepat Gate-In Terotomasi Digital Menuju Zero Container Yard Congestion',
-                    'source' => ['name' => 'IPC Pelindo News'],
-                    'url' => 'https://www.pelindo.co.id',
-                ],
-                [
-                    'title' => 'Bank Indonesia: Stabilitas Nilai Tukar Rupiah Terus Terjaga Menopang Daya Saing Komoditas Ekspor Non-Migas',
-                    'source' => ['name' => 'Bank Indonesia'],
-                    'url' => 'https://www.bi.go.id',
-                ],
-                [
-                    'title' => 'World Container Index: Tarif Angkutan Peti Kemas Rute Shanghai - Rotterdam Berada pada Level Stabil Q4',
-                    'source' => ['name' => 'Drewry Maritime Research'],
-                    'url' => 'https://www.drewry.co.uk',
-                ],
-                [
-                    'title' => 'Bea Cukai Tanjung Priok Rilis Kemudahan Ekspor Jalur Hijau untuk Korporasi Manufaktur Nasional Berprestasi',
-                    'source' => ['name' => 'Direktorat Jenderal Bea dan Cukai'],
-                    'url' => 'https://www.beacukai.go.id',
-                ],
-            ];
+            $news = $this->defaultShippingNews();
         }
 
         $worldClocks = [
