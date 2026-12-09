@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="JenyaGoo Logo">
-  <!-- Outer chubby rounded cargo parcel formed by continuous soft curves -->
-  <path d="M13 24c0-5.5 4.5-9 19-9s19 3.5 19 9v16c0 6.5-4.5 10.5-19 10.5S13 46.5 13 40V24Z" stroke="#5B0E20" stroke-width="3.4"/>
-  <!-- Top parcel seam & cute rounded bow loop -->
-  <path d="M13.5 24.5c5.5 2 11.5 2.5 18.5 2.5s13-.5 18.5-2.5" stroke="#5B0E20" stroke-width="2.8"/>
-  <path d="M26 15c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5" stroke="#C9A24B" stroke-width="3"/>
-  <path d="M32 15v11.5" stroke="#C9A24B" stroke-width="3"/>
-  <!-- Friendly smiling eyes -->
-  <path d="M21.5 34.5c1.2-2.1 4.3-2.1 5.5 0" stroke="#5B0E20" stroke-width="3"/>
-  <path d="M37 34.5c1.2-2.1 4.3-2.1 5.5 0" stroke="#5B0E20" stroke-width="3"/>
-  <!-- Cheerful smile -->
-  <path d="M27 40.5c2.4 2.6 7.6 2.6 10 0" stroke="#5B0E20" stroke-width="3"/>
-  <!-- Cute rounded cheek accents -->
-  <path d="M18.5 38h2.5M43 38h2.5" stroke="#C9A24B" stroke-width="2.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="JenyaGoo Penguin Logo">
+  <!-- Chubby rounded penguin silhouette -->
+  <path d="M32 10c-10 0-16 6-16 15.5 0 2 .3 3.7.8 5.2-3.5 3-6.3 7.2-6 11.8.2 2 1.8 3 3.8 2.2 1.4-.6 2.6-1.9 3.6-3.7 1.8 7.5 7 12.2 13.8 12.2s12-4.7 13.8-12.2c1 1.8 2.2 3.1 3.6 3.7 2 .8 3.6-.2 3.8-2.2.3-4.6-2.5-8.8-6-11.8.5-1.5.8-3.2.8-5.2C48 16 42 10 32 10Z" stroke="#5B0E20" stroke-width="3.2"/>
+  <!-- Soft rounded belly curve -->
+  <path d="M21.5 48.5c-1.5-2.6-2.3-5.8-2.3-9.3 0-7.5 4.8-13.2 12.8-13.2s12.8 5.7 12.8 13.2c0 3.5-.8 6.7-2.3 9.3" stroke="#5B0E20" stroke-width="2.6"/>
+  <!-- Happy smiling eyes -->
+  <path d="M22.5 22c1.2-2.2 4.2-2.2 5.4 0" stroke="#5B0E20" stroke-width="2.8"/>
+  <path d="M36.1 22c1.2-2.2 4.2-2.2 5.4 0" stroke="#5B0E20" stroke-width="2.8"/>
+  <!-- Cute rounded gold beak -->
+  <path d="M28.5 26c0-1.4 1.6-2.4 3.5-2.4s3.5 1 3.5 2.4c0 1.6-1.6 3-3.5 3s-3.5-1.4-3.5-3Z" stroke="#C9A24B" stroke-width="2.8"/>
+  <!-- Cute little feet -->
+  <path d="M20 55.5h6M38 55.5h6" stroke="#C9A24B" stroke-width="3.2"/>
 </svg>
