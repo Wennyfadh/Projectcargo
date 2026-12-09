@@ -413,6 +413,9 @@
                 tlGlobe = Globe()(mount)
                     .globeImageUrl("{{ asset('vendor/globe/earth-blue-marble.jpg') }}")
                     .backgroundImageUrl("{{ asset('vendor/globe/night-sky.png') }}")
+                    .showAtmosphere(true)
+                    .atmosphereColor('#9A213F')
+                    .atmosphereAltitude(0.25)
                     .width(mount.clientWidth || 700)
                     .height(mount.clientHeight || 320)
                     .arcsData([{

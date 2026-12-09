@@ -1536,8 +1536,8 @@
                 .backgroundImageUrl(nightSkyUrl)
                 .bumpImageUrl(bumpUrl)
                 .showAtmosphere(true)
-                .atmosphereColor('#d946ef')
-                .atmosphereAltitude(0.24)
+                .atmosphereColor('#9A213F')
+                .atmosphereAltitude(0.25)
                 .width(width)
                 .height(height);
 

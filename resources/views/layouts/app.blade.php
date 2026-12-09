@@ -108,8 +108,8 @@
                         transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
                         visibility 600ms cubic-bezier(0.22, 1, 0.36, 1);
             background:
-                radial-gradient(circle at 42% 45%, rgba(14, 165, 233, 0.2) 0%, rgba(15, 23, 42, 0.45) 42%, rgba(2, 6, 17, 0.96) 78%),
-                radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 42% 45%, rgba(140, 29, 58, 0.30) 0%, rgba(91, 14, 32, 0.24) 42%, rgba(2, 6, 17, 0.96) 78%),
+                radial-gradient(circle at 85% 15%, rgba(184, 150, 62, 0.08) 0%, transparent 45%),
                 #020611;
             overflow: hidden;
         }
@@ -1051,8 +1051,8 @@
                 .globeImageUrl('{{ asset('vendor/globe/earth-blue-marble.jpg') }}')
                 .backgroundImageUrl('{{ asset('vendor/globe/night-sky.png') }}')
                 .showAtmosphere(true)
-                .atmosphereColor('#38bdf8')
-                .atmosphereAltitude(0.22)
+                .atmosphereColor('#9A213F')
+                .atmosphereAltitude(0.25)
                 .arcsData(routes)
                 .arcColor('color')
                 .arcDashLength(0.45)
