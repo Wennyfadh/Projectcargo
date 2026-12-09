@@ -15,22 +15,22 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6 p-5 md:p-8">
-    <!-- Header Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-ocean-600 p-6 text-white shadow-lg">
+    <!-- Header Banner (Burgundy + Thin Muted Gold Accent) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-300 backdrop-blur">
+                <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold text-[#DFC57B] backdrop-blur">
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
                     </span>
                     <span>{{ __('messages.timeline_page.live_badge') }}</span>
                 </div>
-                <h2 class="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{{ __('messages.timeline_page.title') }}</h2>
-                <p class="mt-1 max-w-2xl text-sm text-slate-300">{{ __('messages.timeline_page.sub') }}</p>
+                <h2 class="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">{{ __('messages.timeline_page.title') }}</h2>
+                <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.timeline_page.sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('dashboard') }}" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">
+                <a href="{{ route('dashboard') }}" class="rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20">
                     🗺️ {{ __('messages.timeline_page.open_map') }}
                 </a>
             </div>

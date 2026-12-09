@@ -21,58 +21,58 @@
 
 @section('content')
 <div class="space-y-6 p-5 md:p-8">
-    <!-- Customer Welcome Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-ocean-700 to-teal-700 p-6 text-white shadow-lg">
+    <!-- Customer Welcome Banner (Burgundy Hero + Muted Gold Accent) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-cyan-200 backdrop-blur">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold text-[#DFC57B] backdrop-blur">
                         🏢 {{ auth()->user()->company_name ?? auth()->user()->name }}
                     </span>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur">
                         👤 {{ auth()->user()->name }}@if(auth()->user()->job_title) · {{ auth()->user()->job_title }}@endif
                     </span>
                     @if(auth()->user()->phone)
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur">
                             📞 {{ auth()->user()->phone }}
                         </span>
                     @endif
                 </div>
-                <h2 class="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{{ __('messages.orders_page.portal_welcome') }}</h2>
-                <p class="mt-1 max-w-2xl text-sm text-slate-200">{{ __('messages.orders_page.portal_sub') }}</p>
+                <h2 class="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">{{ __('messages.orders_page.portal_welcome') }}</h2>
+                <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.orders_page.portal_sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('customer.orders.create') }}" class="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-extrabold text-navy-950 shadow-md transition hover:bg-cyan-300">
+                <a href="{{ route('customer.orders.create') }}" class="rounded-xl bg-[#C9A24B] px-4 py-2.5 text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
                     🛒 {{ __('messages.nav.customer_create_order') }}
                 </a>
-                <a href="{{ route('timeline.index') }}" class="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
+                <a href="{{ route('timeline.index') }}" class="rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
                     ⏱️ {{ __('messages.nav.customer_timeline') }}
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Customer KPI Summary -->
+    <!-- Customer KPI Summary (60% White Surface, Thin Gold/Burgundy Accent) -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs">
-            <p class="text-xs font-bold uppercase tracking-wider text-amber-700">{{ __('messages.orders_page.stat_pending') }}</p>
-            <p class="mt-1 text-2xl font-black text-amber-900">{{ $stats['pending_orders'] }}</p>
+        <div class="rounded-2xl border border-[#E8DFE1] border-t-2 border-t-[#B8963E] bg-white p-4 shadow-xs">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#5C5457]">{{ __('messages.orders_page.stat_pending') }}</p>
+            <p class="mt-1 text-2xl font-black text-[#B8963E]">{{ $stats['pending_orders'] }}</p>
         </div>
-        <div class="rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 shadow-xs">
-            <p class="text-xs font-bold uppercase tracking-wider text-cyan-700">{{ __('messages.orders_page.stat_approved') }}</p>
-            <p class="mt-1 text-2xl font-black text-cyan-900">{{ $stats['approved_orders'] }}</p>
+        <div class="rounded-2xl border border-[#E8DFE1] border-t-2 border-t-[#7D1530] bg-white p-4 shadow-xs">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#5C5457]">{{ __('messages.orders_page.stat_approved') }}</p>
+            <p class="mt-1 text-2xl font-black text-[#5B0E20]">{{ $stats['approved_orders'] }}</p>
         </div>
-        <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-xs">
-            <p class="text-xs font-bold uppercase tracking-wider text-rose-700">{{ __('messages.orders_page.stat_rejected') }}</p>
-            <p class="mt-1 text-2xl font-black text-rose-900">{{ $stats['rejected_orders'] }}</p>
+        <div class="rounded-2xl border border-[#E8DFE1] border-t-2 border-t-rose-700 bg-white p-4 shadow-xs">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#5C5457]">{{ __('messages.orders_page.stat_rejected') }}</p>
+            <p class="mt-1 text-2xl font-black text-rose-800">{{ $stats['rejected_orders'] }}</p>
         </div>
-        <div class="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 shadow-xs">
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">{{ __('messages.orders_page.stat_in_transit') }}</p>
-            <p class="mt-1 text-2xl font-black text-blue-900">{{ $stats['active_shipments'] }}</p>
+        <div class="rounded-2xl border border-[#E8DFE1] border-t-2 border-t-[#7D1530] bg-white p-4 shadow-xs">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#5C5457]">{{ __('messages.orders_page.stat_in_transit') }}</p>
+            <p class="mt-1 text-2xl font-black text-[#2A2A2A]">{{ $stats['active_shipments'] }}</p>
         </div>
-        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">{{ __('messages.orders_page.stat_delivered') }}</p>
-            <p class="mt-1 text-2xl font-black text-emerald-900">{{ $stats['delivered_shipments'] }}</p>
+        <div class="rounded-2xl border border-[#E8DFE1] border-t-2 border-t-emerald-600 bg-white p-4 shadow-xs">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#5C5457]">{{ __('messages.orders_page.stat_delivered') }}</p>
+            <p class="mt-1 text-2xl font-black text-emerald-700">{{ $stats['delivered_shipments'] }}</p>
         </div>
     </div>
 
@@ -165,7 +165,7 @@
                         <div class="flex justify-between gap-2"><span class="text-slate-400">ETA:</span> <span id="cgEta" class="font-mono text-slate-200">—</span></div>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
-                        <a id="cgTimelineLink" href="#" class="rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-extrabold text-navy-950 hover:bg-cyan-300">⏱️ Timeline</a>
+                        <a id="cgTimelineLink" href="#" class="rounded-lg bg-[#C9A24B] px-3 py-1.5 text-xs font-extrabold text-[#430917] hover:bg-[#B8963E]">⏱️ Timeline</a>
                         <a id="cgTrackLink" href="#" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20">⌖ {{ __('messages.shipments_page.btn_track') }}</a>
                     </div>
                 </div>
@@ -199,13 +199,13 @@
                                 <div class="text-xs text-slate-500">{{ number_format($order->quantity) }} Karton · {{ number_format($order->gross_weight_kg) }} Kg</div>
                             </td>
                             <td class="px-5 py-3 text-xs font-medium text-slate-700">{{ $order->destination?->name ?? '—' }}</td>
-                            <td class="px-5 py-3">
+                            <td class="whitespace-nowrap px-5 py-3">
                                 @if($order->status === 'pending_review')
-                                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">⏳ {{ __('messages.orders_page.status_pending_review') }}</span>
+                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">⏳ {{ __('messages.orders_page.status_pending_review') }}</span>
                                 @elseif($order->status === 'approved')
-                                    <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">✅ {{ __('messages.orders_page.status_approved') }}</span>
+                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">✅ {{ __('messages.orders_page.status_approved') }}</span>
                                 @else
-                                    <span class="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800">✕ {{ __('messages.orders_page.status_rejected') }}</span>
+                                    <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800">✕ {{ __('messages.orders_page.status_rejected') }}</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-right">

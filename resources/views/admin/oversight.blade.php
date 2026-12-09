@@ -5,12 +5,12 @@
 
 @section('content')
 <div class="space-y-6 p-5 md:p-8">
-    <!-- Admin Oversight Header -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-indigo-950 to-ocean-700 p-6 text-white shadow-lg">
+    <!-- Admin Oversight Header (Burgundy + Muted Gold Accent) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-cyan-300">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-bold text-[#DFC57B]">
                         <span>🛡️</span>
                         <span>{{ __('messages.rbac.admin_full_badge') }}</span>
                     </span>
@@ -19,14 +19,14 @@
                         <span>Live Audit Feed · <span id="oversightSyncClock">{{ now()->format('H:i:s') }}</span></span>
                     </span>
                 </div>
-                <h2 class="mt-2 text-2xl font-bold md:text-3xl">{{ __('messages.rbac.oversight_title') }}</h2>
-                <p class="mt-1 max-w-2xl text-sm text-slate-300">{{ __('messages.rbac.oversight_sub') }}</p>
+                <h2 class="mt-2 text-2xl font-bold text-white md:text-3xl">{{ __('messages.rbac.oversight_title') }}</h2>
+                <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.rbac.oversight_sub') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('orders.screening.index') }}" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
+                <a href="{{ route('orders.screening.index') }}" class="rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
                     ✅ {{ __('messages.nav.order_screening') }}
                 </a>
-                <a href="{{ route('shipments.create') }}" class="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-extrabold text-navy-950 shadow-md transition hover:bg-cyan-300">
+                <a href="{{ route('shipments.create') }}" class="rounded-xl bg-[#C9A24B] px-4 py-2.5 text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
                     {{ __('messages.rbac.btn_create_shipment') }}
                 </a>
             </div>

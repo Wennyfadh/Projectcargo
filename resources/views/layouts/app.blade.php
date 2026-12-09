@@ -11,8 +11,9 @@
             theme: {
                 extend: {
                     colors: {
-                        navy: { 800: '#102d48', 900: '#0b2036', 950: '#071a2d' },
-                        ocean: { 500: '#1784a5', 600: '#116d8a' }
+                        navy: { 700: '#8C1D3A', 800: '#73132B', 900: '#5B0E20', 950: '#430917' },
+                        ocean: { 500: '#9A213F', 600: '#7D1530', 700: '#5B0E20' },
+                        gold: { 300: '#DFC57B', 400: '#C9A24B', 500: '#B8963E', 600: '#95772E' }
                     },
                     animation: {
                         'marquee': 'marquee 38s linear infinite',
@@ -35,8 +36,8 @@
         body { font-family: 'DM Sans', sans-serif; }
         .font-mono-numbers { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
         .nav-link { transition: background-color .15s, color .15s; }
-        .nav-link:hover { background: rgba(255,255,255,.09); color: white; }
-        .nav-link.active { background: #14627d; color: white; box-shadow: inset 3px 0 #46c0d2; }
+        .nav-link:hover { background: rgba(255,255,255,.10); color: white; }
+        .nav-link.active { background: #73132B; color: #FFFFFF; box-shadow: inset 3px 0 #C9A24B; }
         .leaflet-container { z-index: 0; }
 
         /* Ticker styling with pause on hover */
@@ -78,6 +79,11 @@
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border-right: 1px solid rgba(56, 189, 248, 0.18);
+        }
+
+        body.theme-galaxy footer {
+            background: rgba(4, 10, 24, 0.88) !important;
+            border-top-color: rgba(56, 189, 248, 0.25) !important;
         }
 
         body.theme-galaxy header {
@@ -198,7 +204,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased selection:bg-teal-500 selection:text-white">
+<body class="min-h-screen bg-[#FAF8F8] text-[#2A2A2A] antialiased selection:bg-[#7D1530] selection:text-white">
     <!-- Global Fullscreen 3D Globe & Galaxy Background Layer -->
     <div id="global-galaxy-bg-layer" aria-hidden="true">
         <canvas id="global-galaxy-stars" class="absolute inset-0 h-full w-full"></canvas>
@@ -207,10 +213,10 @@
     </div>
 
     <div class="relative z-10 min-h-screen lg:flex">
-        <!-- Sidebar Navigation -->
-        <aside class="flex w-full flex-col bg-navy-900 text-slate-300 lg:fixed lg:inset-y-0 lg:w-56 z-30">
-            <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-white/10 px-5 text-lg font-bold text-white">
-                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-ocean-600 font-black text-navy-950 shadow-md">CT</span>
+        <!-- Sidebar Navigation (Burgundy 30% + Muted Gold Accent) -->
+        <aside class="flex w-full flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/25 lg:fixed lg:inset-y-0 lg:w-56 z-30">
+            <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-[#C9A24B]/25 px-5 text-lg font-bold text-white">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-md ring-1 ring-[#DFC57B]/50">CT</span>
                 <span class="tracking-tight">CargoTrace</span>
             </a>
             <nav class="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-y-auto">
@@ -251,7 +257,7 @@
                             <span>{{ $item['label'] }}</span>
                         </span>
                         @if(($item['badge'] ?? 0) > 0)
-                            <span class="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-navy-950">{{ $item['badge'] }}</span>
+                            <span class="rounded-full bg-[#C9A24B] px-1.5 py-0.5 text-[10px] font-black text-[#430917]">{{ $item['badge'] }}</span>
                         @endif
                     </a>
                 @endforeach
@@ -278,7 +284,7 @@
                             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                         </span>
                         <span class="font-bold text-[11px] uppercase tracking-wider text-white hidden sm:inline">{{ __('messages.topbar.live_feed') }}</span>
-                        <span class="text-[10px] font-mono text-cyan-400 font-bold bg-navy-900 border border-navy-700 px-1.5 py-0.5 rounded">{{ __('messages.topbar.mayora_ops') }}</span>
+                        <span class="text-[10px] font-mono text-[#DFC57B] font-bold bg-navy-900 border border-[#C9A24B]/40 px-1.5 py-0.5 rounded">{{ __('messages.topbar.mayora_ops') }}</span>
                     </div>
 
                     <!-- Marquee Ticker Track (Infinite Smooth Loop) -->
@@ -425,9 +431,9 @@
                     </div>
 
                     <!-- Right Action Button: Open Market & FX Modal -->
-                    <div class="shrink-0 pl-3 md:pl-4 border-l border-navy-800 z-10 bg-navy-950">
+                    <div class="shrink-0 pl-3 md:pl-4 border-l border-[#C9A24B]/25 z-10 bg-navy-950">
                         <button type="button" onclick="openMarketModal('tab-fx')"
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 border border-cyan-700/60 px-2.5 py-1 text-[11px] font-semibold transition shadow-sm hover:scale-102">
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-[#73132B] hover:bg-[#8C1D3A] text-white border border-[#C9A24B]/45 px-2.5 py-1 text-[11px] font-semibold transition shadow-sm cursor-pointer">
                             <span>📊</span>
                             <span class="hidden md:inline">{{ __('messages.ticker.detail_modal') }}</span>
                             <span class="md:hidden">{{ __('messages.ticker.detail_modal') }}</span>
@@ -437,10 +443,10 @@
             </div>
 
             <!-- 2. STICKY TOP HEADER WITH SEARCH, OFFICIAL WORLD LANGUAGES SELECTOR & USER MENU -->
-            <header class="sticky top-10 z-40 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 md:px-8 backdrop-blur">
+            <header class="sticky top-10 z-40 flex min-h-16 items-center justify-between gap-4 border-b border-[#E8DFE1] border-t border-t-[#C9A24B]/50 bg-white/95 px-4 md:px-8 backdrop-blur">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-[.16em] text-ocean-600">CargoTrace · {{ __('messages.app_subtitle') }}</p>
-                    <h1 class="text-xl font-black text-navy-900 tracking-tight">@yield('page-title', __('messages.nav.dashboard'))</h1>
+                    <p class="text-xs font-bold uppercase tracking-[.16em] text-[#7D1530]">CargoTrace · {{ __('messages.app_subtitle') }}</p>
+                    <h1 class="text-xl font-black text-[#2A2A2A] tracking-tight">@yield('page-title', __('messages.nav.dashboard'))</h1>
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -486,7 +492,7 @@
                             <div class="py-1">
                                 @foreach($locales as $code => $lang)
                                     <a href="{{ route('locale.switch', $code) }}"
-                                       class="flex items-center justify-between px-3.5 py-2 text-xs font-medium transition hover:bg-cyan-50 hover:text-ocean-700 {{ $currentLocale === $code ? 'bg-cyan-50/80 font-bold text-ocean-700' : 'text-slate-700' }}">
+                                       class="flex items-center justify-between px-3.5 py-2 text-xs font-medium transition hover:bg-[#FAF2F4] hover:text-[#5B0E20] {{ $currentLocale === $code ? 'bg-[#FAF2F4] font-bold text-[#5B0E20]' : 'text-[#2A2A2A]' }}">
                                         <div class="flex items-center gap-2.5">
                                             <span class="text-lg">{{ $lang['flag'] }}</span>
                                             <div>
@@ -505,15 +511,15 @@
 
                     <!-- User Avatar & Global Theme Switcher -->
                     <button type="button" id="btn-global-theme-toggle" onclick="toggleGlobalTheme()"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition cursor-pointer">
+                            class="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#2A2A2A] shadow-sm transition cursor-pointer">
                         <span id="global-theme-icon">🌌</span>
                         <span id="global-theme-label" class="hidden sm:inline">{{ __('messages.auth.theme_galaxy') }}</span>
                     </button>
 
-                    <div class="grid h-9 w-9 place-items-center rounded-full bg-cyan-100 text-sm font-bold text-ocean-700 shadow-sm ring-1 ring-cyan-200">
+                    <div class="grid h-9 w-9 place-items-center rounded-full bg-[#5B0E20] text-sm font-bold text-[#DFC57B] shadow-sm ring-1 ring-[#C9A24B]/70">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </div>
-                    <span class="hidden text-xs font-bold text-slate-700 md:inline">{{ auth()->user()->name }}</span>
+                    <span class="hidden text-xs font-bold text-[#2A2A2A] md:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}" class="lg:hidden">
                         @csrf
                         <button class="text-xs font-semibold text-ocean-700 hover:underline">{{ __('messages.nav.logout') }}</button>
@@ -529,6 +535,20 @@
             <div class="flex-1">
                 @yield('content')
             </div>
+
+            <!-- Burgundy Footer with Thin Muted Gold Top Accent -->
+            <footer class="mt-auto border-t-2 border-[#B8963E] bg-navy-950 px-4 py-4 text-xs text-white/90 md:px-8">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block h-2 w-2 rounded-full bg-[#C9A24B]"></span>
+                        <span class="font-bold tracking-wide text-white">CargoTrace</span>
+                        <span class="text-white/70">· PT Mayora Indah Tbk Global Logistics Visibility Platform</span>
+                    </div>
+                    <div class="text-[11px] text-[#DFC57B] font-medium">
+                        © {{ date('Y') }} PT Mayora Indah Tbk · Sea &amp; Road Export Operations
+                    </div>
+                </div>
+            </footer>
         </main>
     </div>
 
@@ -1015,12 +1035,12 @@
                 if (isGalaxy) {
                     icon.textContent = '☀️';
                     label.textContent = GLOBAL_LABEL_LIGHT;
-                    btn.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                    btn.classList.remove('bg-slate-50', 'text-[#2A2A2A]', 'border-slate-200');
                     btn.classList.add('bg-slate-900/90', 'text-cyan-200', 'border-cyan-400/40');
                 } else {
                     icon.textContent = '🌌';
                     label.textContent = GLOBAL_LABEL_GALAXY;
-                    btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+                    btn.classList.add('bg-slate-50', 'text-[#2A2A2A]', 'border-slate-200');
                     btn.classList.remove('bg-slate-900/90', 'text-cyan-200', 'border-cyan-400/40');
                 }
             }

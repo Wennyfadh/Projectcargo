@@ -5,33 +5,33 @@
 
 @section('content')
 <div class="space-y-6 p-5 md:p-8">
-    <!-- Header Banner with Brand Theme -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-ocean-600 p-6 text-white shadow-lg">
+    <!-- Header Banner with Burgundy & Muted Gold Brand Theme -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-300 backdrop-blur">
+                <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold tracking-wide text-[#DFC57B] backdrop-blur">
                     <span>☕ PT Mayora Indah Tbk</span>
                     <span>•</span>
                     <span>{{ __('messages.shipments_page.badge') }}</span>
                 </div>
                 <h2 class="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">{{ __('messages.shipments_page.banner_title') }}</h2>
-                <p class="mt-1 max-w-2xl text-sm text-slate-300">
+                <p class="mt-1 max-w-2xl text-sm text-rose-100/85">
                     {{ __('messages.shipments_page.banner_sub') }}
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 @can('create', \App\Models\Shipment::class)
-                    <a href="{{ route('shipments.create') }}" class="rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-extrabold text-navy-950 shadow-md transition hover:bg-cyan-300">
+                    <a href="{{ route('shipments.create') }}" class="rounded-xl bg-[#C9A24B] px-4 py-2.5 text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
                         {{ __('messages.rbac.btn_create_shipment') }}
                     </a>
                 @endcan
-                <span class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-center backdrop-blur">
-                    <span class="block text-2xl font-extrabold text-cyan-400">{{ $shipments->total() }}</span>
-                    <span class="text-xs uppercase tracking-wider text-slate-300">{{ __('messages.shipments_page.stat_active') }}</span>
+                <span class="rounded-xl border border-[#C9A24B]/40 bg-white/10 px-4 py-2 text-center backdrop-blur">
+                    <span class="block text-2xl font-extrabold text-[#DFC57B]">{{ $shipments->total() }}</span>
+                    <span class="text-xs uppercase tracking-wider text-rose-100/85">{{ __('messages.shipments_page.stat_active') }}</span>
                 </span>
             </div>
         </div>
-        <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-ocean-500/20 blur-2xl"></div>
+        <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[#C9A24B]/15 blur-2xl"></div>
     </div>
 
     @if(session('status'))

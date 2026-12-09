@@ -5,15 +5,15 @@
 
 @section('content')
 <div class="space-y-6 p-5 md:p-8">
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-ocean-600 p-6 text-white shadow-lg">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-bold md:text-3xl">✅ {{ __('messages.screening_page.title') }}</h2>
-                <p class="mt-1 max-w-2xl text-sm text-slate-300">{{ __('messages.screening_page.sub') }}</p>
+                <h2 class="text-2xl font-bold text-white md:text-3xl">✅ {{ __('messages.screening_page.title') }}</h2>
+                <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.screening_page.sub') }}</p>
             </div>
-            <span class="rounded-xl border border-amber-300/30 bg-amber-400/20 px-4 py-2 text-center">
-                <span class="block text-2xl font-black text-amber-300">{{ $pendingOrders->count() }}</span>
-                <span class="text-[11px] uppercase tracking-wider text-amber-100">{{ __('messages.screening_page.pending_queue') }}</span>
+            <span class="rounded-xl border border-[#C9A24B]/50 bg-[#430917]/60 px-4 py-2 text-center">
+                <span class="block text-2xl font-black text-[#DFC57B]">{{ $pendingOrders->count() }}</span>
+                <span class="text-[11px] uppercase tracking-wider text-rose-100">{{ __('messages.screening_page.pending_queue') }}</span>
             </span>
         </div>
     </div>

@@ -132,26 +132,26 @@
 <div class="space-y-5 p-5 md:p-8">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-2xl font-bold text-slate-900">{{ __('messages.dashboard.overview_title') }}</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ __('messages.dashboard.overview_subtitle') }}</p>
+            <h2 class="text-2xl font-bold text-[#2A2A2A]">{{ __('messages.dashboard.overview_title') }}</h2>
+            <p class="mt-1 text-sm text-[#5C5457]">{{ __('messages.dashboard.overview_subtitle') }}</p>
         </div>
-        <a href="{{ route('shipments.index') }}" class="rounded-lg bg-ocean-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-ocean-700">{{ __('messages.dashboard.view_shipments') }}</a>
+        <a href="{{ route('shipments.index') }}" class="rounded-lg bg-[#7D1530] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#5B0E20] border-b-2 border-[#C9A24B] transition">{{ __('messages.dashboard.view_shipments') }}</a>
     </div>
 
     <section class="grid grid-cols-2 gap-3 xl:grid-cols-5">
         @foreach([
-            [__('messages.dashboard.stats.total_shipments'), $dashboard['total_shipments'], '◇', 'bg-cyan-100 text-cyan-700'],
-            [__('messages.dashboard.stats.in_transit'), $dashboard['in_transit'], '⇢', 'bg-sky-100 text-sky-700'],
-            [__('messages.dashboard.stats.delivered'), $dashboard['delivered'], '✓', 'bg-emerald-100 text-emerald-700'],
-            [__('messages.dashboard.stats.delayed'), $dashboard['delayed'], '◷', 'bg-amber-100 text-amber-700'],
-            [__('messages.dashboard.stats.open_exceptions'), $dashboard['open_exceptions'], '△', 'bg-rose-100 text-rose-700']
+            [__('messages.dashboard.stats.total_shipments'), $dashboard['total_shipments'], '◇', 'bg-[#FAF2F4] text-[#5B0E20] border border-[#C9A24B]/40'],
+            [__('messages.dashboard.stats.in_transit'), $dashboard['in_transit'], '⇢', 'bg-[#FBF6EA] text-[#5B0E20] border border-[#B8963E]/40'],
+            [__('messages.dashboard.stats.delivered'), $dashboard['delivered'], '✓', 'bg-emerald-50 text-emerald-800 border border-emerald-200'],
+            [__('messages.dashboard.stats.delayed'), $dashboard['delayed'], '◷', 'bg-amber-50 text-amber-800 border border-amber-200'],
+            [__('messages.dashboard.stats.open_exceptions'), $dashboard['open_exceptions'], '△', 'bg-rose-50 text-rose-800 border border-rose-200']
         ] as [$label, $value, $icon, $color])
-            <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+            <article class="rounded-xl border border-[#E8DFE1] border-t-2 border-t-[#B8963E]/70 bg-white p-4 shadow-sm md:p-5">
                 <div class="flex items-center justify-between gap-2">
-                    <p class="text-xs font-medium text-slate-500 md:text-sm">{{ $label }}</p>
+                    <p class="text-xs font-semibold text-[#5C5457] md:text-sm">{{ $label }}</p>
                     <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full {{ $color }}">{{ $icon }}</span>
                 </div>
-                <p class="mt-3 text-2xl font-bold text-slate-900 md:text-3xl">{{ number_format($value) }}</p>
+                <p class="mt-3 text-2xl font-bold text-[#2A2A2A] md:text-3xl">{{ number_format($value) }}</p>
             </article>
         @endforeach
     </section>
@@ -439,7 +439,7 @@
                     <h3 class="font-bold text-slate-900">🛡️ Pantauan Aktivitas Operator Terbaru</h3>
                     <p class="text-xs text-slate-500">Menampilkan aksi konfirmasi pesanan, pembaruan shipment, dan input timeline terbaru yang dikerjakan Operator.</p>
                 </div>
-                <a href="{{ route('admin.oversight') }}" class="rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-bold text-cyan-300 shadow-xs transition hover:bg-navy-800">
+                <a href="{{ route('admin.oversight') }}" class="rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-bold text-white border-b-2 border-[#C9A24B] shadow-xs transition hover:bg-navy-800">
                     Buka Pusat Pengawasan →
                 </a>
             </div>
@@ -482,7 +482,7 @@
         const routePoints = @json($routePoints);
         const statusTranslations = @json(__('messages.statuses'));
         const transportCallouts = @json(__('messages.transport_modes.callouts'));
-        const palette = ['#1483a1', '#28a879', '#e99538', '#d84c5c', '#8795a7', '#7856a8'];
+        const palette = ['#7D1530', '#B8963E', '#5B0E20', '#9A213F', '#C9A24B', '#736568'];
 
         new Chart(document.getElementById('statusChart'), {
             type: 'bar',

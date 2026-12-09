@@ -155,7 +155,7 @@
         }
     </style>
 </head>
-<body class="theme-light min-h-screen bg-slate-100 text-slate-800">
+<body class="theme-light min-h-screen bg-[#FAF8F8] text-[#2A2A2A]">
 
     <!-- Fullscreen 3D Globe & Galaxy Background Layer (Active in Galaxy Mode) -->
     <div id="galaxy-bg-layer" aria-hidden="true">
@@ -174,25 +174,26 @@
     </div>
 
     <main class="relative z-10 grid min-h-screen lg:grid-cols-2">
-        <!-- Left Hero Section -->
-        <section class="hero-panel relative hidden overflow-hidden bg-[#0b2036] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-            <div class="hero-decor-ring absolute -right-32 -top-32 h-96 w-96 rounded-full border border-cyan-300/20"></div>
-            <div class="hero-decor-ring absolute -right-16 -top-16 h-64 w-64 rounded-full border border-cyan-300/20"></div>
+        <!-- Left Hero Section (Burgundy + Subtle Gold Accent) -->
+        <section class="hero-panel relative hidden overflow-hidden bg-gradient-to-br from-[#430917] via-[#5B0E20] to-[#74142B] p-12 text-white lg:flex lg:flex-col lg:justify-between border-r border-[#C9A24B]/25">
+            <div class="hero-decor-ring absolute -right-32 -top-32 h-96 w-96 rounded-full border border-[#C9A24B]/20"></div>
+            <div class="hero-decor-ring absolute -right-16 -top-16 h-64 w-64 rounded-full border border-[#C9A24B]/25"></div>
 
             <div class="relative flex items-center justify-between">
-                <a href="{{ route('login') }}" class="flex items-center gap-3 text-xl font-bold">
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-cyan-600 shadow-lg shadow-cyan-500/30">CT</span>
+                <a href="{{ route('login') }}" class="flex items-center gap-3 text-xl font-bold text-white">
+                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-lg ring-1 ring-[#DFC57B]/50">CT</span>
                     <span>CargoTrace</span>
                 </a>
             </div>
 
             <div class="relative max-w-xl">
-                <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-950/50 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-cyan-300 backdrop-blur">
-                    <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#C9A24B]/45 bg-[#430917]/70 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#DFC57B] backdrop-blur">
+                    <span class="h-2 w-2 rounded-full bg-[#C9A24B] animate-pulse"></span>
                     <span>{{ __('messages.auth.live_network_badge') }}</span>
                 </div>
-                <h1 class="text-5xl font-bold leading-tight tracking-tight">Visibility for every shipment, from origin to destination.</h1>
-                <p class="mt-5 max-w-lg text-lg leading-8 text-slate-300">Track ocean freight and cross-border road fleets for PT Mayora Indah Tbk in one unified cockpit.</p>
+                <h1 class="text-5xl font-bold leading-tight tracking-tight text-white">Visibility for every shipment, from origin to destination.</h1>
+                <div class="mt-4 h-0.5 w-20 bg-[#C9A24B]"></div>
+                <p class="mt-5 max-w-lg text-lg leading-8 text-rose-100/85">Track ocean freight and cross-border road fleets for PT Mayora Indah Tbk in one unified cockpit.</p>
 
                 <!-- Galaxy Mode World Network Telemetry Card (Matches Reference Style) -->
                 <div class="galaxy-telemetry-card mt-7 rounded-2xl border border-cyan-400/25 bg-slate-950/65 p-5 shadow-2xl backdrop-blur-xl">
@@ -232,39 +233,39 @@
                 </div>
             </div>
 
-            <p class="relative text-xs text-slate-400">CargoTrace · PT Mayora Indah Tbk Global Logistics Platform</p>
+            <p class="relative text-xs text-white/80">CargoTrace · PT Mayora Indah Tbk Global Logistics Platform</p>
         </section>
 
         <!-- Right Login / Customer Register Section -->
         <section class="flex items-center justify-center p-5 pt-16 sm:p-10 lg:pt-10">
             <div class="w-full max-w-lg">
-                <a href="{{ route('login') }}" class="mobile-brand mb-6 flex items-center gap-3 text-lg font-bold text-[#0b2036] lg:hidden">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-cyan-700 text-white">CT</span>
+                <a href="{{ route('login') }}" class="mobile-brand mb-6 flex items-center gap-3 text-lg font-bold text-[#5B0E20] lg:hidden">
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#5B0E20] text-[#DFC57B] ring-1 ring-[#C9A24B]">CT</span>
                     <span>CargoTrace</span>
                 </a>
 
-                <div class="auth-card rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8 transition-all duration-300">
+                <div class="auth-card rounded-2xl border border-[#E8DFE1] border-t-4 border-t-[#B8963E] bg-white p-6 shadow-xl shadow-stone-200/70 sm:p-8 transition-all duration-300">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs font-semibold uppercase tracking-widest text-cyan-600">{{ __('messages.rbac.login_welcome') }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-widest text-[#7D1530]">{{ __('messages.rbac.login_welcome') }}</p>
                         <div class="flex flex-wrap items-center gap-1 text-[10px] font-bold">
                             @foreach(['id' => 'ID', 'en' => 'EN', 'zh' => 'ZH', 'es' => 'ES', 'ar' => 'AR', 'fr' => 'FR', 'ru' => 'RU'] as $locCode => $locLabel)
-                                <a href="{{ route('locale.switch', $locCode) }}" class="rounded px-1.5 py-0.5 transition {{ app()->getLocale() === $locCode ? 'bg-cyan-700 text-white' : 'locale-pill-idle bg-slate-100 text-slate-600 hover:bg-slate-200' }}">{{ $locLabel }}</a>
+                                <a href="{{ route('locale.switch', $locCode) }}" class="rounded px-1.5 py-0.5 transition {{ app()->getLocale() === $locCode ? 'bg-[#5B0E20] text-white' : 'locale-pill-idle bg-stone-100 text-[#2A2A2A] hover:bg-stone-200' }}">{{ $locLabel }}</a>
                             @endforeach
                         </div>
                     </div>
 
-                    <h2 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">{{ __('messages.rbac.login_title') }}</h2>
-                    <p class="mt-1.5 text-sm text-slate-500">{{ __('messages.rbac.login_sub') }}</p>
+                    <h2 class="mt-2 text-2xl font-bold text-[#2A2A2A] sm:text-3xl">{{ __('messages.rbac.login_title') }}</h2>
+                    <p class="mt-1.5 text-sm text-stone-600">{{ __('messages.rbac.login_sub') }}</p>
 
                     <!-- Auth Mode Tabs: Sign In vs Customer Register -->
                     @php $activeTab = old('_auth_tab', request('tab') === 'register' ? 'register' : 'login'); @endphp
-                    <div class="auth-tabs-wrap mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                    <div class="auth-tabs-wrap mt-5 grid grid-cols-2 rounded-xl bg-stone-100 p-1 text-xs font-bold">
                         <button type="button" id="btn-tab-login" onclick="switchAuthTab('login')"
-                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'login' ? 'auth-tab-active bg-white text-cyan-800 shadow-sm' : 'auth-tab-idle text-slate-600 hover:text-slate-900' }}">
+                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'login' ? 'auth-tab-active bg-white text-[#5B0E20] shadow-sm border-b-2 border-[#B8963E]' : 'auth-tab-idle text-[#2A2A2A] hover:text-[#5B0E20]' }}">
                             🔐 {{ __('messages.auth.tab_login') }}
                         </button>
                         <button type="button" id="btn-tab-register" onclick="switchAuthTab('register')"
-                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'register' ? 'auth-tab-active bg-white text-cyan-800 shadow-sm' : 'auth-tab-idle text-slate-600 hover:text-slate-900' }}">
+                                class="rounded-lg px-3 py-2 transition cursor-pointer {{ $activeTab === 'register' ? 'auth-tab-active bg-white text-[#5B0E20] shadow-sm border-b-2 border-[#B8963E]' : 'auth-tab-idle text-[#2A2A2A] hover:text-[#5B0E20]' }}">
                             🏢 {{ __('messages.auth.tab_customer_register') }}
                         </button>
                     </div>
@@ -299,15 +300,15 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-between text-xs">
-                            <label class="flex items-center gap-2 text-slate-500 cursor-pointer">
-                                <input type="checkbox" name="remember" value="1" checked class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
+                            <label class="flex items-center gap-2 text-[#2A2A2A] cursor-pointer">
+                                <input type="checkbox" name="remember" value="1" checked class="rounded border-stone-300 text-[#7D1530] focus:ring-[#7D1530]">
                                 <span>{{ __('messages.auth.remember_me') }}</span>
                             </label>
-                            <button type="button" onclick="switchAuthTab('register')" class="font-semibold text-cyan-500 hover:underline cursor-pointer">
+                            <button type="button" onclick="switchAuthTab('register')" class="font-semibold text-[#7D1530] hover:underline cursor-pointer">
                                 {{ __('messages.auth.new_customer_cta') }}
                             </button>
                         </div>
-                        <button type="submit" class="w-full rounded-lg bg-cyan-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-cyan-900/20 hover:bg-cyan-500 focus:outline-none focus:ring-4 focus:ring-cyan-500/25 transition cursor-pointer">
+                        <button type="submit" class="w-full rounded-lg bg-[#7D1530] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-rose-950/20 hover:bg-[#5B0E20] focus:outline-none focus:ring-4 focus:ring-[#B8963E]/30 transition cursor-pointer">
                             {{ __('messages.auth.sign_in_btn') }}
                         </button>
                     </form>
@@ -317,7 +318,7 @@
                         @csrf
                         <input type="hidden" name="_auth_tab" value="register">
 
-                        <div class="register-hint-box rounded-lg border border-cyan-100 bg-cyan-50/70 px-3.5 py-2.5 text-xs text-cyan-900">
+                        <div class="register-hint-box rounded-lg border border-[#E8DFE1] bg-[#FAF4F5] px-3.5 py-2.5 text-xs text-[#5B0E20]">
                             {{ __('messages.auth.customer_register_hint') }}
                         </div>
 
@@ -377,43 +378,43 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/15 hover:bg-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition cursor-pointer">
+                        <button type="submit" class="w-full rounded-lg bg-[#5B0E20] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-rose-950/20 hover:bg-[#430917] focus:outline-none focus:ring-4 focus:ring-[#B8963E]/30 border-b-2 border-[#C9A24B] transition cursor-pointer">
                             {{ __('messages.auth.register_customer_btn') }}
                         </button>
                     </form>
 
-                    <div class="support-note mt-5 border-t border-slate-100/20 pt-3 text-center text-[11px] text-slate-500">
+                    <div class="support-note mt-5 border-t border-stone-200 pt-3 text-center text-[11px] text-[#2A2A2A]/75">
                         {{ __('messages.auth.support_note') }}
                     </div>
                 </div>
 
                 <!-- 3-Role Demo Quick-Fill Card -->
-                <div class="demo-card mt-5 rounded-xl border border-slate-200 bg-white/90 p-4 text-xs leading-5 text-slate-600 shadow-sm transition-all duration-300">
-                    <div class="flex items-center justify-between border-b border-slate-100/20 pb-2 mb-2.5">
-                        <span class="demo-title font-bold text-slate-800">{{ __('messages.rbac.login_demo_title') }} <code class="rounded bg-slate-100/20 px-1.5 py-0.5 font-bold text-cyan-500">password</code></span>
-                        <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-500">3 Roles</span>
+                <div class="demo-card mt-5 rounded-xl border border-[#E8DFE1] bg-white/95 p-4 text-xs leading-5 text-[#2A2A2A] shadow-sm transition-all duration-300">
+                    <div class="flex items-center justify-between border-b border-[#E8DFE1] pb-2 mb-2.5">
+                        <span class="demo-title font-bold text-[#2A2A2A]">{{ __('messages.rbac.login_demo_title') }} <code class="rounded bg-stone-100 px-1.5 py-0.5 font-bold text-[#7D1530]">password</code></span>
+                        <span class="rounded bg-[#F6EFE0] border border-[#C9A24B]/40 px-2 py-0.5 text-[10px] font-bold text-[#5B0E20]">3 Roles</span>
                     </div>
                     <div class="space-y-2">
-                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
                             <div class="min-w-0">
-                                <span class="inline-block rounded bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-400 uppercase">Admin</span>
-                                <span class="demo-email ml-1 font-medium text-slate-700 truncate"><code>admin@cargotrace.mayora.co.id</code></span>
+                                <span class="inline-block rounded bg-[#5B0E20] px-1.5 py-0.5 text-[10px] font-bold text-white uppercase">Admin</span>
+                                <span class="demo-email ml-1 font-medium text-[#2A2A2A] truncate"><code>admin@cargotrace.mayora.co.id</code></span>
                             </div>
-                            <button type="button" onclick="fillCreds('admin@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
+                            <button type="button" onclick="fillCreds('admin@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-[#E8DFE1] hover:bg-[#FAF2F4] hover:border-[#B8963E] text-[#5B0E20] px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
                             <div class="min-w-0">
-                                <span class="inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-400 uppercase">Operator</span>
-                                <span class="demo-email ml-1 font-medium text-slate-700 truncate"><code>operator@cargotrace.mayora.co.id</code></span>
+                                <span class="inline-block rounded bg-[#B8963E]/20 border border-[#B8963E]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#5B0E20] uppercase">Operator</span>
+                                <span class="demo-email ml-1 font-medium text-[#2A2A2A] truncate"><code>operator@cargotrace.mayora.co.id</code></span>
                             </div>
-                            <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
+                            <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-[#E8DFE1] hover:bg-[#FAF2F4] hover:border-[#B8963E] text-[#5B0E20] px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 border border-slate-100">
+                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
                             <div class="min-w-0">
-                                <span class="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400 uppercase">Customer</span>
-                                <span class="demo-email ml-1 font-medium text-slate-700 truncate"><code>buyer.philippines@puregold.com.ph</code></span>
+                                <span class="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 uppercase">Customer</span>
+                                <span class="demo-email ml-1 font-medium text-[#2A2A2A] truncate"><code>buyer.philippines@puregold.com.ph</code></span>
                             </div>
-                            <button type="button" onclick="fillCreds('buyer.philippines@puregold.com.ph', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-slate-200 hover:bg-cyan-50 hover:border-cyan-300 text-cyan-800 px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
+                            <button type="button" onclick="fillCreds('buyer.philippines@puregold.com.ph', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-[#E8DFE1] hover:bg-[#FAF2F4] hover:border-[#B8963E] text-[#5B0E20] px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
                     </div>
                 </div>
@@ -570,17 +571,17 @@
             if (tab === 'register') {
                 loginPanel.classList.add('hidden');
                 regPanel.classList.remove('hidden');
-                regBtn.classList.add('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
-                regBtn.classList.remove('auth-tab-idle', 'text-slate-600');
-                loginBtn.classList.remove('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
-                loginBtn.classList.add('auth-tab-idle', 'text-slate-600');
+                regBtn.classList.add('auth-tab-active', 'bg-white', 'text-[#5B0E20]', 'shadow-sm', 'border-b-2', 'border-[#B8963E]');
+                regBtn.classList.remove('auth-tab-idle', 'text-[#2A2A2A]');
+                loginBtn.classList.remove('auth-tab-active', 'bg-white', 'text-[#5B0E20]', 'shadow-sm', 'border-b-2', 'border-[#B8963E]');
+                loginBtn.classList.add('auth-tab-idle', 'text-[#2A2A2A]');
             } else {
                 regPanel.classList.add('hidden');
                 loginPanel.classList.remove('hidden');
-                loginBtn.classList.add('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
-                loginBtn.classList.remove('auth-tab-idle', 'text-slate-600');
-                regBtn.classList.remove('auth-tab-active', 'bg-white', 'text-cyan-800', 'shadow-sm');
-                regBtn.classList.add('auth-tab-idle', 'text-slate-600');
+                loginBtn.classList.add('auth-tab-active', 'bg-white', 'text-[#5B0E20]', 'shadow-sm', 'border-b-2', 'border-[#B8963E]');
+                loginBtn.classList.remove('auth-tab-idle', 'text-[#2A2A2A]');
+                regBtn.classList.remove('auth-tab-active', 'bg-white', 'text-[#5B0E20]', 'shadow-sm', 'border-b-2', 'border-[#B8963E]');
+                regBtn.classList.add('auth-tab-idle', 'text-[#2A2A2A]');
             }
         }
 
