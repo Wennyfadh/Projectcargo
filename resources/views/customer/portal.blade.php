@@ -20,11 +20,11 @@
 @endpush
 
 @section('content')
-<div class="space-y-6 p-5 md:p-8">
+<div class="space-y-5 sm:space-y-6 p-3.5 sm:p-5 md:p-8">
     <!-- Customer Welcome Banner (Burgundy Hero + Muted Gold Accent) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-4 sm:p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-            <div>
+            <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold text-[#DFC57B] backdrop-blur">
                         🏢 {{ auth()->user()->company_name ?? auth()->user()->name }}
@@ -38,14 +38,14 @@
                         </span>
                     @endif
                 </div>
-                <h2 class="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">{{ __('messages.orders_page.portal_welcome') }}</h2>
-                <p class="mt-1 max-w-2xl text-sm text-rose-100/85">{{ __('messages.orders_page.portal_sub') }}</p>
+                <h2 class="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-white md:text-3xl">{{ __('messages.orders_page.portal_welcome') }}</h2>
+                <p class="mt-1 max-w-2xl text-xs sm:text-sm text-rose-100/85">{{ __('messages.orders_page.portal_sub') }}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('customer.orders.create') }}" class="rounded-xl bg-[#C9A24B] px-4 py-2.5 text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
+            <div class="flex w-full sm:w-auto flex-wrap items-center gap-2">
+                <a href="{{ route('customer.orders.create') }}" class="flex-1 sm:flex-initial text-center rounded-xl bg-[#C9A24B] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#430917] shadow-md transition hover:bg-[#B8963E]">
                     🛒 {{ __('messages.nav.customer_create_order') }}
                 </a>
-                <a href="{{ route('timeline.index') }}" class="rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
+                <a href="{{ route('timeline.index') }}" class="flex-1 sm:flex-initial text-center rounded-xl border border-[#C9A24B]/50 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
                     ⏱️ {{ __('messages.nav.customer_timeline') }}
                 </a>
             </div>
@@ -53,7 +53,7 @@
     </div>
 
     <!-- Customer KPI Summary (60% White Surface, Thin Gold/Burgundy Accent) -->
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div class="rounded-2xl border border-[#E8DFE1] border-t-2 border-t-[#B8963E] bg-white p-4 shadow-xs">
             <p class="text-xs font-bold uppercase tracking-wider text-[#5C5457]">{{ __('messages.orders_page.stat_pending') }}</p>
             <p class="mt-1 text-2xl font-black text-[#B8963E]">{{ $stats['pending_orders'] }}</p>
@@ -77,7 +77,7 @@
     </div>
 
     <!-- Customer Scoped Real-Time 2D Map & 3D Globe -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section class="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-bold text-slate-900">🗺️ {{ __('messages.orders_page.map_title') }}</h3>
@@ -85,55 +85,55 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <!-- 2D vs Satellite HD vs 3D Switcher -->
-                <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs shadow-inner">
-                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
+                <div class="inline-flex flex-wrap items-center rounded-xl border border-slate-200 bg-slate-100 p-1 text-[11px] sm:text-xs shadow-inner">
+                    <button type="button" id="btnCustMap2D" onclick="switchCustomerMapView('2D')" title="{{ __('messages.dashboard.map.view_2d_title') }}" class="rounded-lg px-2.5 sm:px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer">
                         {{ __('messages.dashboard.map.view_2d') }}
                     </button>
-                    <button type="button" id="btnCustMapSat" onclick="switchCustomerMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    <button type="button" id="btnCustMapSat" onclick="switchCustomerMapView('SATELLITE')" title="{{ __('messages.dashboard.map.view_satellite_title') }}" class="rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                         {{ __('messages.dashboard.map.view_satellite') }}
                     </button>
-                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                    <button type="button" id="btnCustMap3D" onclick="switchCustomerMapView('3D')" title="{{ __('messages.dashboard.map.view_3d_title') }}" class="rounded-lg px-2.5 sm:px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
                         {{ __('messages.dashboard.map.view_3d') }} <span class="ml-1 rounded bg-teal-500/20 px-1 py-0.5 text-[9px] font-black text-teal-700">3D</span>
                     </button>
                 </div>
 
                 <!-- Transport Mode Filter -->
-                <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
-                    <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="rounded-lg px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer">{{ __('messages.dashboard.map.filter_all') }}</button>
-                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_sea') }}</button>
-                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_road') }}</button>
+                <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-[11px] sm:text-xs">
+                    <button type="button" onclick="filterCustMode('ALL')" id="custModa-ALL" class="rounded-lg px-2 sm:px-2.5 py-1 font-bold bg-white text-navy-900 shadow-xs cursor-pointer">{{ __('messages.dashboard.map.filter_all') }}</button>
+                    <button type="button" onclick="filterCustMode('SEA')" id="custModa-SEA" class="rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_sea') }}</button>
+                    <button type="button" onclick="filterCustMode('ROAD')" id="custModa-ROAD" class="rounded-lg px-2 sm:px-2.5 py-1 font-medium text-slate-600 hover:text-slate-900 cursor-pointer">{{ __('messages.dashboard.map.filter_road') }}</button>
                 </div>
 
                 <!-- Real-time Sync Pill -->
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-emerald-700 border border-emerald-200">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span>Live API · <span id="custMapLastSync">{{ now()->format('H:i:s') }}</span></span>
                 </span>
             </div>
         </div>
 
-        <div class="ct-map-stage h-96 md:h-[440px] w-full rounded-xl">
+        <div class="ct-map-stage h-[340px] sm:h-96 md:h-[440px] w-full rounded-xl">
             <!-- 2D Leaflet Map -->
-            <div id="custMap2D" class="ct-map-layer ct-map-layer-active h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-200"></div>
+            <div id="custMap2D" class="ct-map-layer ct-map-layer-active h-[340px] sm:h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-200"></div>
 
             <!-- 3D Globe Container -->
-            <div id="custGlobe3D" class="ct-map-layer ct-map-layer-inactive h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
-                <div id="custGlobeMount" class="absolute inset-0 w-full h-full z-0"></div>
+            <div id="custGlobe3D" class="ct-map-layer ct-map-layer-inactive h-[340px] sm:h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
+                <div id="custGlobeMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
 
                 <!-- Top-right Globe Controls -->
-                <div class="pointer-events-auto absolute top-3 right-3 z-30 flex items-center gap-2">
-                    <button type="button" id="btnCustAutoRotate" onclick="toggleCustGlobeRotate()" class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-cyan-300 shadow-xl backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
+                <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" id="btnCustAutoRotate" onclick="toggleCustGlobeRotate()" class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-cyan-300 shadow-xl backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
                         <span id="custAutoRotateIcon" class="inline-block animate-spin">🔄</span>
                         <span>{{ __('messages.dashboard.map.auto_rotate') }}</span>
                     </button>
-                    <button type="button" onclick="resetCustGlobe()" class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-slate-200 shadow-xl backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
+                    <button type="button" onclick="resetCustGlobe()" class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-200 shadow-xl backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
                         <span>🎯</span>
                         <span>{{ __('messages.dashboard.map.reset_view') }}</span>
                     </button>
                 </div>
 
                 <!-- Bottom-left Legend -->
-                <div class="pointer-events-none absolute bottom-3 left-3 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3 py-1.5 text-xs text-slate-300 shadow-xl backdrop-blur-md">
+                <div class="pointer-events-none absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs text-slate-300 shadow-xl backdrop-blur-md">
                     <span class="flex items-center gap-1 font-bold text-emerald-300">
                         <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
                         <span>Mayora Hub (ID)</span>
@@ -146,7 +146,7 @@
                 </div>
 
                 <!-- Floating Shipment Card on 3D Globe -->
-                <div id="custGlobeCard" style="z-index: 9999;" class="hidden pointer-events-auto absolute top-3 left-3 max-w-[290px] rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-4 text-white shadow-2xl backdrop-blur-md">
+                <div id="custGlobeCard" style="z-index: 9999;" class="hidden pointer-events-auto absolute top-12 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-auto sm:w-[300px] max-h-[calc(100%-6.25rem)] sm:max-h-[calc(100%-4rem)] overflow-y-auto rounded-2xl border border-cyan-400/40 bg-navy-950/95 p-3 sm:p-4 text-white shadow-2xl backdrop-blur-md">
                     <div class="flex items-start justify-between gap-2 border-b border-white/10 pb-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span id="cgModeIcon" class="text-lg">🚢</span>

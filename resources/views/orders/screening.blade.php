@@ -4,8 +4,8 @@
 @section('page-title', __('messages.nav.order_screening'))
 
 @section('content')
-<div class="space-y-6 p-5 md:p-8">
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
+<div class="space-y-5 sm:space-y-6 p-3.5 sm:p-5 md:p-8">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-4 sm:p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-bold text-white md:text-3xl">✅ {{ __('messages.screening_page.title') }}</h2>

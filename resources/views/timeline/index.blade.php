@@ -14,9 +14,9 @@
 @endpush
 
 @section('content')
-<div class="mx-auto max-w-5xl space-y-6 p-5 md:p-8">
+<div class="mx-auto max-w-5xl space-y-5 sm:space-y-6 p-3.5 sm:p-5 md:p-8">
     <!-- Header Banner (Burgundy + Thin Muted Gold Accent) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-4 sm:p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold text-[#DFC57B] backdrop-blur">
@@ -43,9 +43,9 @@
         </div>
     @else
         <!-- Shipment Selector & Summary Bar -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section class="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="min-w-[260px] flex-1">
+                <div class="min-w-0 w-full sm:min-w-[260px] flex-1">
                     <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
                         {{ __('messages.timeline_page.select_shipment') }}
                     </label>
@@ -112,10 +112,10 @@
                         </button>
                     </div>
                 </div>
-                <div class="ct-map-stage h-72 md:h-80 w-full rounded-xl">
-                    <div id="tlMap2D" class="ct-map-layer ct-map-layer-active h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-200"></div>
-                    <div id="tlGlobe3D" class="ct-map-layer ct-map-layer-inactive h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
-                        <div id="tlGlobeMount" class="absolute inset-0 w-full h-full"></div>
+                <div class="ct-map-stage h-[300px] sm:h-72 md:h-80 w-full rounded-xl">
+                    <div id="tlMap2D" class="ct-map-layer ct-map-layer-active h-[300px] sm:h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-200"></div>
+                    <div id="tlGlobe3D" class="ct-map-layer ct-map-layer-inactive h-[300px] sm:h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
+                        <div id="tlGlobeMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
                     </div>
                 </div>
             </section>

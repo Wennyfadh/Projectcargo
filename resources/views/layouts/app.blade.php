@@ -263,6 +263,55 @@
             color: #f8fafc !important;
         }
 
+        html, body {
+            overflow-x: clip;
+            max-width: 100%;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @media (max-width: 639px) {
+            .leaflet-popup-content-wrapper {
+                max-width: calc(100vw - 3rem) !important;
+            }
+            .leaflet-popup-content {
+                max-width: calc(100vw - 4.5rem) !important;
+                margin: 10px 12px !important;
+            }
+        }
+
+        /* Mobile Slide-Over Navigation Drawer */
+        #mobileNavBackdrop {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms;
+        }
+        #mobileNavBackdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #mobileNavDrawer {
+            transform: translateX(-100%);
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #mobileNavDrawer.is-open {
+            transform: translateX(0);
+        }
+
+        body.theme-galaxy #mobileNavDrawer {
+            background: rgba(4, 10, 24, 0.96) !important;
+            border-right: 1px solid rgba(56, 189, 248, 0.25) !important;
+        }
+
+        body.theme-galaxy header #btnMobileMenu {
+            background-color: rgba(15, 23, 42, 0.9) !important;
+            border-color: rgba(56, 189, 248, 0.4) !important;
+            color: #e0f2fe !important;
+        }
+
         body.theme-galaxy tr:hover {
             background-color: rgba(14, 116, 144, 0.16) !important;
         }
@@ -277,13 +326,13 @@
     </div>
 
     <div class="relative z-10 min-h-screen lg:flex">
-        <!-- Sidebar Navigation (Burgundy 30% + Muted Gold Accent) -->
-        <aside class="flex w-full flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/25 lg:fixed lg:inset-y-0 lg:w-56 z-30">
+        <!-- Desktop Sidebar Navigation (Burgundy 30% + Muted Gold Accent) -->
+        <aside class="hidden lg:flex lg:fixed lg:inset-y-0 lg:w-56 flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/25 z-30">
             <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-[#C9A24B]/25 px-5 text-lg font-bold text-white">
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-md ring-1 ring-[#DFC57B]/50">CT</span>
                 <span class="tracking-tight">CargoTrace</span>
             </a>
-            <nav class="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-y-auto">
+            <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
                 @php
                     $pendingOrderCount = (auth()->user()->isAdmin() || auth()->user()->isOperator())
                         ? \App\Models\CustomerOrder::where('status', \App\Models\CustomerOrder::STATUS_PENDING_REVIEW)->count()
@@ -326,7 +375,7 @@
                     </a>
                 @endforeach
             </nav>
-            <div class="hidden border-t border-white/10 p-4 lg:block">
+            <div class="border-t border-white/10 p-4">
                 <div class="mb-1 truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</div>
                 <div class="mb-3 text-xs capitalize text-slate-400">{{ __('messages.roles.' . auth()->user()->role) ?? str_replace('_', ' ', auth()->user()->role) }}</div>
                 <form method="POST" action="{{ route('logout') }}">
@@ -336,19 +385,70 @@
             </div>
         </aside>
 
+        <!-- Mobile Slide-Over Navigation Drawer & Backdrop (Highest Stacking Layer above Maps/Modals) -->
+        <div id="mobileNavBackdrop" onclick="closeMobileMenu()" class="lg:hidden fixed inset-0 z-[9990] bg-slate-950/60 backdrop-blur-xs" aria-hidden="true"></div>
+        <aside id="mobileNavDrawer" class="lg:hidden fixed inset-y-0 left-0 z-[9999] flex w-72 max-w-[85vw] flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/30 shadow-2xl" aria-label="Mobile Navigation">
+            <div class="flex h-16 shrink-0 items-center justify-between border-b border-[#C9A24B]/25 px-4">
+                <a href="{{ route(auth()->user()->homeRouteName()) }}" onclick="closeMobileMenu()" class="flex items-center gap-2.5 text-lg font-bold text-white">
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-md ring-1 ring-[#DFC57B]/50">CT</span>
+                    <span class="tracking-tight">CargoTrace</span>
+                </a>
+                <button type="button" id="btnCloseMobileMenu" onclick="closeMobileMenu()" aria-label="Tutup Menu"
+                        class="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            @if(!auth()->user()->isCustomer())
+                <form action="{{ route('shipments.index') }}" method="GET" class="border-b border-white/10 p-3">
+                    <div class="relative">
+                        <input name="search" value="{{ request('search') }}" placeholder="{{ __('messages.nav.search_placeholder') }}"
+                               class="w-full rounded-xl border border-white/15 bg-navy-950/80 px-3.5 py-2.5 pl-9 text-xs text-white placeholder-rose-200/60 outline-none focus:border-[#C9A24B]">
+                        <span class="pointer-events-none absolute left-3 top-2.5 text-xs text-[#DFC57B]">🔍</span>
+                    </div>
+                </form>
+            @endif
+
+            <nav class="flex-1 space-y-1 overflow-y-auto p-3">
+                @foreach($navigation as $item)
+                    <a href="{{ route($item['route']) }}" onclick="closeMobileMenu()"
+                       class="nav-link flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium {{ request()->routeIs($item['route']) || ($item['route'] === 'tracking.index' && request()->routeIs('tracking.show')) || ($item['route'] === 'timeline.index' && request()->routeIs('timeline.show')) ? 'active' : '' }}">
+                        <span class="flex items-center gap-3">
+                            <span class="w-5 text-center text-lg">{{ $item['icon'] }}</span>
+                            <span>{{ $item['label'] }}</span>
+                        </span>
+                        @if(($item['badge'] ?? 0) > 0)
+                            <span class="rounded-full bg-[#C9A24B] px-2 py-0.5 text-[10px] font-black text-[#430917]">{{ $item['badge'] }}</span>
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
+
+            <div class="shrink-0 border-t border-white/10 bg-navy-950/40 p-4">
+                <div class="mb-0.5 truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</div>
+                <div class="mb-3 text-xs capitalize text-[#DFC57B]">{{ __('messages.roles.' . auth()->user()->role) ?? str_replace('_', ' ', auth()->user()->role) }}</div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs font-semibold text-white transition hover:bg-white/20 cursor-pointer">
+                        ↪ &nbsp; {{ __('messages.nav.logout') }}
+                    </button>
+                </form>
+            </div>
+        </aside>
+
         <!-- Main Content Area -->
-        <main class="min-w-0 flex-1 lg:ml-56 flex flex-col">
+        <main class="min-w-0 flex-1 lg:ml-56 flex flex-col overflow-x-clip">
             <!-- 1. LIVE RUNNING TEXT MARQUEE TICKER (WAKTU, SUHU, KURS, SUKU BUNGA, BERITA) -->
             <div class="bg-navy-950 border-b border-navy-800 text-slate-300 text-xs shadow-sm sticky top-0 z-20 overflow-hidden">
-                <div class="flex items-center h-10 px-3 md:px-5">
+                <div class="flex items-center h-10 px-2 sm:px-3 md:px-5">
                     <!-- Left Badge -->
-                    <div class="shrink-0 flex items-center gap-2 pr-3 md:pr-4 border-r border-navy-800 z-10 bg-navy-950">
+                    <div class="shrink-0 flex items-center gap-1.5 sm:gap-2 pr-2 sm:pr-3 md:pr-4 border-r border-navy-800 z-10 bg-navy-950">
                         <span class="relative flex h-2.5 w-2.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
                         </span>
-                        <span class="font-bold text-[11px] uppercase tracking-wider text-white hidden sm:inline">{{ __('messages.topbar.live_feed') }}</span>
-                        <span class="text-[10px] font-mono text-[#DFC57B] font-bold bg-navy-900 border border-[#C9A24B]/40 px-1.5 py-0.5 rounded">{{ __('messages.topbar.mayora_ops') }}</span>
+                        <span class="font-bold text-[10px] sm:text-[11px] uppercase tracking-wider text-white hidden sm:inline">{{ __('messages.topbar.live_feed') }}</span>
+                        <span class="text-[9px] sm:text-[10px] font-mono text-[#DFC57B] font-bold bg-navy-900 border border-[#C9A24B]/40 px-1.5 py-0.5 rounded hidden xs:inline sm:inline">{{ __('messages.topbar.mayora_ops') }}</span>
                     </div>
 
                     <!-- Marquee Ticker Track (Infinite Smooth Loop) -->
@@ -523,30 +623,38 @@
                     </div>
 
                     <!-- Right Action Button: Open Market & FX Modal -->
-                    <div class="shrink-0 pl-3 md:pl-4 border-l border-[#C9A24B]/25 z-10 bg-navy-950">
+                    <div class="shrink-0 pl-2 sm:pl-3 md:pl-4 border-l border-[#C9A24B]/25 z-10 bg-navy-950">
                         <button type="button" onclick="openMarketModal('tab-fx')"
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-[#73132B] hover:bg-[#8C1D3A] text-white border border-[#C9A24B]/45 px-2.5 py-1 text-[11px] font-semibold transition shadow-sm cursor-pointer">
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-[#73132B] hover:bg-[#8C1D3A] text-white border border-[#C9A24B]/45 px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition shadow-sm cursor-pointer">
                             <span>📊</span>
-                            <span class="hidden md:inline">{{ __('messages.ticker.detail_modal') }}</span>
-                            <span class="md:hidden">{{ __('messages.ticker.detail_modal') }}</span>
+                            <span class="hidden sm:inline">{{ __('messages.ticker.detail_modal') }}</span>
+                            <span class="sm:hidden">Pasar</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. STICKY TOP HEADER WITH SEARCH, OFFICIAL WORLD LANGUAGES SELECTOR & USER MENU -->
-            <header class="sticky top-10 z-40 flex min-h-16 items-center justify-between gap-4 border-b border-[#E8DFE1] border-t border-t-[#C9A24B]/50 bg-white/95 px-4 md:px-8 backdrop-blur">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-[.16em] text-[#7D1530]">CargoTrace · {{ __('messages.app_subtitle') }}</p>
-                    <h1 class="text-xl font-black text-[#2A2A2A] tracking-tight">@yield('page-title', __('messages.nav.dashboard'))</h1>
+            <!-- 2. STICKY TOP HEADER WITH MOBILE HAMBURGER, SEARCH, OFFICIAL WORLD LANGUAGES SELECTOR & USER MENU -->
+            <header class="sticky top-10 z-40 flex min-h-14 sm:min-h-16 items-center justify-between gap-2 sm:gap-4 border-b border-[#E8DFE1] border-t border-t-[#C9A24B]/50 bg-white/95 px-3 py-2 sm:px-4 md:px-8 backdrop-blur">
+                <div class="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                    <button type="button" id="btnMobileMenu" onclick="openMobileMenu()" aria-label="Buka Menu Navigasi"
+                            class="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C9A24B]/40 bg-[#5B0E20] text-white shadow-sm hover:bg-[#73132B] transition cursor-pointer">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-[10px] sm:text-xs font-bold uppercase tracking-[.12em] sm:tracking-[.16em] text-[#7D1530]">CargoTrace · {{ __('messages.app_subtitle') }}</p>
+                        <h1 class="truncate text-base sm:text-xl font-black text-[#2A2A2A] tracking-tight">@yield('page-title', __('messages.nav.dashboard'))</h1>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <!-- Search Input -->
+                <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
+                    <!-- Search Input (Desktop) -->
                     @if(!auth()->user()->isCustomer())
-                        <form action="{{ route('shipments.index') }}" method="GET" class="hidden sm:block">
+                        <form action="{{ route('shipments.index') }}" method="GET" class="hidden md:block">
                             <input name="search" value="{{ request('search') }}" placeholder="{{ __('messages.nav.search_placeholder') }}"
-                                   class="w-48 lg:w-60 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-500/10 transition">
+                                   class="w-44 lg:w-60 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-500/10 transition">
                         </form>
                     @endif
 
@@ -566,17 +674,17 @@
                             $activeLang = $locales[$currentLocale] ?? $locales['id'];
                         @endphp
                         <button type="button" id="btnLangDropdown"
-                                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition">
+                                class="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 sm:px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm transition cursor-pointer">
                             <span class="text-base">{{ $activeLang['flag'] }}</span>
                             <span class="hidden md:inline">{{ $activeLang['native'] }}</span>
-                            <span class="md:hidden font-mono">{{ $activeLang['code'] }}</span>
+                            <span class="md:hidden font-mono text-[11px]">{{ $activeLang['code'] }}</span>
                             <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
 
                         <!-- Dropdown Menu -->
-                        <div id="langDropdownMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white py-2 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                        <div id="langDropdownMenu" class="hidden absolute right-0 mt-2 w-56 max-w-[calc(100vw-1rem)] rounded-2xl border border-slate-200 bg-white py-2 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                             <div class="px-3.5 py-2 border-b border-slate-100">
                                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ __('messages.nav.languages') }}</p>
                                 <p class="text-xs font-semibold text-slate-800">{{ __('messages.nav.un_official') }}</p>
@@ -603,19 +711,15 @@
 
                     <!-- User Avatar & Global Theme Switcher -->
                     <button type="button" id="btn-global-theme-toggle" onclick="toggleGlobalTheme()"
-                            class="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-1.5 text-xs font-bold text-[#2A2A2A] shadow-sm transition cursor-pointer">
+                            class="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[#2A2A2A] shadow-sm transition cursor-pointer">
                         <span id="global-theme-icon">🌌</span>
                         <span id="global-theme-label" class="hidden sm:inline">{{ __('messages.auth.theme_galaxy') }}</span>
                     </button>
 
-                    <div class="grid h-9 w-9 place-items-center rounded-full bg-[#5B0E20] text-sm font-bold text-[#DFC57B] shadow-sm ring-1 ring-[#C9A24B]/70">
+                    <div class="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-full bg-[#5B0E20] text-xs sm:text-sm font-bold text-[#DFC57B] shadow-sm ring-1 ring-[#C9A24B]/70">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </div>
                     <span class="hidden text-xs font-bold text-[#2A2A2A] md:inline">{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}" class="lg:hidden">
-                        @csrf
-                        <button class="text-xs font-semibold text-ocean-700 hover:underline">{{ __('messages.nav.logout') }}</button>
-                    </form>
                 </div>
             </header>
 
@@ -645,23 +749,23 @@
     </div>
 
     <!-- 3. COMPREHENSIVE MODAL: PUSAT DATA PASAR, KURS, SUKU BUNGA & BERITA REAL-TIME -->
-    <div id="marketModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-        <div class="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+    <div id="marketModal" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div class="relative w-full max-w-4xl max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-2xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
             <!-- Modal Header -->
-            <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-                <div class="flex items-center gap-3">
-                    <div class="grid h-10 w-10 place-items-center rounded-2xl bg-navy-950 text-white shadow-md">
-                        <span class="text-xl">📈</span>
+            <div class="shrink-0 flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-6 sm:py-4">
+                <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                    <div class="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-navy-950 text-white shadow-md">
+                        <span class="text-lg sm:text-xl">📈</span>
                     </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-base font-extrabold text-navy-950">{{ __('messages.modal.title') }}</h3>
-                            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">LIVE SYNC</span>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h3 class="truncate text-sm sm:text-base font-extrabold text-navy-950">{{ __('messages.modal.title') }}</h3>
+                            <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">LIVE SYNC</span>
                         </div>
-                        <p class="text-xs text-slate-500">{{ __('messages.currency_page.policy_rates_sub') }}</p>
+                        <p class="truncate text-[11px] sm:text-xs text-slate-500">{{ __('messages.currency_page.policy_rates_sub') }}</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeMarketModal()" class="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
+                <button type="button" onclick="closeMarketModal()" class="shrink-0 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -669,27 +773,27 @@
             </div>
 
             <!-- Tab Buttons -->
-            <div class="flex overflow-x-auto border-b border-slate-200 bg-white px-6">
+            <div class="no-scrollbar shrink-0 flex flex-nowrap overflow-x-auto border-b border-slate-200 bg-white px-3 sm:px-6">
                 <button type="button" onclick="switchModalTab('tab-fx')" id="btn-tab-fx"
-                        class="tab-btn active px-4 py-3 text-xs font-bold border-b-2 border-ocean-600 text-ocean-700">
+                        class="tab-btn active shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-bold border-b-2 border-ocean-600 text-ocean-700 cursor-pointer">
                     💱 {{ __('messages.modal.tab_fx') }}
                 </button>
                 <button type="button" onclick="switchModalTab('tab-interest')" id="btn-tab-interest"
-                        class="tab-btn px-4 py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800">
+                        class="tab-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
                     📈 {{ __('messages.modal.tab_interest') }}
                 </button>
                 <button type="button" onclick="switchModalTab('tab-weather')" id="btn-tab-weather"
-                        class="tab-btn px-4 py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800">
+                        class="tab-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
                     🌡️ {{ __('messages.modal.tab_weather') }}
                 </button>
                 <button type="button" onclick="switchModalTab('tab-news')" id="btn-tab-news"
-                        class="tab-btn px-4 py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800">
+                        class="tab-btn shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 sm:py-3 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 cursor-pointer">
                     📰 {{ __('messages.modal.tab_news') }}
                 </button>
             </div>
 
             <!-- Modal Body (Scrollable) -->
-            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div class="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 space-y-5 sm:space-y-6">
                 <!-- TAB 1: KURS VALUTA ASING & KALKULATOR EKSPOR -->
                 <div id="pane-tab-fx" class="tab-pane space-y-6">
                     <!-- Interactive Converter -->
@@ -873,9 +977,9 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="border-t border-slate-100 bg-slate-50 px-6 py-3 flex items-center justify-between text-xs text-slate-400">
-                <span>Sumber Data: <strong>Open-Meteo, European Central Bank, ANTARA, CNBC Indonesia &amp; Splash247</strong></span>
-                <button type="button" onclick="closeMarketModal()" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+            <div class="border-t border-slate-100 bg-slate-50 px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <span class="text-[11px] sm:text-xs">Sumber Data: <strong>Open-Meteo, European Central Bank, ANTARA, CNBC Indonesia &amp; Splash247</strong></span>
+                <button type="button" onclick="closeMarketModal()" class="ml-auto rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition cursor-pointer">
                     {{ __('messages.modal.close') }}
                 </button>
             </div>
@@ -966,9 +1070,25 @@
             }
         };
 
-        // Close modal on escape
+        // Mobile Navigation Drawer Controls
+        window.openMobileMenu = function() {
+            document.getElementById('mobileNavDrawer')?.classList.add('is-open');
+            document.getElementById('mobileNavBackdrop')?.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeMobileMenu = function() {
+            document.getElementById('mobileNavDrawer')?.classList.remove('is-open');
+            document.getElementById('mobileNavBackdrop')?.classList.remove('is-open');
+            document.body.style.overflow = '';
+        };
+
+        // Close modal & mobile drawer on escape
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeMarketModal();
+            if (e.key === 'Escape') {
+                closeMarketModal();
+                closeMobileMenu();
+            }
         });
 
         // 4. Currency Calculator Engine

@@ -16,9 +16,19 @@
     <style>
         /* Map container setup */
         #liveTrackingMap {
-            min-height: 540px;
+            min-height: 360px;
             width: 100%;
             z-index: 1;
+        }
+        @media (min-width: 640px) {
+            #liveTrackingMap {
+                min-height: 460px;
+            }
+        }
+        @media (min-width: 1024px) {
+            #liveTrackingMap {
+                min-height: 540px;
+            }
         }
 
         /* Animated Vessel Pulse Ripple (Unified Vibe across all modes) */
@@ -255,7 +265,7 @@
             </div>
 
             <!-- Status and Delay Badges -->
-            <div class="flex flex-col items-end gap-2">
+            <div class="flex flex-col items-start sm:items-end gap-2">
                 @php
                     $statusStyles = [
                         'CREATED' => 'bg-slate-100 text-slate-700 ring-slate-300',
@@ -392,33 +402,33 @@
         </div>
 
         <!-- The Map Container (2D Leaflet and 3D Globe) -->
-        <div class="ct-map-stage min-h-[540px] w-full rounded-b-2xl">
+        <div class="ct-map-stage h-[360px] sm:h-[460px] lg:min-h-[540px] w-full rounded-b-2xl">
             <!-- 2D Leaflet Map -->
             <div id="liveTrackingMap" class="ct-map-layer ct-map-layer-active"></div>
 
             <!-- 3D Globe Container (Globe.gl) -->
-            <div id="liveTrackingGlobeContainer" class="ct-map-layer ct-map-layer-inactive min-h-[540px] w-full overflow-hidden rounded-b-2xl bg-[#040d1a]">
+            <div id="liveTrackingGlobeContainer" class="ct-map-layer ct-map-layer-inactive h-[360px] sm:h-[460px] lg:min-h-[540px] w-full overflow-hidden rounded-b-2xl bg-[#040d1a]">
                 <!-- Dedicated WebGL Canvas Mount -->
-                <div id="detailGlobeCanvasMount" class="absolute inset-0 w-full h-full z-0"></div>
+                <div id="detailGlobeCanvasMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
 
-                <!-- Floating Controls in Top-Left (Weather card stays on top-right) -->
-                <div class="pointer-events-auto absolute top-4 left-4 z-30 flex items-center gap-2">
+                <!-- Floating Controls in Top-Left / Top-Right on Mobile -->
+                <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:right-auto sm:top-4 sm:left-4 z-30 flex items-center gap-1.5 sm:gap-2">
                     <button type="button" id="btnDetailGlobeAutoRotate" onclick="toggleDetailGlobeAutoRotate()"
                             title="{{ __('messages.dashboard.map.auto_rotate') }}"
-                            class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-cyan-300 shadow-lg backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
+                            class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-cyan-300 shadow-lg backdrop-blur-md transition hover:bg-navy-900 cursor-pointer">
                         <span id="detailGlobeAutoRotateIcon" class="inline-block transition-transform duration-500 animate-spin">🔄</span>
                         <span id="detailGlobeAutoRotateText">{{ __('messages.dashboard.map.auto_rotate') }}</span>
                     </button>
                     <button type="button" id="btnDetailGlobeResetView" onclick="resetDetailGlobeView()"
                             title="{{ __('messages.dashboard.map.reset_view') }}"
-                            class="flex items-center gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-3 py-1.5 text-xs font-bold text-slate-200 shadow-lg backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
+                            class="flex items-center gap-1 sm:gap-1.5 rounded-xl border border-white/20 bg-navy-950/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-slate-200 shadow-lg backdrop-blur-md transition hover:bg-navy-900 hover:text-white cursor-pointer">
                         <span>🎯</span>
                         <span>{{ __('messages.dashboard.map.reset_view') }}</span>
                     </button>
                 </div>
 
                 <!-- Globe Hint in Bottom-Left -->
-                <div class="pointer-events-none absolute bottom-4 left-4 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3.5 py-2 text-xs text-slate-300 shadow-xl backdrop-blur-md">
+                <div class="pointer-events-none hidden sm:flex absolute bottom-4 left-4 z-30 flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-navy-950/85 px-3.5 py-2 text-xs text-slate-300 shadow-xl backdrop-blur-md">
                     <span class="flex items-center gap-1.5 font-bold text-teal-300">
                         <span class="h-2 w-2 rounded-full bg-teal-400 animate-ping"></span>
                         <span>{{ $shipment->shipment_number }}</span>
@@ -428,8 +438,8 @@
                 </div>
             </div>
 
-            <!-- Floating Top-Right Glassmorphism Card: Live Marine Weather via Open-Meteo API -->
-            <div class="pointer-events-auto absolute top-4 right-4 z-[900] w-64 md:w-72 rounded-2xl border border-white/60 bg-white/90 p-3.5 shadow-xl backdrop-blur-md transition-all">
+            <!-- Floating Glassmorphism Card: Live Marine Weather via Open-Meteo API -->
+            <div class="pointer-events-auto absolute bottom-2.5 left-2.5 sm:bottom-auto sm:left-auto sm:top-4 sm:right-4 z-[900] w-[180px] sm:w-64 md:w-72 rounded-2xl border border-white/60 bg-white/90 p-2 sm:p-3.5 shadow-xl backdrop-blur-md transition-all">
                 <div class="flex items-center justify-between border-b border-slate-200/70 pb-2">
                     <div class="flex items-center gap-1.5">
                         <span class="relative flex h-2.5 w-2.5">

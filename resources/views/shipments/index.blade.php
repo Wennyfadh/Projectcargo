@@ -4,9 +4,9 @@
 @section('page-title', __('messages.nav.shipments'))
 
 @section('content')
-<div class="space-y-6 p-5 md:p-8">
+<div class="space-y-5 sm:space-y-6 p-3.5 sm:p-5 md:p-8">
     <!-- Header Banner with Burgundy & Muted Gold Brand Theme -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-6 text-white shadow-lg">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#430917] via-[#5B0E20] to-[#7D1530] border-b-2 border-[#C9A24B] p-4 sm:p-6 text-white shadow-lg">
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C9A24B]/35 px-3 py-1 text-xs font-semibold tracking-wide text-[#DFC57B] backdrop-blur">

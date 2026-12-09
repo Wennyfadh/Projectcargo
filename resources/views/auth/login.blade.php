@@ -214,9 +214,9 @@
     </div>
 
     <!-- Top Floating Theme Switcher Bar (Always Accessible on Desktop & Mobile) -->
-    <div class="fixed right-4 top-4 z-30 flex items-center gap-2 sm:right-6 sm:top-5">
+    <div class="fixed right-3 top-3 z-30 flex items-center gap-2 sm:right-6 sm:top-5">
         <button type="button" id="btn-theme-toggle" onclick="toggleLoginTheme()"
-                class="inline-flex items-center gap-2 rounded-full border border-slate-300/80 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-lg backdrop-blur transition hover:scale-[1.02] hover:border-cyan-500 cursor-pointer">
+                class="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-slate-300/80 bg-white/95 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-slate-800 shadow-lg backdrop-blur transition hover:scale-[1.02] hover:border-cyan-500 cursor-pointer">
             <span id="theme-toggle-icon">🌌</span>
             <span id="theme-toggle-label">{{ __('messages.auth.theme_galaxy') }}</span>
         </button>
@@ -444,24 +444,24 @@
                         <span class="rounded bg-[#F6EFE0] border border-[#C9A24B]/40 px-2 py-0.5 text-[10px] font-bold text-[#5B0E20]">3 Roles</span>
                     </div>
                     <div class="space-y-2">
-                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
-                            <div class="min-w-0">
+                        <div class="demo-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
+                            <div class="min-w-0 flex-1">
                                 <span class="inline-block rounded bg-[#5B0E20] px-1.5 py-0.5 text-[10px] font-bold text-white uppercase">Admin</span>
-                                <span class="demo-email ml-1 font-medium text-[#2A2A2A] truncate"><code>admin@cargotrace.mayora.co.id</code></span>
+                                <span class="demo-email ml-1 block sm:inline font-medium text-[#2A2A2A] truncate"><code>admin@cargotrace.mayora.co.id</code></span>
                             </div>
                             <button type="button" onclick="fillCreds('admin@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-[#E8DFE1] hover:bg-[#FAF2F4] hover:border-[#B8963E] text-[#5B0E20] px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
-                            <div class="min-w-0">
+                        <div class="demo-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
+                            <div class="min-w-0 flex-1">
                                 <span class="inline-block rounded bg-[#B8963E]/20 border border-[#B8963E]/40 px-1.5 py-0.5 text-[10px] font-bold text-[#5B0E20] uppercase">Operator</span>
-                                <span class="demo-email ml-1 font-medium text-[#2A2A2A] truncate"><code>operator@cargotrace.mayora.co.id</code></span>
+                                <span class="demo-email ml-1 block sm:inline font-medium text-[#2A2A2A] truncate"><code>operator@cargotrace.mayora.co.id</code></span>
                             </div>
                             <button type="button" onclick="fillCreds('operator@cargotrace.mayora.co.id', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-[#E8DFE1] hover:bg-[#FAF2F4] hover:border-[#B8963E] text-[#5B0E20] px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
-                        <div class="demo-row flex items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
-                            <div class="min-w-0">
+                        <div class="demo-row flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg bg-[#FAF8F8] px-2.5 py-1.5 border border-[#E8DFE1]">
+                            <div class="min-w-0 flex-1">
                                 <span class="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 uppercase">Customer</span>
-                                <span class="demo-email ml-1 font-medium text-[#2A2A2A] truncate"><code>buyer.philippines@puregold.com.ph</code></span>
+                                <span class="demo-email ml-1 block sm:inline font-medium text-[#2A2A2A] truncate"><code>buyer.philippines@puregold.com.ph</code></span>
                             </div>
                             <button type="button" onclick="fillCreds('buyer.philippines@puregold.com.ph', 'password')" class="demo-fill-btn shrink-0 rounded bg-white border border-[#E8DFE1] hover:bg-[#FAF2F4] hover:border-[#B8963E] text-[#5B0E20] px-2.5 py-0.5 font-bold transition cursor-pointer">{{ __('messages.rbac.login_fill') }}</button>
                         </div>
