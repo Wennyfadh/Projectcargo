@@ -60,7 +60,7 @@ class ShipmentService
                 'status' => $shipment->status,
                 'event_time' => now(),
                 'location_name' => $shipment->origin?->name,
-                'description' => 'Shipment booking created in CargoTrace.',
+                'description' => 'Shipment booking created in Jenyago.',
                 'is_exception' => false,
             ]);
 

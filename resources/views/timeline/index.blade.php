@@ -120,7 +120,7 @@
                 <div class="ct-map-stage h-[300px] sm:h-72 md:h-80 w-full rounded-xl">
                     <div id="tlMap2D" class="ct-map-layer ct-map-layer-active h-[300px] sm:h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-200"></div>
                     <div id="tlGlobe3D" class="ct-map-layer ct-map-layer-inactive h-[300px] sm:h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
-                        <div id="tlGlobeMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
+                        <div id="tlGlobeMount" class="ct-globe-mount isolate z-0"></div>
                     </div>
                 </div>
             </section>
@@ -428,8 +428,8 @@
                     .showAtmosphere(true)
                     .atmosphereColor('#9A213F')
                     .atmosphereAltitude(0.25)
-                    .width(mount.clientWidth || 700)
-                    .height(mount.clientHeight || 320)
+                    .width(mount.clientWidth || el3d.clientWidth || 700)
+                    .height(mount.clientHeight || el3d.clientHeight || 320)
                     .arcsData([{
                         startLat: tlOrigin[0], startLng: tlOrigin[1],
                         endLat: tlDest[0], endLng: tlDest[1],
@@ -446,20 +446,31 @@
                     .pointColor('color')
                     .pointRadius('radius');
 
+                const tlMidLat = (Number(tlOrigin[0]) + Number(tlDest[0])) / 2;
+                const tlMidLng = (Number(tlOrigin[1]) + Number(tlDest[1])) / 2;
+                tlGlobe.pointOfView({ lat: tlMidLat, lng: tlMidLng, altitude: 1.95 }, 0);
+
                 if (tlGlobe.controls) {
                     tlGlobe.controls().minDistance = 104;
                     tlGlobe.controls().maxDistance = 520;
                     tlGlobe.controls().zoomSpeed = 1.25;
                 }
                 applyCargoTraceGlobeLabels(tlGlobe);
+                if (typeof window.ctBindGlobeResize === 'function') {
+                    window.ctBindGlobeResize(mount, () => tlGlobe);
+                }
             }
-            if (tlGlobe && !was3D && typeof window.ctSyncCamera2Dto3D === 'function') {
-                window.ctSyncCamera2Dto3D(tlMap, tlGlobe, 550);
+            if (tlGlobe && !was3D) {
+                const tlMidLat = (Number(tlOrigin[0]) + Number(tlDest[0])) / 2;
+                const tlMidLng = (Number(tlOrigin[1]) + Number(tlDest[1])) / 2;
+                tlGlobe.pointOfView({ lat: tlMidLat, lng: tlMidLng, altitude: 1.95 }, 450);
             }
             window.ctCrossFadeMapLayers(el3d, el2d, () => {
                 if (tlGlobe) {
                     const mount = document.getElementById('tlGlobeMount');
-                    if (mount) tlGlobe.width(mount.clientWidth || 700).height(mount.clientHeight || 320);
+                    if (mount && typeof window.ctCenterAndResizeGlobe === 'function') {
+                        window.ctCenterAndResizeGlobe(mount, tlGlobe);
+                    }
                 }
             });
         } else {

@@ -36,7 +36,7 @@ class AuthController extends Controller
             User::updateOrCreate(
                 ['email' => $email],
                 [
-                    'name' => 'Administrator CargoTrace',
+                    'name' => 'Administrator Jenyago',
                     'password' => Hash::make('password'),
                     'role' => 'admin',
                     'company_name' => 'PT Mayora Indah Tbk',

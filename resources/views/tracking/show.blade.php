@@ -412,7 +412,7 @@
             <!-- 3D Globe Container (Globe.gl) -->
             <div id="liveTrackingGlobeContainer" class="ct-map-layer ct-map-layer-inactive h-[360px] sm:h-[460px] lg:min-h-[540px] w-full overflow-hidden rounded-b-2xl bg-[#040d1a]">
                 <!-- Dedicated WebGL Canvas Mount -->
-                <div id="detailGlobeCanvasMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
+                <div id="detailGlobeCanvasMount" class="ct-globe-mount isolate z-0"></div>
 
                 <!-- Floating Controls in Top-Left / Top-Right on Mobile -->
                 <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:right-auto sm:top-4 sm:left-4 z-30 flex items-center gap-1.5 sm:gap-2">
@@ -1346,9 +1346,13 @@
             if (!detailGlobeInstance) return;
             const mount = document.getElementById('detailGlobeCanvasMount');
             if (!mount) return;
-            const width = mount.clientWidth || 800;
-            const height = mount.clientHeight || 540;
-            detailGlobeInstance.width(width).height(height);
+            if (typeof window.ctCenterAndResizeGlobe === 'function') {
+                window.ctCenterAndResizeGlobe(mount, detailGlobeInstance);
+            } else {
+                const width = mount.clientWidth || 800;
+                const height = mount.clientHeight || 540;
+                detailGlobeInstance.width(width).height(height);
+            }
         }
 
         function isValidCoord(lat, lng) {
@@ -1472,6 +1476,9 @@
             detailGlobeInstance.controls().maxDistance = 520;
             detailGlobeInstance.controls().zoomSpeed = 1.25;
             applyCargoTraceGlobeLabels(detailGlobeInstance);
+            if (typeof window.ctBindGlobeResize === 'function') {
+                window.ctBindGlobeResize(mount, () => detailGlobeInstance);
+            }
 
             detailGlobeContainer.addEventListener('pointerdown', () => {
                 if (isDetailGlobeAutoRotating && detailGlobeInstance) {

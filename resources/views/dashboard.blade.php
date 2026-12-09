@@ -259,7 +259,7 @@
                 <!-- 3D Globe Container (Globe.gl) -->
                 <div id="globe3dContainer" class="ct-map-layer ct-map-layer-inactive h-[340px] sm:h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
                     <!-- Dedicated WebGL Canvas Mount (Globe.gl renders strictly inside here) -->
-                    <div id="globeCanvasMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
+                    <div id="globeCanvasMount" class="ct-globe-mount isolate z-0"></div>
 
                     <!-- Globe Controls in Top-Right (z-30 ensures permanently visible & clickable above 3D canvas) -->
                     <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex items-center gap-1.5 sm:gap-2">
@@ -1472,9 +1472,11 @@
                     startVehicleAnimationLoop();
                 }
 
-                // Bidirectional camera & selection sync (2D -> 3D)
-                if (typeof window.ctSyncCamera2Dto3D === 'function' && !was3D) {
+                // Center cleanly on Mayora Hub by default; sync 2D viewport only when user manually moved 2D map
+                if (typeof window.ctSyncCamera2Dto3D === 'function' && !was3D && window.__dashUserMoved2D) {
                     window.ctSyncCamera2Dto3D(map, globeInstance, 550);
+                } else if (globeInstance && !was3D) {
+                    globeInstance.pointOfView({ lat: -2, lng: 118, altitude: 2.2 }, 450);
                 }
                 if (selectedShipmentId !== null) {
                     const selPt = routePoints.find(p => p.id === selectedShipmentId);
@@ -1544,9 +1546,17 @@
             if (!globeInstance) return;
             const mount = document.getElementById('globeCanvasMount');
             if (!mount) return;
-            const width = mount.clientWidth || 800;
-            const height = mount.clientHeight || 440;
-            globeInstance.width(width).height(height);
+            if (typeof window.ctCenterAndResizeGlobe === 'function') {
+                window.ctCenterAndResizeGlobe(mount, globeInstance);
+            } else {
+                const width = mount.clientWidth || 800;
+                const height = mount.clientHeight || 440;
+                globeInstance.width(width).height(height);
+            }
+        }
+
+        if (typeof map !== 'undefined' && map && typeof map.on === 'function') {
+            map.on('dragstart', () => { window.__dashUserMoved2D = true; });
         }
 
         function initGlobe3D() {
@@ -1558,8 +1568,8 @@
             const mount = document.getElementById('globeCanvasMount');
             if (!mount) return;
 
-            const width = mount.clientWidth || 800;
-            const height = mount.clientHeight || 440;
+            const width = mount.clientWidth || globeContainer.clientWidth || 800;
+            const height = mount.clientHeight || globeContainer.clientHeight || 440;
 
             const blueMarbleUrl = "{{ asset('vendor/globe/earth-blue-marble.jpg') }}";
             const nightSkyUrl = "{{ asset('vendor/globe/night-sky.png') }}";
@@ -1620,7 +1630,11 @@
 
             updateGlobeData(currentFilterMode || 'ALL');
 
-            window.addEventListener('resize', resizeGlobe);
+            if (typeof window.ctBindGlobeResize === 'function') {
+                window.ctBindGlobeResize(mount, () => globeInstance);
+            } else {
+                window.addEventListener('resize', resizeGlobe);
+            }
 
             // Extra safety pass to ensure mount dimensions and arcs are applied cleanly
             setTimeout(() => {

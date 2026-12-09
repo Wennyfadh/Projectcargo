@@ -121,7 +121,7 @@
 
             <!-- 3D Globe Container -->
             <div id="custGlobe3D" class="ct-map-layer ct-map-layer-inactive h-[340px] sm:h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
-                <div id="custGlobeMount" class="isolate absolute inset-0 w-full h-full z-0"></div>
+                <div id="custGlobeMount" class="ct-globe-mount isolate z-0"></div>
 
                 <!-- Top-right Globe Controls -->
                 <div class="pointer-events-auto absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 flex items-center gap-1.5 sm:gap-2">
@@ -714,8 +714,9 @@
                     .showAtmosphere(true)
                     .atmosphereColor('#9A213F')
                     .atmosphereAltitude(0.25)
-                    .width(mount.clientWidth || 800)
-                    .height(mount.clientHeight || 440);
+                    .width(mount.clientWidth || el3d.clientWidth || 800)
+                    .height(mount.clientHeight || el3d.clientHeight || 440);
+                custGlobe.pointOfView({ lat: 5, lng: 112, altitude: 2.1 }, 0);
                 custGlobe.controls().autoRotate = true;
                 custGlobe.controls().autoRotateSpeed = 0.6;
                 custGlobe.controls().rotateSpeed = 1.25;
@@ -723,9 +724,15 @@
                 custGlobe.controls().maxDistance = 520;
                 custGlobe.controls().zoomSpeed = 1.25;
                 applyCargoTraceGlobeLabels(custGlobe);
+                if (typeof window.ctBindGlobeResize === 'function') {
+                    window.ctBindGlobeResize(mount, () => custGlobe);
+                }
             }
-            if (custGlobe && typeof window.ctSyncCamera2Dto3D === 'function' && !was3D) {
-                window.ctSyncCamera2Dto3D(custMap, custGlobe, 550);
+            if (custGlobe) {
+                custGlobe.resumeAnimation && custGlobe.resumeAnimation();
+                if (!was3D) {
+                    custGlobe.pointOfView({ lat: 5, lng: 112, altitude: 2.1 }, 450);
+                }
             }
             renderCustomer3DGlobe();
             if (custSelectedId !== null) {
@@ -736,7 +743,9 @@
             window.ctCrossFadeMapLayers(el3d, el2d, () => {
                 if (custGlobe) {
                     const mount = document.getElementById('custGlobeMount');
-                    if (mount) custGlobe.width(mount.clientWidth || 800).height(mount.clientHeight || 440);
+                    if (mount && typeof window.ctCenterAndResizeGlobe === 'function') {
+                        window.ctCenterAndResizeGlobe(mount, custGlobe);
+                    }
                 }
             });
         } else {

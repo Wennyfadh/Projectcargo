@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'app_title' => 'CargoTrace',
+    'app_title' => 'Jenyago',
     'app_subtitle' => 'Global Logistics Visibility Platform · PT Mayora Indah Tbk',
     'brand_tagline' => 'PT Mayora Indah Tbk Global Export Supply Chain',
 
@@ -357,7 +357,7 @@ return [
         'shipment_created' => 'Shipment :number has been created and recorded in the operational log.',
         'shipment_updated' => 'Status & progress for shipment :number updated successfully.',
         'shipment_deleted' => 'Shipment :number has been deleted by Admin.',
-        'status_updated_note' => 'Operational status update via CargoTrace.',
+        'status_updated_note' => 'Operational status update via Jenyago.',
         'user_status_updated' => 'Active status for :name has been updated.',
         'cannot_deactivate_self' => 'You cannot deactivate your own account.',
         'forbidden_title' => 'Access Denied (403)',
@@ -374,7 +374,7 @@ return [
         'filter_operator' => 'All Operators',
         'btn_toggle_active' => 'Toggle Status',
         'login_welcome' => 'Welcome back',
-        'login_title' => 'Sign in to CargoTrace',
+        'login_title' => 'Sign in to Jenyago',
         'login_sub' => 'Sign in with your PT Mayora Indah Tbk Admin, Operator, or Customer account.',
         'login_demo_title' => 'Mayora 3-Role Demo Accounts · Password:',
         'login_fill' => 'Fill Form',

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'app_title' => 'CargoTrace',
+    'app_title' => 'Jenyago',
     'app_subtitle' => 'Platform Visibilitas Logistik Global · PT Mayora Indah Tbk',
     'brand_tagline' => 'Rantai Pasok Ekspor Global PT Mayora Indah Tbk',
 
@@ -357,7 +357,7 @@ return [
         'shipment_created' => 'Pengiriman :number berhasil dibuat dan dicatat ke log operasional.',
         'shipment_updated' => 'Status & progres pengiriman :number berhasil diperbarui.',
         'shipment_deleted' => 'Pengiriman :number telah dihapus oleh Admin.',
-        'status_updated_note' => 'Pembaruan status operasional melalui CargoTrace.',
+        'status_updated_note' => 'Pembaruan status operasional melalui Jenyago.',
         'user_status_updated' => 'Status aktif akun :name berhasil diperbarui.',
         'cannot_deactivate_self' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.',
         'forbidden_title' => 'Akses Ditolak (403)',
@@ -374,7 +374,7 @@ return [
         'filter_operator' => 'Semua Operator',
         'btn_toggle_active' => 'Ubah Status',
         'login_welcome' => 'Selamat datang kembali',
-        'login_title' => 'Masuk ke CargoTrace',
+        'login_title' => 'Masuk ke Jenyago',
         'login_sub' => 'Gunakan akun Admin, Operator, atau Customer PT Mayora Indah Tbk.',
         'login_demo_title' => 'Akun Uji Coba 3 Peran Mayora · Password:',
         'login_fill' => 'Isi Form',

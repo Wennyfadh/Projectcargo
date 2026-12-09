@@ -321,27 +321,76 @@
                 border-radius: 0.75rem;
             }
             .ct-map-layer {
-                transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-                will-change: opacity, transform;
+                transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+                will-change: opacity;
             }
             .ct-map-layer-inactive {
                 position: absolute !important;
                 inset: 0 !important;
                 opacity: 0 !important;
-                transform: scale(0.985) !important;
                 pointer-events: none !important;
                 z-index: 1 !important;
             }
             .ct-map-layer-active {
                 position: relative !important;
                 opacity: 1 !important;
-                transform: scale(1) !important;
                 pointer-events: auto !important;
                 z-index: 2 !important;
+            }
+            .ct-globe-mount {
+                position: absolute !important;
+                inset: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            .ct-globe-mount > div {
+                width: 100% !important;
+                height: 100% !important;
+                position: relative !important;
+            }
+            .ct-globe-mount canvas {
+                display: block !important;
+                margin: 0 auto !important;
             }
         `;
         document.head.appendChild(style);
     })();
+
+    window.ctCenterAndResizeGlobe = function(mountEl, globe) {
+        if (!mountEl || !globe) return;
+        const w = mountEl.clientWidth;
+        const h = mountEl.clientHeight;
+        if (w > 0 && h > 0) {
+            globe.width(w).height(h);
+            const ctrl = typeof globe.controls === 'function' ? globe.controls() : null;
+            if (ctrl && ctrl.target && typeof ctrl.target.set === 'function') {
+                ctrl.target.set(0, 0, 0);
+                ctrl.update();
+            }
+            const cam = typeof globe.camera === 'function' ? globe.camera() : null;
+            if (cam && typeof cam.updateProjectionMatrix === 'function') {
+                cam.aspect = w / h;
+                cam.updateProjectionMatrix();
+            }
+        }
+    };
+
+    window.ctBindGlobeResize = function(mountEl, getGlobe) {
+        if (!mountEl || mountEl.dataset.ctResizeBound === '1') return;
+        mountEl.dataset.ctResizeBound = '1';
+        const sync = () => {
+            const g = typeof getGlobe === 'function' ? getGlobe() : null;
+            if (g) window.ctCenterAndResizeGlobe(mountEl, g);
+        };
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => requestAnimationFrame(sync));
+            ro.observe(mountEl);
+        }
+        window.addEventListener('resize', sync);
+    };
 
     window.__ctViewLocks = window.__ctViewLocks || {};
 
@@ -378,7 +427,7 @@
 
     window.ctZoomToAltitude = function(zoom) {
         const z = Number(zoom) || 3;
-        return Math.max(0.22, Math.min(2.5, 5.2 / Math.pow(2, z - 1)));
+        return Math.max(1.15, Math.min(2.25, 5.2 / Math.pow(2, z - 1)));
     };
 
     window.ctAltitudeToZoom = function(alt) {
@@ -395,6 +444,11 @@
             lng: window.ctNormalizeLng(c.lng),
             altitude: window.ctZoomToAltitude(z)
         }, animateMs);
+        const ctrl = typeof globe.controls === 'function' ? globe.controls() : null;
+        if (ctrl && ctrl.target && typeof ctrl.target.set === 'function') {
+            ctrl.target.set(0, 0, 0);
+            ctrl.update();
+        }
     };
 
     window.ctSyncCamera3Dto2D = function(globe, leafletMap) {

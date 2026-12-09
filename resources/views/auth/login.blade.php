@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('messages.rbac.login_title') }} · CargoTrace</title>
+    <title>{{ __('messages.rbac.login_title') }} · Jenyago</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="{{ asset('vendor/globe/globe.gl.min.js') }}"></script>
     <script>
@@ -230,8 +230,10 @@
 
             <div class="relative flex items-center justify-between">
                 <a href="{{ route('login') }}" class="flex items-center gap-3 text-xl font-bold text-white">
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-lg ring-1 ring-[#DFC57B]/50">CT</span>
-                    <span>CargoTrace</span>
+                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-lg ring-1 ring-[#C9A24B]">
+                        <x-icon name="penguin" class="h-7 w-7" />
+                    </span>
+                    <span class="tracking-tight">Jenyago</span>
                 </a>
             </div>
 
@@ -282,15 +284,17 @@
                 </div>
             </div>
 
-            <p class="relative text-xs text-white/80">CargoTrace · PT Mayora Indah Tbk Global Logistics Platform</p>
+            <p class="relative text-xs text-white/80">Jenyago · PT Mayora Indah Tbk Global Logistics Platform</p>
         </section>
 
         <!-- Right Login / Customer Register Section -->
         <section class="flex items-center justify-center p-5 pt-16 sm:p-10 lg:pt-10">
             <div class="w-full max-w-lg">
                 <a href="{{ route('login') }}" class="mobile-brand mb-6 flex items-center gap-3 text-lg font-bold text-[#5B0E20] lg:hidden">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#5B0E20] text-[#DFC57B] ring-1 ring-[#C9A24B]">CT</span>
-                    <span>CargoTrace</span>
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-sm ring-1 ring-[#C9A24B]">
+                        <x-icon name="penguin" class="h-6 w-6" />
+                    </span>
+                    <span class="tracking-tight">Jenyago</span>
                 </a>
 
                 <div class="auth-card rounded-2xl border border-[#E8DFE1] border-t-4 border-t-[#B8963E] bg-white p-6 shadow-xl shadow-stone-200/70 sm:p-8 transition-all duration-300">
@@ -545,8 +549,8 @@
             ];
 
             loginGlobeInstance = Globe()(container)
-                .width(window.innerWidth)
-                .height(window.innerHeight)
+                .width(container.clientWidth || window.innerWidth)
+                .height(container.clientHeight || window.innerHeight)
                 .backgroundColor('rgba(0,0,0,0)')
                 .globeImageUrl('{{ asset('vendor/globe/earth-blue-marble.jpg') }}')
                 .backgroundImageUrl('{{ asset('vendor/globe/night-sky.png') }}')
@@ -564,9 +568,11 @@
                 .pointRadius('size')
                 .pointColor('color');
 
-            loginGlobeInstance.pointOfView({ lat: 5, lng: 112, altitude: 2.05 });
+            loginGlobeInstance.pointOfView({ lat: 5, lng: 112, altitude: 2.05 }, 0);
 
             const controls = loginGlobeInstance.controls();
+            controls.target.set(0, 0, 0);
+            controls.update();
             controls.autoRotate = true;
             controls.autoRotateSpeed = 0.55;
             controls.enableZoom = false;
@@ -575,11 +581,18 @@
                 container.classList.add('is-ready');
             });
 
-            window.addEventListener('resize', () => {
-                if (loginGlobeInstance) {
-                    loginGlobeInstance.width(window.innerWidth).height(window.innerHeight);
-                }
-            });
+            const syncLoginGlobeSize = () => {
+                if (!loginGlobeInstance) return;
+                const w = container.clientWidth || window.innerWidth;
+                const h = container.clientHeight || window.innerHeight;
+                loginGlobeInstance.width(w).height(h);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            };
+            window.addEventListener('resize', syncLoginGlobeSize);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(syncLoginGlobeSize).observe(container);
+            }
         }
 
         let loginThemeTransitionTimer = null;

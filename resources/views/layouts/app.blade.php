@@ -36,6 +36,7 @@
         window.ctSvgIcon = function(name, className = 'w-4 h-4 shrink-0') {
             const paths = {
                 'home': '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/>',
+                'penguin': '<path d="M12 2.2c-2.6 0-4.4 1.9-4.4 4.6 0 1.3-.5 2.7-1.7 4.4-1 1.5-1.6 3.2-1.3 4.7.1.7.7 1.1 1.3.8.5-.2.9-.8 1.3-1.6.4 2.6 2 4.4 4.8 4.4s4.4-1.8 4.8-4.4c.4.8.8 1.4 1.3 1.6.6.3 1.2-.1 1.3-.8.3-1.5-.3-3.2-1.3-4.7-1.2-1.7-1.7-3.1-1.7-4.4 0-2.7-1.8-4.6-4.4-4.6Z" fill="currentColor" stroke="none"/><path d="M12 8.2c-1.9 0-3.2 2.1-3.2 5.2 0 2.6 1.2 4.3 3.2 4.3s3.2-1.7 3.2-4.3c0-3.1-1.3-5.2-3.2-5.2Z" fill="#FFFDF9" stroke="none"/><circle cx="10.2" cy="5.8" r="0.75" fill="#FFFDF9" stroke="none"/><circle cx="13.8" cy="5.8" r="0.75" fill="#FFFDF9" stroke="none"/><path d="M10.7 6.8 12 8.4l1.3-1.6H10.7Z" fill="#C9A24B" stroke="none"/><path d="M8 21h2.8M13.2 21H16" stroke="#C9A24B" stroke-width="1.8" stroke-linecap="round"/>',
                 'dashboard': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
                 'shopping-cart': '<circle cx="8" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h9.3a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/>',
                 'package': '<path d="m12 2 8.5 4.8v10.4L12 22l-8.5-4.8V6.8L12 2Z"/><path d="M12 22V12"/><path d="M20.5 6.8 12 12 3.5 6.8"/><path d="m16.25 4.4-8.5 4.9"/>',
@@ -366,8 +367,10 @@
         <!-- Desktop Sidebar Navigation (Burgundy 30% + Muted Gold Accent) -->
         <aside class="hidden lg:flex lg:fixed lg:inset-y-0 lg:w-56 flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/25 z-30">
             <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-[#C9A24B]/25 px-5 text-lg font-bold text-white">
-                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-md ring-1 ring-[#DFC57B]/50">CT</span>
-                <span class="tracking-tight">CargoTrace</span>
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-md ring-1 ring-[#C9A24B]">
+                    <x-icon name="penguin" class="h-6 w-6" />
+                </span>
+                <span class="tracking-tight">Jenyago</span>
             </a>
             <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
                 @php
@@ -430,8 +433,10 @@
         <aside id="mobileNavDrawer" class="lg:hidden fixed inset-y-0 left-0 z-[9999] flex w-72 max-w-[85vw] flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/30 shadow-2xl" aria-label="Mobile Navigation">
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-[#C9A24B]/25 px-4">
                 <a href="{{ route(auth()->user()->homeRouteName()) }}" onclick="closeMobileMenu()" class="flex items-center gap-2.5 text-lg font-bold text-white">
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#C9A24B] to-[#95772E] font-black text-[#430917] shadow-md ring-1 ring-[#DFC57B]/50">CT</span>
-                    <span class="tracking-tight">CargoTrace</span>
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-md ring-1 ring-[#C9A24B]">
+                        <x-icon name="penguin" class="h-6 w-6" />
+                    </span>
+                    <span class="tracking-tight">Jenyago</span>
                 </a>
                 <button type="button" id="btnCloseMobileMenu" onclick="closeMobileMenu()" aria-label="Tutup Menu"
                         class="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
@@ -687,7 +692,7 @@
                         </svg>
                     </button>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-[10px] sm:text-xs font-bold uppercase tracking-[.12em] sm:tracking-[.16em] text-[#7D1530]">CargoTrace · {{ __('messages.app_subtitle') }}</p>
+                        <p class="truncate text-[10px] sm:text-xs font-bold uppercase tracking-[.12em] sm:tracking-[.16em] text-[#7D1530]">Jenyago · {{ __('messages.app_subtitle') }}</p>
                         <h1 class="truncate text-base sm:text-xl font-black text-[#2A2A2A] tracking-tight">@yield('page-title', __('messages.nav.dashboard'))</h1>
                     </div>
                 </div>
@@ -779,8 +784,8 @@
             <footer class="mt-auto border-t-2 border-[#B8963E] bg-navy-950 px-4 py-4 text-xs text-white/90 md:px-8">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <span class="inline-block h-2 w-2 rounded-full bg-[#C9A24B]"></span>
-                        <span class="font-bold tracking-wide text-white">CargoTrace</span>
+                        <x-icon name="penguin" class="h-4 w-4 text-[#DFC57B]" />
+                        <span class="font-bold tracking-wide text-white">Jenyago</span>
                         <span class="text-white/70">· PT Mayora Indah Tbk Global Logistics Visibility Platform</span>
                     </div>
                     <div class="text-[11px] text-[#DFC57B] font-medium">
@@ -1260,8 +1265,8 @@
             ];
 
             globalGlobeInstance = Globe()(container)
-                .width(window.innerWidth)
-                .height(window.innerHeight)
+                .width(container.clientWidth || window.innerWidth)
+                .height(container.clientHeight || window.innerHeight)
                 .backgroundColor('rgba(0,0,0,0)')
                 .globeImageUrl('{{ asset('vendor/globe/earth-blue-marble.jpg') }}')
                 .backgroundImageUrl('{{ asset('vendor/globe/night-sky.png') }}')
@@ -1275,8 +1280,10 @@
                 .arcDashAnimateTime(2600)
                 .arcStroke(0.6);
 
-            globalGlobeInstance.pointOfView({ lat: 4, lng: 112, altitude: 2.1 });
+            globalGlobeInstance.pointOfView({ lat: 4, lng: 112, altitude: 2.1 }, 0);
             const controls = globalGlobeInstance.controls();
+            controls.target.set(0, 0, 0);
+            controls.update();
             controls.autoRotate = true;
             controls.autoRotateSpeed = 0.45;
             controls.enableZoom = false;
@@ -1285,11 +1292,18 @@
                 container.classList.add('is-ready');
             });
 
-            window.addEventListener('resize', () => {
-                if (globalGlobeInstance) {
-                    globalGlobeInstance.width(window.innerWidth).height(window.innerHeight);
-                }
-            });
+            const syncGlobalGlobeSize = () => {
+                if (!globalGlobeInstance) return;
+                const w = container.clientWidth || window.innerWidth;
+                const h = container.clientHeight || window.innerHeight;
+                globalGlobeInstance.width(w).height(h);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            };
+            window.addEventListener('resize', syncGlobalGlobeSize);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(syncGlobalGlobeSize).observe(container);
+            }
         }
 
         function ensureGlobalGlobe() {
