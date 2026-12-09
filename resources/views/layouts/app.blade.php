@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="light only">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('messages.app_title')) · {{ __('messages.app_subtitle') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/jenyagoo-logo.svg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -378,10 +379,10 @@
         <!-- Desktop Sidebar Navigation (Burgundy 30% + Muted Gold Accent) -->
         <aside class="hidden lg:flex lg:fixed lg:inset-y-0 lg:w-56 flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/25 z-30">
             <a href="{{ route(auth()->user()->homeRouteName()) }}" class="flex h-16 items-center gap-3 border-b border-[#C9A24B]/25 px-5 text-lg font-bold text-white">
-                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-md ring-1 ring-[#C9A24B]">
-                    <x-icon name="penguin" class="h-6 w-6" />
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] shadow-md ring-1 ring-[#C9A24B]">
+                    <img src="{{ asset('images/jenyagoo-logo.svg') }}" alt="JenyaGoo Logo" class="h-7 w-7 object-contain">
                 </span>
-                <span class="tracking-tight">Jenyago</span>
+                <span class="tracking-tight">JenyaGoo</span>
             </a>
             <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
                 @php
@@ -444,10 +445,10 @@
         <aside id="mobileNavDrawer" class="lg:hidden fixed inset-y-0 left-0 z-[9999] flex w-72 max-w-[85vw] flex-col bg-navy-900 text-rose-100/90 border-r border-[#C9A24B]/30 shadow-2xl" aria-label="Mobile Navigation">
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-[#C9A24B]/25 px-4">
                 <a href="{{ route(auth()->user()->homeRouteName()) }}" onclick="closeMobileMenu()" class="flex items-center gap-2.5 text-lg font-bold text-white">
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-md ring-1 ring-[#C9A24B]">
-                        <x-icon name="penguin" class="h-6 w-6" />
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] shadow-md ring-1 ring-[#C9A24B]">
+                        <img src="{{ asset('images/jenyagoo-logo.svg') }}" alt="JenyaGoo Logo" class="h-7 w-7 object-contain">
                     </span>
-                    <span class="tracking-tight">Jenyago</span>
+                    <span class="tracking-tight">JenyaGoo</span>
                 </a>
                 <button type="button" id="btnCloseMobileMenu" onclick="closeMobileMenu()" aria-label="Tutup Menu"
                         class="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
@@ -795,8 +796,8 @@
             <footer class="mt-auto border-t-2 border-[#B8963E] bg-navy-950 px-4 py-4 text-xs text-white/90 md:px-8">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <x-icon name="penguin" class="h-4 w-4 text-[#DFC57B]" />
-                        <span class="font-bold tracking-wide text-white">Jenyago</span>
+                        <img src="{{ asset('images/jenyagoo-logo.svg') }}" alt="JenyaGoo Logo" class="h-5 w-5 rounded bg-white/95 p-0.5 object-contain">
+                        <span class="font-bold tracking-wide text-white">JenyaGoo</span>
                         <span class="text-white/70">· PT Mayora Indah Tbk Global Logistics Visibility Platform</span>
                     </div>
                     <div class="text-[11px] text-[#DFC57B] font-medium">

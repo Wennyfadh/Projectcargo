@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light only">
-    <title>{{ __('messages.rbac.login_title') }} · Jenyago</title>
+    <title>{{ __('messages.rbac.login_title') }} · JenyaGoo</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/jenyagoo-logo.svg') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="{{ asset('vendor/globe/globe.gl.min.js') }}"></script>
     <script>
@@ -235,10 +236,10 @@
 
             <div class="relative flex items-center justify-between">
                 <a href="{{ route('login') }}" class="flex items-center gap-3 text-xl font-bold text-white">
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-lg ring-1 ring-[#C9A24B]">
-                        <x-icon name="penguin" class="h-7 w-7" />
+                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] shadow-lg ring-1 ring-[#C9A24B]">
+                        <img src="{{ asset('images/jenyagoo-logo.svg') }}" alt="JenyaGoo Logo" class="h-8 w-8 object-contain">
                     </span>
-                    <span class="tracking-tight">Jenyago</span>
+                    <span class="tracking-tight">JenyaGoo</span>
                 </a>
             </div>
 
@@ -296,10 +297,10 @@
         <section class="flex items-center justify-center p-5 pt-16 sm:p-10 lg:pt-10">
             <div class="w-full max-w-lg">
                 <a href="{{ route('login') }}" class="mobile-brand mb-6 flex items-center gap-3 text-lg font-bold text-[#5B0E20] lg:hidden">
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] text-[#430917] shadow-sm ring-1 ring-[#C9A24B]">
-                        <x-icon name="penguin" class="h-6 w-6" />
+                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#FFFDF9] to-[#F3E6E8] shadow-sm ring-1 ring-[#C9A24B]">
+                        <img src="{{ asset('images/jenyagoo-logo.svg') }}" alt="JenyaGoo Logo" class="h-7 w-7 object-contain">
                     </span>
-                    <span class="tracking-tight">Jenyago</span>
+                    <span class="tracking-tight">JenyaGoo</span>
                 </a>
 
                 <div class="auth-card rounded-2xl border border-[#E8DFE1] border-t-4 border-t-[#B8963E] bg-white p-6 shadow-xl shadow-stone-200/70 sm:p-8 transition-all duration-300">
