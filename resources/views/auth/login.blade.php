@@ -14,7 +14,25 @@
     <style>
         body {
             font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            transition: background-color 0.35s ease, color 0.35s ease;
+            transition: background-color 560ms cubic-bezier(0.22, 1, 0.36, 1), color 560ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.theme-transitioning,
+        body.theme-transitioning section,
+        body.theme-transitioning div,
+        body.theme-transitioning form,
+        body.theme-transitioning input,
+        body.theme-transitioning button,
+        body.theme-transitioning a,
+        body.theme-transitioning h1,
+        body.theme-transitioning h2,
+        body.theme-transitioning h3,
+        body.theme-transitioning p,
+        body.theme-transitioning span,
+        body.theme-transitioning label {
+            transition-property: background-color, color, border-color, box-shadow, opacity !important;
+            transition-duration: 560ms !important;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
 
         /* Galaxy & 3D Globe Mode */
@@ -28,8 +46,13 @@
             inset: 0;
             z-index: 0;
             opacity: 0;
+            visibility: hidden;
+            transform: scale(1.03);
             pointer-events: none;
-            transition: opacity 0.45s ease;
+            will-change: opacity, transform;
+            transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 600ms cubic-bezier(0.22, 1, 0.36, 1);
             background:
                 radial-gradient(circle at 36% 48%, rgba(14, 165, 233, 0.22) 0%, rgba(15, 23, 42, 0.45) 38%, rgba(2, 6, 17, 0.96) 76%),
                 radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
@@ -39,14 +62,40 @@
 
         body.theme-galaxy #galaxy-bg-layer {
             opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        #login-globe-container {
+            opacity: 0;
+            transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #login-globe-container.is-ready {
+            opacity: 0.95;
+        }
+
+        #theme-toggle-icon {
+            display: inline-block;
+            transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+        }
+
+        body.theme-transitioning #theme-toggle-icon {
+            transform: rotate(180deg) scale(1.12);
         }
 
         body.theme-galaxy .hero-panel {
             background: transparent !important;
         }
 
+        .hero-decor-ring {
+            transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         body.theme-galaxy .hero-decor-ring {
-            display: none;
+            opacity: 0;
+            transform: scale(1.06);
+            pointer-events: none;
         }
 
         body.theme-galaxy .auth-card {
@@ -160,7 +209,7 @@
     <!-- Fullscreen 3D Globe & Galaxy Background Layer (Active in Galaxy Mode) -->
     <div id="galaxy-bg-layer" aria-hidden="true">
         <canvas id="galaxy-stars-canvas" class="absolute inset-0 h-full w-full"></canvas>
-        <div id="login-globe-container" class="absolute inset-0 h-full w-full opacity-95"></div>
+        <div id="login-globe-container" class="absolute inset-0 h-full w-full"></div>
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020611]/80 via-transparent to-[#020611]/70"></div>
     </div>
 
@@ -522,6 +571,10 @@
             controls.autoRotateSpeed = 0.55;
             controls.enableZoom = false;
 
+            requestAnimationFrame(() => {
+                container.classList.add('is-ready');
+            });
+
             window.addEventListener('resize', () => {
                 if (loginGlobeInstance) {
                     loginGlobeInstance.width(window.innerWidth).height(window.innerHeight);
@@ -529,8 +582,19 @@
             });
         }
 
-        function applyLoginTheme(theme) {
+        let loginThemeTransitionTimer = null;
+        function applyLoginTheme(theme, options = {}) {
             const isGalaxy = theme === 'galaxy';
+            const animate = options.animate === true;
+
+            if (animate) {
+                document.body.classList.add('theme-transitioning');
+                if (loginThemeTransitionTimer) {
+                    clearTimeout(loginThemeTransitionTimer);
+                }
+                void document.body.offsetWidth;
+            }
+
             document.body.classList.toggle('theme-galaxy', isGalaxy);
             document.body.classList.toggle('theme-light', !isGalaxy);
 
@@ -552,14 +616,24 @@
                 toggleBtn.classList.remove('bg-slate-900/85', 'text-cyan-200', 'border-cyan-400/40');
             }
 
+            if (animate) {
+                loginThemeTransitionTimer = setTimeout(() => {
+                    document.body.classList.remove('theme-transitioning');
+                }, 620);
+            }
+
             try {
                 localStorage.setItem(LOGIN_THEME_KEY, isGalaxy ? 'galaxy' : 'light');
             } catch (e) {}
         }
 
+        let loginThemeLockUntil = 0;
         function toggleLoginTheme() {
+            const now = Date.now();
+            if (now < loginThemeLockUntil) return;
+            loginThemeLockUntil = now + 580;
             const isCurrentlyGalaxy = document.body.classList.contains('theme-galaxy');
-            applyLoginTheme(isCurrentlyGalaxy ? 'light' : 'galaxy');
+            applyLoginTheme(isCurrentlyGalaxy ? 'light' : 'galaxy', { animate: true });
         }
 
         function switchAuthTab(tab) {
@@ -604,7 +678,7 @@
             try {
                 saved = localStorage.getItem(LOGIN_THEME_KEY) || 'light';
             } catch (e) {}
-            applyLoginTheme(saved);
+            applyLoginTheme(saved, { animate: false });
         });
     </script>
 </body>

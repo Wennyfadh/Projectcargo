@@ -51,6 +51,45 @@
         }
 
         /* Global Galaxy & 3D Globe Mode */
+        body {
+            transition: background-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+                        color 560ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Synchronize smooth color/surface cross-fade across all UI cards, bars & inputs during theme toggle */
+        body.theme-transitioning,
+        body.theme-transitioning header,
+        body.theme-transitioning aside,
+        body.theme-transitioning footer,
+        body.theme-transitioning main,
+        body.theme-transitioning section,
+        body.theme-transitioning article,
+        body.theme-transitioning nav,
+        body.theme-transitioning div:not(.ct-map-layer):not(.marquee-track):not(.leaflet-pane):not(.leaflet-tile-pane):not(.leaflet-marker-pane):not(.leaflet-overlay-pane):not(.leaflet-map-pane),
+        body.theme-transitioning table,
+        body.theme-transitioning thead,
+        body.theme-transitioning tbody,
+        body.theme-transitioning tr,
+        body.theme-transitioning th,
+        body.theme-transitioning td,
+        body.theme-transitioning input,
+        body.theme-transitioning select,
+        body.theme-transitioning textarea,
+        body.theme-transitioning button,
+        body.theme-transitioning a,
+        body.theme-transitioning h1,
+        body.theme-transitioning h2,
+        body.theme-transitioning h3,
+        body.theme-transitioning h4,
+        body.theme-transitioning p,
+        body.theme-transitioning span:not(.animate-ping),
+        body.theme-transitioning label,
+        body.theme-transitioning li {
+            transition-property: background-color, color, border-color, box-shadow, opacity !important;
+            transition-duration: 560ms !important;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
         body.theme-galaxy {
             background-color: #020611 !important;
             color: #e2e8f0 !important;
@@ -61,8 +100,13 @@
             inset: 0;
             z-index: 0;
             opacity: 0;
+            visibility: hidden;
+            transform: scale(1.03);
             pointer-events: none;
-            transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+            transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 600ms cubic-bezier(0.22, 1, 0.36, 1);
             background:
                 radial-gradient(circle at 42% 45%, rgba(14, 165, 233, 0.2) 0%, rgba(15, 23, 42, 0.45) 42%, rgba(2, 6, 17, 0.96) 78%),
                 radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
@@ -72,6 +116,26 @@
 
         body.theme-galaxy #global-galaxy-bg-layer {
             opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        #global-galaxy-globe {
+            opacity: 0;
+            transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #global-galaxy-globe.is-ready {
+            opacity: 0.9;
+        }
+
+        #global-theme-icon {
+            display: inline-block;
+            transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+        }
+
+        body.theme-transitioning #global-theme-icon {
+            transform: rotate(180deg) scale(1.12);
         }
 
         body.theme-galaxy aside {
@@ -208,7 +272,7 @@
     <!-- Global Fullscreen 3D Globe & Galaxy Background Layer -->
     <div id="global-galaxy-bg-layer" aria-hidden="true">
         <canvas id="global-galaxy-stars" class="absolute inset-0 h-full w-full"></canvas>
-        <div id="global-galaxy-globe" class="absolute inset-0 h-full w-full opacity-90"></div>
+        <div id="global-galaxy-globe" class="absolute inset-0 h-full w-full"></div>
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#020611]/70 via-transparent to-[#020611]/75"></div>
     </div>
 
@@ -1002,6 +1066,10 @@
             controls.autoRotateSpeed = 0.45;
             controls.enableZoom = false;
 
+            requestAnimationFrame(() => {
+                container.classList.add('is-ready');
+            });
+
             window.addEventListener('resize', () => {
                 if (globalGlobeInstance) {
                     globalGlobeInstance.width(window.innerWidth).height(window.innerHeight);
@@ -1022,8 +1090,20 @@
             document.head.appendChild(script);
         }
 
-        function applyGlobalTheme(theme) {
+        let globalThemeTransitionTimer = null;
+        function applyGlobalTheme(theme, options = {}) {
             const isGalaxy = theme === 'galaxy';
+            const animate = options.animate === true;
+
+            if (animate) {
+                document.body.classList.add('theme-transitioning');
+                if (globalThemeTransitionTimer) {
+                    clearTimeout(globalThemeTransitionTimer);
+                }
+                // Force style recalc before toggling target theme class so all surfaces interpolate cleanly
+                void document.body.offsetWidth;
+            }
+
             document.body.classList.toggle('theme-galaxy', isGalaxy);
             document.body.classList.toggle('theme-light', !isGalaxy);
 
@@ -1050,6 +1130,12 @@
                 ensureGlobalGlobe();
             }
 
+            if (animate) {
+                globalThemeTransitionTimer = setTimeout(() => {
+                    document.body.classList.remove('theme-transitioning');
+                }, 620);
+            }
+
             try {
                 localStorage.setItem(GLOBAL_THEME_KEY, isGalaxy ? 'galaxy' : 'light');
             } catch (e) {}
@@ -1059,9 +1145,9 @@
         function toggleGlobalTheme() {
             const now = Date.now();
             if (now < globalThemeLockUntil) return;
-            globalThemeLockUntil = now + 500;
+            globalThemeLockUntil = now + 580;
             const isGalaxy = document.body.classList.contains('theme-galaxy');
-            applyGlobalTheme(isGalaxy ? 'light' : 'galaxy');
+            applyGlobalTheme(isGalaxy ? 'light' : 'galaxy', { animate: true });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1069,7 +1155,7 @@
             try {
                 saved = localStorage.getItem(GLOBAL_THEME_KEY) || 'light';
             } catch (e) {}
-            applyGlobalTheme(saved);
+            applyGlobalTheme(saved, { animate: false });
         });
     </script>
     @stack('scripts')
