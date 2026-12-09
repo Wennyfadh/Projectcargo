@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('messages.app_title')) · {{ __('messages.app_subtitle') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -301,9 +302,19 @@
             color: #f8fafc !important;
         }
 
+        :root {
+            color-scheme: light only;
+        }
+
         html, body {
             overflow-x: clip;
             max-width: 100%;
+        }
+
+        /* Prevent mobile browser Force Dark Mode from inverting the Jenyago penguin logo */
+        aside a span.rounded-xl,
+        aside a span.rounded-xl svg {
+            forced-color-adjust: none;
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }

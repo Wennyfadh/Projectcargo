@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
     <title>{{ __('messages.rbac.login_title') }} · Jenyago</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="{{ asset('vendor/globe/globe.gl.min.js') }}"></script>
@@ -12,6 +13,10 @@
         }
     </script>
     <style>
+        :root {
+            color-scheme: light only;
+        }
+
         body {
             font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             transition: background-color 560ms cubic-bezier(0.22, 1, 0.36, 1), color 560ms cubic-bezier(0.22, 1, 0.36, 1);
