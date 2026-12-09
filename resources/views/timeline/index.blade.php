@@ -112,9 +112,11 @@
                         </button>
                     </div>
                 </div>
-                <div id="tlMap2D" class="h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-200"></div>
-                <div id="tlGlobe3D" class="hidden h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a] relative">
-                    <div id="tlGlobeMount" class="absolute inset-0 w-full h-full"></div>
+                <div class="ct-map-stage h-72 md:h-80 w-full rounded-xl">
+                    <div id="tlMap2D" class="ct-map-layer ct-map-layer-active h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-200"></div>
+                    <div id="tlGlobe3D" class="ct-map-layer ct-map-layer-inactive h-72 md:h-80 w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
+                        <div id="tlGlobeMount" class="absolute inset-0 w-full h-full"></div>
+                    </div>
                 </div>
             </section>
 
@@ -384,18 +386,24 @@
 
     tlMap.fitBounds([tlOrigin, tlDest2D], { padding: [36, 36] });
 
-    // 2. 3D Globe Toggle
+    // 2. 3D Globe Toggle with Smooth Cross-Fade & Bidirectional Camera Sync
     let tlGlobe = null;
+    let tlCurrentMode = '2D';
     window.switchTimelineMapView = function(mode) {
+        const was3D = (tlCurrentMode === '3D');
+        const going3D = (mode === '3D');
+        if (was3D !== going3D && typeof window.ctAcquireViewLock === 'function' && !window.ctAcquireViewLock('tl_map', 520)) {
+            return;
+        }
+        tlCurrentMode = mode;
+
         const el2d = document.getElementById('tlMap2D');
         const el3d = document.getElementById('tlGlobe3D');
         const b2d = document.getElementById('btnTlMap2D');
         const bSat = document.getElementById('btnTlMapSat');
         const b3d = document.getElementById('btnTlMap3D');
 
-        if (mode === '3D') {
-            el2d.classList.add('hidden');
-            el3d.classList.remove('hidden');
+        if (going3D) {
             b3d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
             b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
             if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
@@ -423,11 +431,6 @@
                     .pointColor('color')
                     .pointRadius('radius');
 
-                tlGlobe.pointOfView({
-                    lat: (tlOrigin[0] + tlDest[0]) / 2,
-                    lng: (tlOrigin[1] + tlDest[1]) / 2,
-                    altitude: 2.0
-                }, 0);
                 if (tlGlobe.controls) {
                     tlGlobe.controls().minDistance = 104;
                     tlGlobe.controls().maxDistance = 520;
@@ -435,10 +438,17 @@
                 }
                 applyCargoTraceGlobeLabels(tlGlobe);
             }
+            if (tlGlobe && !was3D && typeof window.ctSyncCamera2Dto3D === 'function') {
+                window.ctSyncCamera2Dto3D(tlMap, tlGlobe, 550);
+            }
+            window.ctCrossFadeMapLayers(el3d, el2d, () => {
+                if (tlGlobe) {
+                    const mount = document.getElementById('tlGlobeMount');
+                    if (mount) tlGlobe.width(mount.clientWidth || 700).height(mount.clientHeight || 320);
+                }
+            });
         } else {
             const isSat = mode === 'SATELLITE';
-            el3d.classList.add('hidden');
-            el2d.classList.remove('hidden');
             if (isSat) {
                 if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-bold bg-indigo-950 text-cyan-300 shadow-xs transition cursor-pointer';
                 b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
@@ -454,7 +464,13 @@
                 if (!tlMap.hasLayer(tlStreetTiles) && !tlMap.hasLayer(tlOsmTiles)) tlStreetTiles.addTo(tlMap);
             }
             b3d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-            setTimeout(() => tlMap.invalidateSize(), 100);
+
+            if (was3D && tlGlobe && typeof window.ctSyncCamera3Dto2D === 'function') {
+                window.ctSyncCamera3Dto2D(tlGlobe, tlMap);
+            }
+            window.ctCrossFadeMapLayers(el2d, el3d, () => {
+                tlMap.invalidateSize(true);
+            });
         }
     };
 

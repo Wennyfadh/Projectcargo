@@ -307,4 +307,100 @@
             .labelAltitude(0.01)
             .labelResolution(2);
     };
+
+    // Smooth 2D <-> 3D Cross-Fade & Bidirectional Camera Sync Helpers
+    (function injectMapTransitionStyles() {
+        if (document.getElementById('ct-map-transition-css')) return;
+        const style = document.createElement('style');
+        style.id = 'ct-map-transition-css';
+        style.textContent = `
+            .ct-map-stage {
+                position: relative;
+                overflow: hidden;
+                border-radius: 0.75rem;
+            }
+            .ct-map-layer {
+                transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+                will-change: opacity, transform;
+            }
+            .ct-map-layer-inactive {
+                position: absolute !important;
+                inset: 0 !important;
+                opacity: 0 !important;
+                transform: scale(0.985) !important;
+                pointer-events: none !important;
+                z-index: 1 !important;
+            }
+            .ct-map-layer-active {
+                position: relative !important;
+                opacity: 1 !important;
+                transform: scale(1) !important;
+                pointer-events: auto !important;
+                z-index: 2 !important;
+            }
+        `;
+        document.head.appendChild(style);
+    })();
+
+    window.__ctViewLocks = window.__ctViewLocks || {};
+
+    window.ctAcquireViewLock = function(key, durationMs = 520) {
+        const now = Date.now();
+        if (window.__ctViewLocks[key] && now < window.__ctViewLocks[key]) {
+            return false;
+        }
+        window.__ctViewLocks[key] = now + durationMs;
+        return true;
+    };
+
+    window.ctCrossFadeMapLayers = function(showEl, hideEl, onSettled) {
+        if (showEl) {
+            showEl.classList.remove('hidden', 'ct-map-layer-inactive');
+            showEl.classList.add('ct-map-layer', 'ct-map-layer-active');
+        }
+        if (hideEl) {
+            hideEl.classList.remove('hidden', 'ct-map-layer-active');
+            hideEl.classList.add('ct-map-layer', 'ct-map-layer-inactive');
+        }
+        if (typeof onSettled === 'function') {
+            requestAnimationFrame(() => onSettled());
+            setTimeout(onSettled, 540);
+        }
+    };
+
+    window.ctNormalizeLng = function(lng) {
+        let x = Number(lng) || 0;
+        while (x > 180) x -= 360;
+        while (x < -180) x += 360;
+        return x;
+    };
+
+    window.ctZoomToAltitude = function(zoom) {
+        const z = Number(zoom) || 3;
+        return Math.max(0.22, Math.min(2.5, 5.2 / Math.pow(2, z - 1)));
+    };
+
+    window.ctAltitudeToZoom = function(alt) {
+        const a = Math.max(0.18, Number(alt) || 2.1);
+        return Math.max(2, Math.min(18, Math.round(1 + Math.log2(5.2 / a))));
+    };
+
+    window.ctSyncCamera2Dto3D = function(leafletMap, globe, animateMs = 550) {
+        if (!leafletMap || !globe || typeof globe.pointOfView !== 'function') return;
+        const c = leafletMap.getCenter();
+        const z = leafletMap.getZoom();
+        globe.pointOfView({
+            lat: Math.max(-75, Math.min(75, c.lat)),
+            lng: window.ctNormalizeLng(c.lng),
+            altitude: window.ctZoomToAltitude(z)
+        }, animateMs);
+    };
+
+    window.ctSyncCamera3Dto2D = function(globe, leafletMap) {
+        if (!globe || !leafletMap || typeof globe.pointOfView !== 'function') return;
+        const pov = globe.pointOfView();
+        if (!pov || !Number.isFinite(pov.lat) || !Number.isFinite(pov.lng)) return;
+        const z = window.ctAltitudeToZoom(pov.altitude);
+        leafletMap.setView([Math.max(-75, Math.min(75, pov.lat)), window.ctNormalizeLng(pov.lng)], z, { animate: false });
+    };
 </script>

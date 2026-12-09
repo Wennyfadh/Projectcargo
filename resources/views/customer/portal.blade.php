@@ -112,12 +112,12 @@
             </div>
         </div>
 
-        <div class="relative">
+        <div class="ct-map-stage h-96 md:h-[440px] w-full rounded-xl">
             <!-- 2D Leaflet Map -->
-            <div id="custMap2D" class="h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-200"></div>
+            <div id="custMap2D" class="ct-map-layer ct-map-layer-active h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-200"></div>
 
             <!-- 3D Globe Container -->
-            <div id="custGlobe3D" class="hidden h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a] relative">
+            <div id="custGlobe3D" class="ct-map-layer ct-map-layer-inactive h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
                 <div id="custGlobeMount" class="absolute inset-0 w-full h-full z-0"></div>
 
                 <!-- Top-right Globe Controls -->
@@ -486,7 +486,11 @@
                         <a href="${r.tracking_url}" class="font-bold text-slate-600 hover:underline">⌖ Live Track</a>
                     </div>
                 </div>
-            `).addTo(custLayerGroup);
+            `).on('click', () => { custSelectedId = r.id; }).addTo(custLayerGroup);
+
+            if (custSelectedId === r.id) {
+                setTimeout(() => marker.openPopup(), 120);
+            }
 
             cust2DItems.push({ r, traj, marker, baseT, speed: r.transport_mode === 'AIR' ? 0.00004 : 0.00002 });
         });
@@ -498,7 +502,7 @@
         if (cust2DAnim) cancelAnimationFrame(cust2DAnim);
         const t0 = performance.now();
         function tick2D(now) {
-            if (custViewMode !== '2D') return;
+            if (custViewMode === '3D') return;
             const elapsed = now - t0;
             cust2DItems.forEach(item => {
                 if (item.r.is_delivered || item.r.is_pending) return;
@@ -635,6 +639,7 @@
 
     window.openCustGlobeCard = function(r) {
         if (!r) return;
+        custSelectedId = r.id;
         const pal = getModePalette(r.transport_mode);
         document.getElementById('cgModeIcon').textContent = pal.icon;
         document.getElementById('cgCarrier').textContent = r.carrier;
@@ -650,6 +655,7 @@
     };
 
     window.closeCustGlobeCard = function() {
+        custSelectedId = null;
         document.getElementById('custGlobeCard').classList.add('hidden');
     };
 
@@ -676,6 +682,12 @@
     };
 
     window.switchCustomerMapView = function(mode) {
+        const was3D = (custViewMode === '3D');
+        const going3D = (mode === '3D');
+        if (was3D !== going3D && typeof window.ctAcquireViewLock === 'function' && !window.ctAcquireViewLock('cust_map', 520)) {
+            return;
+        }
+
         custViewMode = mode;
         const el2d = document.getElementById('custMap2D');
         const el3d = document.getElementById('custGlobe3D');
@@ -683,9 +695,7 @@
         const bSat = document.getElementById('btnCustMapSat');
         const b3d = document.getElementById('btnCustMap3D');
 
-        if (mode === '3D') {
-            el2d.classList.add('hidden');
-            el3d.classList.remove('hidden');
+        if (going3D) {
             b3d.className = 'rounded-lg px-3 py-1 font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
             b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
             if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
@@ -705,14 +715,25 @@
                 custGlobe.controls().minDistance = 104;
                 custGlobe.controls().maxDistance = 520;
                 custGlobe.controls().zoomSpeed = 1.25;
-                custGlobe.pointOfView({ lat: 5, lng: 112, altitude: 2.1 }, 0);
                 applyCargoTraceGlobeLabels(custGlobe);
             }
+            if (custGlobe && typeof window.ctSyncCamera2Dto3D === 'function' && !was3D) {
+                window.ctSyncCamera2Dto3D(custMap, custGlobe, 550);
+            }
             renderCustomer3DGlobe();
+            if (custSelectedId !== null) {
+                const selR = custRoutes.find(r => r.id === custSelectedId);
+                if (selR) openCustGlobeCard(selR);
+            }
+
+            window.ctCrossFadeMapLayers(el3d, el2d, () => {
+                if (custGlobe) {
+                    const mount = document.getElementById('custGlobeMount');
+                    if (mount) custGlobe.width(mount.clientWidth || 800).height(mount.clientHeight || 440);
+                }
+            });
         } else {
             const isSat = mode === 'SATELLITE';
-            el3d.classList.add('hidden');
-            el2d.classList.remove('hidden');
             if (isSat) {
                 if (bSat) bSat.className = 'rounded-lg px-3 py-1 font-bold bg-indigo-950 text-cyan-300 shadow-xs transition cursor-pointer';
                 b2d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
@@ -728,8 +749,15 @@
                 if (!custMap.hasLayer(custStreetTiles) && !custMap.hasLayer(custOsmTiles)) custStreetTiles.addTo(custMap);
             }
             b3d.className = 'rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+
+            if (was3D && custGlobe && typeof window.ctSyncCamera3Dto2D === 'function') {
+                window.ctSyncCamera3Dto2D(custGlobe, custMap);
+            }
+
+            window.ctCrossFadeMapLayers(el2d, el3d, () => {
+                custMap.invalidateSize(true);
+            });
             renderCustomer2DMap(false);
-            setTimeout(() => custMap.invalidateSize(), 100);
         }
     };
 

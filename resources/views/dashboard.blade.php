@@ -244,12 +244,12 @@
                     </span>
                 </div>
             </div>
-            <div class="relative">
+            <div class="ct-map-stage h-96 md:h-[440px] w-full rounded-xl">
                 <!-- 2D Leaflet Flat Map -->
-                <div id="shipmentMap" class="h-96 md:h-[440px] overflow-hidden rounded-xl border border-slate-200"></div>
+                <div id="shipmentMap" class="ct-map-layer ct-map-layer-active h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-200"></div>
 
                 <!-- 3D Globe Container (Globe.gl) -->
-                <div id="globe3dContainer" class="hidden h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a] relative">
+                <div id="globe3dContainer" class="ct-map-layer ct-map-layer-inactive h-96 md:h-[440px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#040d1a]">
                     <!-- Dedicated WebGL Canvas Mount (Globe.gl renders strictly inside here) -->
                     <div id="globeCanvasMount" class="absolute inset-0 w-full h-full z-0"></div>
 
@@ -1028,6 +1028,7 @@
             if (!willBeActive) {
                 // Deselect / toggle off
                 active2DShipmentId = null;
+                selectedShipmentId = null;
                 allShipmentItems.forEach(item => {
                     const baseWeight = item.mode === 'ROAD' ? 4.0 : (item.mode === 'AIR' ? 2.8 : 3.5);
                     const baseOpacity = item.mode === 'ROAD' ? 0.9 : (item.mode === 'AIR' ? 0.85 : 0.85);
@@ -1043,6 +1044,7 @@
             }
 
             active2DShipmentId = pointId;
+            selectedShipmentId = pointId;
             allShipmentItems.forEach(item => {
                 const isActive = item.point.id === pointId;
                 item.polyLines.forEach(pl => {
@@ -1401,6 +1403,12 @@
         const recenter2DBtn = document.getElementById('btnRecenterDash');
 
         window.switchDashboardView = function(view) {
+            const was3D = (currentViewMode === '3D');
+            const going3D = (view === '3D');
+            if (was3D !== going3D && typeof window.ctAcquireViewLock === 'function' && !window.ctAcquireViewLock('dash_map', 520)) {
+                return;
+            }
+
             currentViewMode = view;
             try {
                 localStorage.setItem('cargotrace_dashboard_view', view);
@@ -1410,13 +1418,11 @@
             const btnSat = document.getElementById('btnDashMapSat');
             const btn3D = document.getElementById('btnDashMap3D');
 
-            if (view === '3D') {
+            if (going3D) {
                 btn3D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold bg-navy-950 text-cyan-300 shadow-xs transition cursor-pointer';
                 btn2D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
                 if (btnSat) btnSat.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-                map2DContainer.classList.add('hidden');
                 if (recenter2DBtn) recenter2DBtn.classList.add('hidden');
-                globeContainer.classList.remove('hidden');
 
                 if (animFrame2D) {
                     cancelAnimationFrame(animFrame2D);
@@ -1431,6 +1437,20 @@
                     updateGlobeData(currentFilterMode || 'ALL');
                     startVehicleAnimationLoop();
                 }
+
+                // Bidirectional camera & selection sync (2D -> 3D)
+                if (typeof window.ctSyncCamera2Dto3D === 'function' && !was3D) {
+                    window.ctSyncCamera2Dto3D(map, globeInstance, 550);
+                }
+                if (selectedShipmentId !== null) {
+                    const selPt = routePoints.find(p => p.id === selectedShipmentId);
+                    if (selPt) {
+                        showGlobeShipmentCard(selPt);
+                        updateGlobeData(currentFilterMode || 'ALL');
+                    }
+                }
+
+                window.ctCrossFadeMapLayers(globeContainer, map2DContainer, () => resizeGlobe());
             } else {
                 const isSat = view === 'SATELLITE';
                 if (isSat) {
@@ -1457,21 +1477,32 @@
                     }
                 }
 
-                globeContainer.classList.add('hidden');
-                map2DContainer.classList.remove('hidden');
+                if (was3D && globeInstance && typeof window.ctSyncCamera3Dto2D === 'function') {
+                    window.ctSyncCamera3Dto2D(globeInstance, map);
+                }
+
                 if (recenter2DBtn) recenter2DBtn.classList.remove('hidden');
 
-                if (globeInstance) {
-                    globeInstance.pauseAnimation();
-                }
+                window.ctCrossFadeMapLayers(map2DContainer, globeContainer, () => {
+                    map.invalidateSize(true);
+                });
+
+                setTimeout(() => {
+                    if (globeInstance && currentViewMode !== '3D') {
+                        globeInstance.pauseAnimation();
+                    }
+                }, 540);
+
                 if (vehicleAnimFrame) {
                     cancelAnimationFrame(vehicleAnimFrame);
                     vehicleAnimFrame = null;
                 }
                 start2DVehicleAnimationLoop();
-                setTimeout(() => {
-                    map.invalidateSize();
-                }, 100);
+
+                if (selectedShipmentId !== null && was3D) {
+                    const keepId = selectedShipmentId;
+                    setTimeout(() => highlight2DRoute(keepId, true), 120);
+                }
             }
         };
 
@@ -1621,6 +1652,9 @@
 
         window.closeGlobeShipmentCard = function() {
             selectedShipmentId = null;
+            if (active2DShipmentId !== null) {
+                highlight2DRoute(active2DShipmentId, false);
+            }
             const card = document.getElementById('globeShipmentCard');
             if (card) card.classList.add('hidden');
             if (globeInstance) {

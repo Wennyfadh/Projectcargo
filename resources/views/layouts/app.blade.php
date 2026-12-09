@@ -62,7 +62,7 @@
             z-index: 0;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s ease;
+            transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1);
             background:
                 radial-gradient(circle at 42% 45%, rgba(14, 165, 233, 0.2) 0%, rgba(15, 23, 42, 0.45) 42%, rgba(2, 6, 17, 0.96) 78%),
                 radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
@@ -1055,7 +1055,11 @@
             } catch (e) {}
         }
 
+        let globalThemeLockUntil = 0;
         function toggleGlobalTheme() {
+            const now = Date.now();
+            if (now < globalThemeLockUntil) return;
+            globalThemeLockUntil = now + 500;
             const isGalaxy = document.body.classList.contains('theme-galaxy');
             applyGlobalTheme(isGalaxy ? 'light' : 'galaxy');
         }

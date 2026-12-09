@@ -392,12 +392,12 @@
         </div>
 
         <!-- The Map Container (2D Leaflet and 3D Globe) -->
-        <div class="relative">
+        <div class="ct-map-stage min-h-[540px] w-full rounded-b-2xl">
             <!-- 2D Leaflet Map -->
-            <div id="liveTrackingMap"></div>
+            <div id="liveTrackingMap" class="ct-map-layer ct-map-layer-active"></div>
 
             <!-- 3D Globe Container (Globe.gl) -->
-            <div id="liveTrackingGlobeContainer" class="hidden min-h-[540px] w-full overflow-hidden rounded-b-2xl bg-[#040d1a] relative">
+            <div id="liveTrackingGlobeContainer" class="ct-map-layer ct-map-layer-inactive min-h-[540px] w-full overflow-hidden rounded-b-2xl bg-[#040d1a]">
                 <!-- Dedicated WebGL Canvas Mount -->
                 <div id="detailGlobeCanvasMount" class="absolute inset-0 w-full h-full z-0"></div>
 
@@ -1243,30 +1243,40 @@
         const recenterDetailBtn = document.getElementById('btnRecenter');
 
         window.switchDetailMapView = function(mode) {
+            const was3D = (detailViewMode === '3D');
+            const going3D = (mode === '3D');
+            if (was3D !== going3D && typeof window.ctAcquireViewLock === 'function' && !window.ctAcquireViewLock('detail_map', 520)) {
+                return;
+            }
+
             detailViewMode = mode;
             const btn2D = document.getElementById('btnDetailMap2D');
             const btnSat = document.getElementById('btnDetailMapSat');
             const btn3D = document.getElementById('btnDetailMap3D');
             const map2dLegend = document.getElementById('map2dLegend');
 
-            if (mode === '3D') {
+            if (going3D) {
                 btn3D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-bold bg-navy-900 text-cyan-300 shadow-xs transition cursor-pointer';
                 btn2D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
                 if (btnSat) btnSat.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-                detailMap2DContainer.classList.add('hidden');
                 if (recenterDetailBtn) recenterDetailBtn.classList.add('hidden');
                 if (map2dLegend) {
                     map2dLegend.classList.add('hidden');
                     map2dLegend.style.display = 'none';
                 }
-                detailGlobeContainer.classList.remove('hidden');
 
                 if (!detailGlobeInstance) {
                     initDetailGlobe3D();
                 } else {
                     detailGlobeInstance.resumeAnimation();
                     resizeDetailGlobe();
+                    updateDetailGlobeData(currentActiveMode);
                 }
+
+                if (!was3D && detailGlobeInstance && typeof window.ctSyncCamera2Dto3D === 'function') {
+                    window.ctSyncCamera2Dto3D(map, detailGlobeInstance, 550);
+                }
+                window.ctCrossFadeMapLayers(detailGlobeContainer, detailMap2DContainer, () => resizeDetailGlobe());
             } else {
                 const isSat = mode === 'SATELLITE';
                 if (isSat) {
@@ -1285,20 +1295,24 @@
                     if (!map.hasLayer(streetLayer) && !map.hasLayer(osmLayer) && !map.hasLayer(voyagerLayer)) streetLayer.addTo(map);
                 }
                 btn3D.className = 'map-view-btn flex items-center gap-1.5 rounded-lg px-3 py-1 font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-                detailGlobeContainer.classList.add('hidden');
-                detailMap2DContainer.classList.remove('hidden');
+
+                if (was3D && detailGlobeInstance && typeof window.ctSyncCamera3Dto2D === 'function') {
+                    window.ctSyncCamera3Dto2D(detailGlobeInstance, map);
+                }
                 if (recenterDetailBtn) recenterDetailBtn.classList.remove('hidden');
                 if (map2dLegend) {
                     map2dLegend.classList.remove('hidden');
                     map2dLegend.style.display = '';
                 }
 
-                if (detailGlobeInstance) {
-                    detailGlobeInstance.pauseAnimation();
-                }
+                window.ctCrossFadeMapLayers(detailMap2DContainer, detailGlobeContainer, () => {
+                    map.invalidateSize(true);
+                });
                 setTimeout(() => {
-                    map.invalidateSize();
-                }, 100);
+                    if (detailGlobeInstance && detailViewMode !== '3D') {
+                        detailGlobeInstance.pauseAnimation();
+                    }
+                }, 540);
             }
         };
 
