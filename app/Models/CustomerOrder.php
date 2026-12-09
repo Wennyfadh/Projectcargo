@@ -14,6 +14,11 @@ class CustomerOrder extends Model
     public const STATUS_APPROVED = 'approved';
     public const STATUS_REJECTED = 'rejected';
 
+    public const PAYMENT_QRIS = 'QRIS';
+    public const PAYMENT_VA = 'VIRTUAL_ACCOUNT';
+    public const PAYMENT_STATUS_UNPAID = 'unpaid';
+    public const PAYMENT_STATUS_PAID = 'paid';
+
     protected $fillable = [
         'order_number',
         'customer_id',
@@ -23,6 +28,16 @@ class CustomerOrder extends Model
         'quantity',
         'gross_weight_kg',
         'preferred_transport_mode',
+        'unit_price_idr',
+        'items_subtotal_idr',
+        'shipping_cost_idr',
+        'shipping_distance_km',
+        'total_amount_idr',
+        'payment_method',
+        'payment_channel',
+        'payment_code',
+        'payment_status',
+        'paid_at',
         'customer_notes',
         'status',
         'reviewed_by',
@@ -36,6 +51,12 @@ class CustomerOrder extends Model
         return [
             'quantity' => 'integer',
             'gross_weight_kg' => 'float',
+            'unit_price_idr' => 'float',
+            'items_subtotal_idr' => 'float',
+            'shipping_cost_idr' => 'float',
+            'shipping_distance_km' => 'float',
+            'total_amount_idr' => 'float',
+            'paid_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
     }

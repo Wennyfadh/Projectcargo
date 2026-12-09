@@ -29,9 +29,10 @@
                         <th class="px-5 py-3.5">No. Pesanan</th>
                         <th class="px-5 py-3.5">Produk & Kuantitas</th>
                         <th class="px-5 py-3.5">Tujuan & Moda</th>
+                        <th class="px-5 py-3.5">Total Tagihan & Pembayaran</th>
                         <th class="px-5 py-3.5">Status Penyaringan</th>
                         <th class="px-5 py-3.5">Catatan Tim Mayora</th>
-                        <th class="px-5 py-3.5 text-right">Lacak Paket</th>
+                        <th class="px-5 py-3.5 text-right">Nota &amp; Lacak</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -49,6 +50,21 @@
                                 <div class="font-semibold text-slate-800">{{ $order->destination?->name }}</div>
                                 <div class="text-slate-500">{{ $order->preferred_transport_mode }}</div>
                             </td>
+                            <td class="whitespace-nowrap px-5 py-4 text-xs">
+                                <div class="font-mono-numbers font-bold text-slate-900">
+                                    Rp {{ number_format((float) $order->total_amount_idr, 0, ',', '.') }}
+                                </div>
+                                <div class="mt-0.5 flex items-center gap-1.5">
+                                    <span class="text-[11px] font-semibold text-slate-500">
+                                        {{ $order->payment_method === 'VIRTUAL_ACCOUNT' ? 'VA ' . ($order->payment_channel ?? 'BCA') : 'QRIS' }}
+                                    </span>
+                                    @if($order->payment_status === 'paid')
+                                        <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">LUNAS</span>
+                                    @else
+                                        <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">BELUM BAYAR</span>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="whitespace-nowrap px-5 py-4">
                                 @if($order->status === 'pending_review')
                                     <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800"><x-icon name="hourglass" class="h-3.5 w-3.5" /> {{ __('messages.orders_page.status_pending_review') }}</span>
@@ -65,22 +81,23 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-5 py-4 text-right">
-                                @if($order->shipment)
-                                    <div class="inline-flex items-center gap-1.5">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <a href="{{ route('customer.orders.nota', $order) }}" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100">
+                                        🧾 Nota
+                                    </a>
+                                    @if($order->shipment)
                                         <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
                                             <x-icon name="clock" class="h-3.5 w-3.5" /> Timeline
                                         </a>
                                         <a href="{{ route('tracking.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
                                             <x-icon name="crosshair" class="h-3.5 w-3.5" /> Peta
                                         </a>
-                                    </div>
-                                @else
-                                    <span class="text-xs text-slate-400">Belum aktif</span>
-                                @endif
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">{{ __('messages.orders_page.no_orders') }}</td></tr>
+                        <tr><td colspan="7" class="px-5 py-12 text-center text-slate-500">{{ __('messages.orders_page.no_orders') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

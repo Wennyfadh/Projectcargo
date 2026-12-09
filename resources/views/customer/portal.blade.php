@@ -215,13 +215,16 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-right">
-                                @if($order->shipment)
-                                    <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
-                                        <x-icon name="clock" class="h-3.5 w-3.5" /> {{ $order->shipment->shipment_number }}
+                                <div class="inline-flex items-center gap-1.5">
+                                    <a href="{{ route('customer.orders.nota', $order) }}" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100">
+                                        🧾 Nota
                                     </a>
-                                @else
-                                    <span class="text-xs text-slate-400">—</span>
-                                @endif
+                                    @if($order->shipment)
+                                        <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">
+                                            <x-icon name="clock" class="h-3.5 w-3.5" /> {{ $order->shipment->shipment_number }}
+                                        </a>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

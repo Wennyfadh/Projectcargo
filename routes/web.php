@@ -48,6 +48,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders', [CustomerPortalController::class, 'ordersIndex'])->name('orders.index');
         Route::get('/orders/create', [CustomerPortalController::class, 'ordersCreate'])->name('orders.create');
         Route::post('/orders', [CustomerPortalController::class, 'ordersStore'])->name('orders.store');
+        Route::get('/orders/{order}/nota', [CustomerPortalController::class, 'orderNota'])->name('orders.nota');
+        Route::post('/orders/{order}/pay', [CustomerPortalController::class, 'orderPay'])->name('orders.pay');
         Route::get('/profile', [CustomerPortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [CustomerPortalController::class, 'profileUpdate'])->name('profile.update');
     });

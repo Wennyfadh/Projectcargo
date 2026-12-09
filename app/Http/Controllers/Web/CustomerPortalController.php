@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\CustomerOrder;
 use App\Models\Location;
 use App\Models\Shipment;
+use App\Services\OrderPricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -145,18 +146,12 @@ class CustomerPortalController extends Controller
             ->orderBy('name')
             ->get();
 
-        $productPresets = [
-            ['sku' => 'KPK-100-POUCH', 'name' => 'Kopiko Real Coffee Candy 100g Pouch'],
-            ['sku' => 'BNG-20-BOX', 'name' => 'Beng-Beng 4-in-1 Chocolate Wafer 20g'],
-            ['sku' => 'AST-330-TIN', 'name' => 'Astor Chocolate Wafer Stick 330g Tin'],
-            ['sku' => 'TRB-CAP-20S', 'name' => 'Torabika Cappuccino Instant Coffee'],
-            ['sku' => 'DNS-454-TIN', 'name' => 'Danisa Traditional Butter Cookies 454g Tin'],
-        ];
+        $productPresets = OrderPricingService::productCatalog();
 
         return view('customer.orders.create', compact('destinations', 'productPresets'));
     }
 
-    public function ordersStore(Request $request): RedirectResponse
+    public function ordersStore(Request $request, OrderPricingService $pricingService): RedirectResponse
     {
         $validated = $request->validate([
             'destination_location_id' => ['required', 'exists:locations,id'],
@@ -165,12 +160,29 @@ class CustomerPortalController extends Controller
             'quantity' => ['required', 'integer', 'min:10'],
             'gross_weight_kg' => ['required', 'numeric', 'min:10'],
             'preferred_transport_mode' => ['required', 'in:SEA,ROAD'],
+            'payment_method' => ['required', 'in:QRIS,VIRTUAL_ACCOUNT'],
+            'payment_channel' => ['nullable', 'in:BCA,MANDIRI,BNI,BRI'],
             'customer_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
         $user = $request->user();
+        $destination = Location::find($validated['destination_location_id']);
         $nextId = (CustomerOrder::max('id') ?? 0) + 1;
         $orderNumber = sprintf('ORD-MYR-%s-%03d', now()->format('Y'), $nextId);
+
+        $pricing = $pricingService->calculate(
+            $validated['product_sku'],
+            (int) $validated['quantity'],
+            (float) $validated['gross_weight_kg'],
+            $validated['preferred_transport_mode'],
+            $destination
+        );
+
+        $paymentMethod = $validated['payment_method'];
+        $paymentChannel = $paymentMethod === CustomerOrder::PAYMENT_VA
+            ? ($validated['payment_channel'] ?? 'BCA')
+            : 'QRIS_DYNAMIC';
+        $paymentCode = $pricingService->generatePaymentCode($paymentMethod, $paymentChannel, $nextId);
 
         $order = CustomerOrder::create([
             'order_number' => $orderNumber,
@@ -181,6 +193,15 @@ class CustomerPortalController extends Controller
             'quantity' => $validated['quantity'],
             'gross_weight_kg' => $validated['gross_weight_kg'],
             'preferred_transport_mode' => $validated['preferred_transport_mode'],
+            'unit_price_idr' => $pricing['unit_price_idr'],
+            'items_subtotal_idr' => $pricing['items_subtotal_idr'],
+            'shipping_cost_idr' => $pricing['shipping_cost_idr'],
+            'shipping_distance_km' => $pricing['shipping_distance_km'],
+            'total_amount_idr' => $pricing['total_amount_idr'],
+            'payment_method' => $paymentMethod,
+            'payment_channel' => $paymentChannel,
+            'payment_code' => $paymentCode,
+            'payment_status' => CustomerOrder::PAYMENT_STATUS_UNPAID,
             'customer_notes' => $validated['customer_notes'] ?? null,
             'status' => CustomerOrder::STATUS_PENDING_REVIEW,
         ]);
@@ -195,6 +216,8 @@ class CustomerPortalController extends Controller
                 'order_number' => $order->order_number,
                 'product' => $order->product_name,
                 'quantity' => $order->quantity,
+                'total_amount_idr' => $order->total_amount_idr,
+                'payment_method' => $order->payment_method,
                 'status' => $order->status,
             ],
             'ip_address' => $request->ip(),
@@ -203,8 +226,83 @@ class CustomerPortalController extends Controller
         ]);
 
         return redirect()
-            ->route('customer.orders.index')
+            ->route('customer.orders.nota', $order)
             ->with('status', __('messages.orders_page.order_submitted', ['number' => $order->order_number]));
+    }
+
+    public function orderNota(Request $request, CustomerOrder $order, OrderPricingService $pricingService): View
+    {
+        if ($order->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $order->load(['customer', 'destination', 'reviewer', 'shipment.carrier']);
+
+        // Backfill pricing for legacy orders created before pricing columns existed
+        if ($order->total_amount_idr <= 0) {
+            $pricing = $pricingService->calculate(
+                $order->product_sku,
+                $order->quantity,
+                $order->gross_weight_kg,
+                $order->preferred_transport_mode ?? 'SEA',
+                $order->destination
+            );
+            $order->update([
+                'unit_price_idr' => $pricing['unit_price_idr'],
+                'items_subtotal_idr' => $pricing['items_subtotal_idr'],
+                'shipping_cost_idr' => $pricing['shipping_cost_idr'],
+                'shipping_distance_km' => $pricing['shipping_distance_km'],
+                'total_amount_idr' => $pricing['total_amount_idr'],
+                'payment_method' => $order->payment_method ?: CustomerOrder::PAYMENT_QRIS,
+                'payment_channel' => $order->payment_channel ?: 'QRIS_DYNAMIC',
+                'payment_code' => $order->payment_code ?: $pricingService->generatePaymentCode(
+                    $order->payment_method ?: CustomerOrder::PAYMENT_QRIS,
+                    $order->payment_channel,
+                    $order->id
+                ),
+            ]);
+            $order->refresh();
+        }
+
+        $baseHandling = $order->preferred_transport_mode === 'ROAD' ? 850000.0 : 1750000.0;
+        $shippingVariable = max(0.0, (float) $order->shipping_cost_idr - $baseHandling);
+
+        return view('customer.orders.nota', compact('order', 'baseHandling', 'shippingVariable'));
+    }
+
+    public function orderPay(Request $request, CustomerOrder $order): RedirectResponse
+    {
+        if ($order->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if ($order->payment_status !== CustomerOrder::PAYMENT_STATUS_PAID) {
+            $order->update([
+                'payment_status' => CustomerOrder::PAYMENT_STATUS_PAID,
+                'paid_at' => now(),
+            ]);
+
+            AuditLog::create([
+                'user_id' => $request->user()->id,
+                'entity_type' => CustomerOrder::class,
+                'entity_id' => $order->id,
+                'action' => 'ORDER_PAYMENT_CONFIRMED',
+                'old_values' => ['payment_status' => CustomerOrder::PAYMENT_STATUS_UNPAID],
+                'new_values' => [
+                    'payment_status' => CustomerOrder::PAYMENT_STATUS_PAID,
+                    'payment_method' => $order->payment_method,
+                    'payment_channel' => $order->payment_channel,
+                    'total_amount_idr' => $order->total_amount_idr,
+                ],
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
+            ]);
+        }
+
+        return redirect()
+            ->route('customer.orders.nota', $order)
+            ->with('status', 'Pembayaran untuk pesanan '.$order->order_number.' berhasil dikonfirmasi (LUNAS).');
     }
 
     public function profile(Request $request): View
