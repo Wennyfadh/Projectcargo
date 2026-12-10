@@ -26,13 +26,13 @@
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                        <th class="px-5 py-3.5">No. Pesanan</th>
-                        <th class="px-5 py-3.5">Produk & Kuantitas</th>
-                        <th class="px-5 py-3.5">Tujuan & Moda</th>
-                        <th class="px-5 py-3.5">Total Tagihan & Pembayaran</th>
-                        <th class="px-5 py-3.5">Status Penyaringan</th>
-                        <th class="px-5 py-3.5">Catatan Tim Mayora</th>
-                        <th class="px-5 py-3.5 text-right">Nota &amp; Lacak</th>
+                        <th class="px-5 py-3.5">{{ __('messages.orders_page.th_order_no') }}</th>
+                        <th class="px-5 py-3.5">{{ __('messages.orders_page.th_product_qty') }}</th>
+                        <th class="px-5 py-3.5">{{ __('messages.orders_page.th_destination_mode') }}</th>
+                        <th class="px-5 py-3.5">{{ __('messages.orders_page.th_total_payment') }}</th>
+                        <th class="px-5 py-3.5">{{ __('messages.orders_page.th_screening_status') }}</th>
+                        <th class="px-5 py-3.5">{{ __('messages.orders_page.th_notes') }}</th>
+                        <th class="px-5 py-3.5 text-right">{{ __('messages.orders_page.th_nota_track') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -59,9 +59,9 @@
                                         {{ $order->payment_method === 'VIRTUAL_ACCOUNT' ? 'VA ' . ($order->payment_channel ?? 'BCA') : 'QRIS' }}
                                     </span>
                                     @if($order->payment_status === 'paid')
-                                        <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">LUNAS</span>
+                                        <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">{{ __('messages.orders_page.paid') }}</span>
                                     @else
-                                        <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">BELUM BAYAR</span>
+                                        <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{{ __('messages.orders_page.unpaid') }}</span>
                                     @endif
                                 </div>
                             </td>
@@ -83,7 +83,7 @@
                             <td class="whitespace-nowrap px-5 py-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('customer.orders.nota', $order) }}" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100">
-                                        🧾 Nota
+                                        🧾 {{ __('messages.orders_page.btn_nota') }}
                                     </a>
                                     @if($order->shipment)
                                         <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">

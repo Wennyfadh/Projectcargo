@@ -4,6 +4,7 @@ return [
     'app_title' => 'Jenyago',
     'app_subtitle' => 'Global Logistics Visibility Platform · PT Mayora Indah Tbk',
     'brand_tagline' => 'PT Mayora Indah Tbk Global Export Supply Chain',
+    'footer_ops' => 'Sea & Road Export Operations',
 
     'page_titles' => [
         'dashboard' => 'Dashboard',
@@ -428,6 +429,24 @@ return [
         'order_submitted' => 'Order :number has been submitted and is waiting for verification by Mayora logistics team.',
         'profile_updated' => 'Your customer profile has been updated.',
         'no_orders' => 'You have not submitted any orders yet.',
+        'th_order_no' => 'Order No.',
+        'th_product_qty' => 'Product & Quantity',
+        'th_destination_mode' => 'Destination & Mode',
+        'th_destination' => 'Destination',
+        'th_total_payment' => 'Total Bill & Payment',
+        'th_screening_status' => 'Screening Status',
+        'th_notes' => 'Mayora Team Notes',
+        'th_tracking' => 'Tracking',
+        'th_nota_track' => 'Receipt & Track',
+        'btn_nota' => 'Receipt',
+        'paid' => 'PAID',
+        'unpaid' => 'UNPAID',
+        'nota_title' => 'ORDER & SHIPPING RECEIPT',
+        'nota_print' => 'Print Receipt',
+        'nota_confirm_pay' => 'Confirm Payment (Simulate Paid)',
+        'nota_total_goods' => 'Total Item Price',
+        'nota_total_shipping' => 'Total Shipping Cost',
+        'nota_grand_total' => 'GRAND TOTAL',
     ],
 
     'screening_page' => [

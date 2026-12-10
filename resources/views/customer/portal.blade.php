@@ -189,11 +189,11 @@
             <table class="min-w-full text-left text-sm">
                 <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                        <th class="px-5 py-3">Order #</th>
-                        <th class="px-5 py-3">Produk Mayora</th>
-                        <th class="px-5 py-3">Tujuan</th>
-                        <th class="px-5 py-3">Status Penyaringan</th>
-                        <th class="px-5 py-3 text-right">Pelacakan</th>
+                        <th class="px-5 py-3">{{ __('messages.orders_page.th_order_no') }}</th>
+                        <th class="px-5 py-3">{{ __('messages.orders_page.th_product_qty') }}</th>
+                        <th class="px-5 py-3">{{ __('messages.orders_page.th_destination') }}</th>
+                        <th class="px-5 py-3">{{ __('messages.orders_page.th_screening_status') }}</th>
+                        <th class="px-5 py-3 text-right">{{ __('messages.orders_page.th_tracking') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -217,7 +217,7 @@
                             <td class="whitespace-nowrap px-5 py-3 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('customer.orders.nota', $order) }}" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100">
-                                        🧾 Nota
+                                        🧾 {{ __('messages.orders_page.btn_nota') }}
                                     </a>
                                     @if($order->shipment)
                                         <a href="{{ route('timeline.show', $order->shipment) }}" class="inline-flex items-center gap-1 rounded-lg bg-ocean-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-ocean-700">

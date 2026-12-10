@@ -4,6 +4,7 @@ return [
     'app_title' => 'Jenyago',
     'app_subtitle' => 'Platform Visibilitas Logistik Global · PT Mayora Indah Tbk',
     'brand_tagline' => 'Rantai Pasok Ekspor Global PT Mayora Indah Tbk',
+    'footer_ops' => 'Operasional Ekspor Laut & Darat',
 
     'page_titles' => [
         'dashboard' => 'Dashboard Operasional',
@@ -428,6 +429,24 @@ return [
         'order_submitted' => 'Pesanan :number berhasil diajukan dan sedang menunggu penyaringan oleh tim logistik Mayora.',
         'profile_updated' => 'Profil pelanggan Anda berhasil diperbarui.',
         'no_orders' => 'Belum ada pesanan yang Anda ajukan.',
+        'th_order_no' => 'No. Pesanan',
+        'th_product_qty' => 'Produk & Kuantitas',
+        'th_destination_mode' => 'Tujuan & Moda',
+        'th_destination' => 'Tujuan',
+        'th_total_payment' => 'Total Tagihan & Pembayaran',
+        'th_screening_status' => 'Status Penyaringan',
+        'th_notes' => 'Catatan Tim Mayora',
+        'th_tracking' => 'Pelacakan',
+        'th_nota_track' => 'Nota & Lacak',
+        'btn_nota' => 'Nota',
+        'paid' => 'LUNAS',
+        'unpaid' => 'BELUM BAYAR',
+        'nota_title' => 'NOTA PEMESANAN & PENGIRIMAN',
+        'nota_print' => 'Cetak Nota',
+        'nota_confirm_pay' => 'Konfirmasi Sudah Bayar (Simulasi Lunas)',
+        'nota_total_goods' => 'Total Harga Barang',
+        'nota_total_shipping' => 'Total Biaya Pengiriman',
+        'nota_grand_total' => 'TOTAL TAGIHAN',
     ],
 
     'screening_page' => [

@@ -798,10 +798,10 @@
                     <div class="flex items-center gap-2">
                         <img src="{{ asset('images/jenyagoo-logo.svg') }}" alt="JenyaGoo Logo" class="h-5 w-5 rounded bg-white/95 p-0.5 object-contain">
                         <span class="font-bold tracking-wide text-white">JenyaGoo</span>
-                        <span class="text-white/70">· PT Mayora Indah Tbk Global Logistics Visibility Platform</span>
+                        <span class="text-white/70">· {{ __('messages.app_subtitle') }}</span>
                     </div>
                     <div class="text-[11px] text-[#DFC57B] font-medium">
-                        © {{ date('Y') }} PT Mayora Indah Tbk · Sea &amp; Road Export Operations
+                        © {{ date('Y') }} PT Mayora Indah Tbk · {{ __('messages.footer_ops') }}
                     </div>
                 </div>
             </footer>
