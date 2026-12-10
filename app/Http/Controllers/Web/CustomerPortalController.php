@@ -276,6 +276,12 @@ class CustomerPortalController extends Controller
             abort(403);
         }
 
+        if ($order->status === CustomerOrder::STATUS_REJECTED || in_array($order->payment_status, [CustomerOrder::PAYMENT_STATUS_CANCELLED, CustomerOrder::PAYMENT_STATUS_REFUNDED], true)) {
+            return redirect()
+                ->route('customer.orders.nota', $order)
+                ->with('error', __('messages.orders_page.cancelled_notice'));
+        }
+
         if ($order->payment_status !== CustomerOrder::PAYMENT_STATUS_PAID) {
             $order->update([
                 'payment_status' => CustomerOrder::PAYMENT_STATUS_PAID,

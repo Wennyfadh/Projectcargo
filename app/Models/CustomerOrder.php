@@ -18,6 +18,8 @@ class CustomerOrder extends Model
     public const PAYMENT_VA = 'VIRTUAL_ACCOUNT';
     public const PAYMENT_STATUS_UNPAID = 'unpaid';
     public const PAYMENT_STATUS_PAID = 'paid';
+    public const PAYMENT_STATUS_REFUNDED = 'refunded';
+    public const PAYMENT_STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'order_number',
@@ -38,6 +40,8 @@ class CustomerOrder extends Model
         'payment_code',
         'payment_status',
         'paid_at',
+        'refunded_at',
+        'refund_reference',
         'customer_notes',
         'status',
         'reviewed_by',
@@ -57,6 +61,7 @@ class CustomerOrder extends Model
             'shipping_distance_km' => 'float',
             'total_amount_idr' => 'float',
             'paid_at' => 'datetime',
+            'refunded_at' => 'datetime',
             'reviewed_at' => 'datetime',
         ];
     }

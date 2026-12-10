@@ -447,6 +447,12 @@ return [
         'nota_total_goods' => 'Total Harga Barang',
         'nota_total_shipping' => 'Total Biaya Pengiriman',
         'nota_grand_total' => 'TOTAL TAGIHAN',
+        'refunded' => 'DANA DIKEMBALIKAN',
+        'cancelled' => 'DIBATALKAN',
+        'escrow_notice' => 'Dana Anda aman di rekening Escrow dan akan otomatis dikembalikan jika pesanan ditolak oleh tim logistik.',
+        'refund_notice' => 'Pesanan ditolak. Dana Anda telah otomatis dikembalikan (Refund).',
+        'cancelled_notice' => 'Pesanan ini telah ditolak sehingga tagihan dibatalkan dan pembayaran ditutup.',
+        'refund_ref_label' => 'No. Referensi Refund',
     ],
 
     'screening_page' => [

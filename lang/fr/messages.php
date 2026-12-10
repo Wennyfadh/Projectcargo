@@ -428,6 +428,12 @@ return array (
     'nota_total_goods' => 'Total Articles',
     'nota_total_shipping' => 'Total Frais de Port',
     'nota_grand_total' => 'TOTAL À PAYER',
+    'refunded' => 'REMBOURSÉ',
+    'cancelled' => 'ANNULÉ',
+    'escrow_notice' => 'Vos fonds sont sécurisés sous séquestre et seront automatiquement remboursés si la commande est refusée.',
+    'refund_notice' => 'Commande refusée. Votre paiement a été automatiquement remboursé.',
+    'cancelled_notice' => 'Cette commande a été refusée, la facture est annulée.',
+    'refund_ref_label' => 'Référence de Remboursement',
   ),
   'screening_page' =>   array (
     'title' => 'File de Vérification des Commandes',

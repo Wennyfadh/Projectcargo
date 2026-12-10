@@ -60,6 +60,10 @@
                                     </span>
                                     @if($order->payment_status === 'paid')
                                         <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">{{ __('messages.orders_page.paid') }}</span>
+                                    @elseif($order->payment_status === 'refunded')
+                                        <span class="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">{{ __('messages.orders_page.refunded') }}</span>
+                                    @elseif($order->payment_status === 'cancelled')
+                                        <span class="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800">{{ __('messages.orders_page.cancelled') }}</span>
                                     @else
                                         <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{{ __('messages.orders_page.unpaid') }}</span>
                                     @endif

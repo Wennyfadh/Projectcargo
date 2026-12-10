@@ -24,6 +24,13 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 print:hidden">
+            <x-icon name="x-circle" class="h-4 w-4 text-rose-600" />
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
     <!-- Official Nota / Invoice Card -->
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:shadow-none print:border-slate-300">
         <!-- Header -->
@@ -36,11 +43,19 @@
             <div class="text-right space-y-1.5">
                 @if($order->payment_status === 'paid')
                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3.5 py-1 text-xs font-extrabold text-white">
-                        ✓ LUNAS
+                        ✓ {{ __('messages.orders_page.paid') }}
+                    </span>
+                @elseif($order->payment_status === 'refunded')
+                    <span class="inline-flex items-center gap-1 rounded-full bg-sky-500 px-3.5 py-1 text-xs font-extrabold text-white">
+                        ↩ {{ __('messages.orders_page.refunded') }}
+                    </span>
+                @elseif($order->payment_status === 'cancelled')
+                    <span class="inline-flex items-center gap-1 rounded-full bg-rose-500 px-3.5 py-1 text-xs font-extrabold text-white">
+                        ✕ {{ __('messages.orders_page.cancelled') }}
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3.5 py-1 text-xs font-extrabold text-navy-950">
-                        ⏳ MENUNGGU PEMBAYARAN
+                        ⏳ {{ __('messages.orders_page.unpaid') }}
                     </span>
                 @endif
                 <div class="text-xs text-rose-100/80">Tanggal: {{ $order->created_at?->format('d M Y, H:i') }} WIB</div>
@@ -189,8 +204,30 @@
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 print:hidden">
                     @if($order->payment_status === 'paid')
-                        <div class="text-xs font-semibold text-emerald-700">
-                            ✓ Pembayaran telah diterima pada {{ $order->paid_at?->format('d M Y, H:i') }} WIB.
+                        <div class="space-y-1">
+                            <div class="text-xs font-semibold text-emerald-700">
+                                ✓ Pembayaran telah diterima pada {{ $order->paid_at?->format('d M Y, H:i') }} WIB.
+                            </div>
+                            @if($order->status === 'pending_review')
+                                <div class="text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-3 py-1.5">
+                                    🛡️ {{ __('messages.orders_page.escrow_notice') }}
+                                </div>
+                            @endif
+                        </div>
+                    @elseif($order->payment_status === 'refunded')
+                        <div class="w-full rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900 space-y-1">
+                            <div class="font-bold">↩ {{ __('messages.orders_page.refund_notice') }}</div>
+                            <div>{{ __('messages.orders_page.refund_ref_label') }}: <strong class="font-mono">{{ $order->refund_reference ?? '—' }}</strong> · {{ $order->refunded_at?->format('d M Y, H:i') }} WIB</div>
+                            @if($order->review_notes)
+                                <div class="text-sky-800">Alasan penolakan: "{{ $order->review_notes }}"</div>
+                            @endif
+                        </div>
+                    @elseif($order->payment_status === 'cancelled' || $order->status === 'rejected')
+                        <div class="w-full rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                            ✕ {{ __('messages.orders_page.cancelled_notice') }}
+                            @if($order->review_notes)
+                                <div class="mt-1">Alasan: "{{ $order->review_notes }}"</div>
+                            @endif
                         </div>
                     @else
                         <div class="text-xs text-slate-500">Sudah melakukan transfer / scan QRIS? Klik tombol konfirmasi di samping.</div>

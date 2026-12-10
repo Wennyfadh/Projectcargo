@@ -43,9 +43,19 @@
             <div class="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
                 <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="font-mono text-base font-extrabold text-slate-900">{{ $order->order_number }}</span>
                             <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">{{ __('messages.orders_page.status_pending_review') }}</span>
+                            @if($order->total_amount_idr > 0)
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">
+                                    Rp {{ number_format((float) $order->total_amount_idr, 0, ',', '.') }}
+                                </span>
+                            @endif
+                            @if($order->payment_status === 'paid')
+                                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">✓ {{ __('messages.orders_page.paid') }} (Escrow)</span>
+                            @else
+                                <span class="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-bold text-amber-700">{{ __('messages.orders_page.unpaid') }}</span>
+                            @endif
                         </div>
                         <p class="mt-1 text-sm font-semibold text-ocean-700">{{ $order->customer?->company_name ?? $order->customer?->name }}</p>
                         @if($order->customer)
@@ -156,6 +166,11 @@
                                 <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $sc->status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">
                                     {{ $sc->status === 'approved' ? __('messages.orders_page.status_approved') : __('messages.orders_page.status_rejected') }}
                                 </span>
+                                @if($sc->payment_status === 'refunded')
+                                    <span class="ml-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">↩ {{ __('messages.orders_page.refunded') }}</span>
+                                @elseif($sc->payment_status === 'cancelled')
+                                    <span class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ __('messages.orders_page.cancelled') }}</span>
+                                @endif
                                 <div class="mt-1 text-xs text-slate-500">{{ $sc->review_notes }}</div>
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-xs text-slate-600">

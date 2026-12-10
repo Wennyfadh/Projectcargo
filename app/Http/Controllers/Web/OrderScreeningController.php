@@ -164,9 +164,19 @@ class OrderScreeningController extends Controller
         ]);
 
         $actor = $request->user();
+        $wasPaid = $order->payment_status === CustomerOrder::PAYMENT_STATUS_PAID;
+        $newPaymentStatus = $wasPaid
+            ? CustomerOrder::PAYMENT_STATUS_REFUNDED
+            : CustomerOrder::PAYMENT_STATUS_CANCELLED;
+        $refundRef = $wasPaid
+            ? sprintf('RFN-MYR-%s-%05d', now()->format('Ymd'), $order->id)
+            : null;
 
         $order->update([
             'status' => CustomerOrder::STATUS_REJECTED,
+            'payment_status' => $newPaymentStatus,
+            'refunded_at' => $wasPaid ? now() : null,
+            'refund_reference' => $refundRef,
             'reviewed_by' => $actor->id,
             'reviewed_at' => now(),
             'review_notes' => $validated['review_notes'],
@@ -178,14 +188,19 @@ class OrderScreeningController extends Controller
             'user_id' => $actor->id,
             'entity_type' => CustomerOrder::class,
             'entity_id' => $order->id,
-            'action' => 'ORDER_REJECTED',
-            'old_values' => ['status' => CustomerOrder::STATUS_PENDING_REVIEW],
+            'action' => $wasPaid ? 'ORDER_REJECTED_AND_REFUNDED' : 'ORDER_REJECTED',
+            'old_values' => [
+                'status' => CustomerOrder::STATUS_PENDING_REVIEW,
+                'payment_status' => $wasPaid ? CustomerOrder::PAYMENT_STATUS_PAID : CustomerOrder::PAYMENT_STATUS_UNPAID,
+            ],
             'new_values' => [
                 'order_number' => $order->order_number,
                 'customer' => $order->customer?->company_name ?? $order->customer?->name,
                 'product' => $order->product_name,
                 'quantity' => $order->quantity,
                 'status' => CustomerOrder::STATUS_REJECTED,
+                'payment_status' => $newPaymentStatus,
+                'refund_reference' => $refundRef,
                 'review_notes' => $validated['review_notes'],
             ],
             'ip_address' => $request->ip(),
@@ -193,6 +208,11 @@ class OrderScreeningController extends Controller
             'created_at' => now(),
         ]);
 
-        return back()->with('status', __('messages.screening_page.rejected_flash', ['order' => $order->order_number]));
+        $flash = __('messages.screening_page.rejected_flash', ['order' => $order->order_number]);
+        if ($wasPaid) {
+            $flash .= ' Dana Rp ' . number_format((float) $order->total_amount_idr, 0, ',', '.') . ' otomatis di-refund (' . $refundRef . ').';
+        }
+
+        return back()->with('status', $flash);
     }
 }

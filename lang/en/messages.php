@@ -447,6 +447,12 @@ return [
         'nota_total_goods' => 'Total Item Price',
         'nota_total_shipping' => 'Total Shipping Cost',
         'nota_grand_total' => 'GRAND TOTAL',
+        'refunded' => 'REFUNDED',
+        'cancelled' => 'CANCELLED',
+        'escrow_notice' => 'Your funds are safely held in Escrow and will be automatically refunded if the order is rejected.',
+        'refund_notice' => 'Order rejected. Your payment has been automatically refunded.',
+        'cancelled_notice' => 'This order was rejected, so the invoice is voided and payment is closed.',
+        'refund_ref_label' => 'Refund Reference',
     ],
 
     'screening_page' => [

@@ -428,6 +428,12 @@ return array (
     'nota_total_goods' => 'Total de Productos',
     'nota_total_shipping' => 'Total de Envío',
     'nota_grand_total' => 'TOTAL A PAGAR',
+    'refunded' => 'REEMBOLSADO',
+    'cancelled' => 'CANCELADO',
+    'escrow_notice' => 'Sus fondos están protegidos en custodia y se reembolsarán automáticamente si el pedido es rechazado.',
+    'refund_notice' => 'Pedido rechazado. Su pago ha sido reembolsado automáticamente.',
+    'cancelled_notice' => 'Este pedido fue rechazado, por lo que la factura fue anulada.',
+    'refund_ref_label' => 'Referencia de Reembolso',
   ),
   'screening_page' =>   array (
     'title' => 'Cola de Verificación de Pedidos',

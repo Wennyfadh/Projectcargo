@@ -428,6 +428,12 @@ return array (
     'nota_total_goods' => '商品总价',
     'nota_total_shipping' => '运费总计',
     'nota_grand_total' => '应付总额',
+    'refunded' => '已退款',
+    'cancelled' => '已取消',
+    'escrow_notice' => '您的资金由托管账户安全保障，若订单被拒绝将自动退回。',
+    'refund_notice' => '订单已被拒绝，您的款项已自动退回。',
+    'cancelled_notice' => '该订单已被拒绝，账单已作废且支付通道已关闭。',
+    'refund_ref_label' => '退款参考号',
   ),
   'screening_page' =>   array (
     'title' => '订单审核与验证队列',
