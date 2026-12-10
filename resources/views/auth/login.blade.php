@@ -248,16 +248,16 @@
                     <span class="h-2 w-2 rounded-full bg-[#C9A24B] animate-pulse"></span>
                     <span>{{ __('messages.auth.live_network_badge') }}</span>
                 </div>
-                <h1 class="text-5xl font-bold leading-tight tracking-tight text-white">Visibility for every shipment, from origin to destination.</h1>
+                <h1 class="text-5xl font-bold leading-tight tracking-tight text-white">{{ __('messages.auth.hero_title') }}</h1>
                 <div class="mt-4 h-0.5 w-20 bg-[#C9A24B]"></div>
-                <p class="mt-5 max-w-lg text-lg leading-8 text-rose-100/85">Track ocean freight and cross-border road fleets for PT Mayora Indah Tbk in one unified cockpit.</p>
+                <p class="mt-5 max-w-lg text-lg leading-8 text-rose-100/85">{{ __('messages.auth.hero_subtitle') }}</p>
 
                 <!-- Galaxy Mode World Network Telemetry Card (Matches Reference Style) -->
                 <div class="galaxy-telemetry-card mt-7 rounded-2xl border border-cyan-400/25 bg-slate-950/65 p-5 shadow-2xl backdrop-blur-xl">
                     <div class="flex items-center justify-between border-b border-white/10 pb-3">
                         <div class="flex items-center gap-2 text-sm font-bold text-white">
                             <span class="text-cyan-400 inline-flex items-center"><x-icon name="globe" class="h-4 w-4" /></span>
-                            <span>Mayora World Network Map</span>
+                            <span>{{ __('messages.auth.network_map_title') }}</span>
                         </div>
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-300">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span>
@@ -267,30 +267,30 @@
                     <div class="mt-4 grid grid-cols-3 gap-3 text-center">
                         <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
                             <div class="text-xl font-extrabold text-cyan-300">12+</div>
-                            <div class="text-[11px] text-slate-300">Global Hubs</div>
+                            <div class="text-[11px] text-slate-300">{{ __('messages.auth.global_hubs') }}</div>
                         </div>
                         <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
                             <div class="text-xl font-extrabold text-sky-300">2</div>
-                            <div class="text-[11px] text-slate-300">Cargo Modes</div>
+                            <div class="text-[11px] text-slate-300">{{ __('messages.auth.cargo_modes') }}</div>
                         </div>
                         <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
                             <div class="text-xl font-extrabold text-emerald-300">24/7</div>
-                            <div class="text-[11px] text-slate-300">Live Tracking</div>
+                            <div class="text-[11px] text-slate-300">{{ __('messages.auth.live_tracking') }}</div>
                         </div>
                     </div>
                     <div class="mt-3.5 flex flex-wrap items-center gap-5 text-[11px] text-slate-300">
-                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-cyan-400"></span> Sea Corridor</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span> Road Fleet</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-cyan-400"></span> {{ __('messages.auth.sea_corridor') }}</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span> {{ __('messages.auth.road_fleet') }}</span>
                     </div>
                 </div>
 
                 <div class="mt-7 flex gap-3 text-sm text-slate-300">
-                    <span class="rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur">Shipment tracking</span>
-                    <span class="rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur">Exception management</span>
+                    <span class="rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur">{{ __('messages.auth.pill_tracking') }}</span>
+                    <span class="rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur">{{ __('messages.auth.pill_exceptions') }}</span>
                 </div>
             </div>
 
-            <p class="relative text-xs text-white/80">Jenyago · PT Mayora Indah Tbk Global Logistics Platform</p>
+            <p class="relative text-xs text-white/80">{{ __('messages.auth.footer_tagline') }}</p>
         </section>
 
         <!-- Right Login / Customer Register Section -->
